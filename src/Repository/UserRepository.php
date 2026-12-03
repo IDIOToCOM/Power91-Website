@@ -20,4 +20,18 @@ class UserRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['username' => strtolower(trim($username))]);
     }
+
+    /**
+     * @return list<User>
+     */
+    public function findForManagement(): array
+    {
+        return $this->createQueryBuilder('u')
+            ->andWhere('u.role IN (:roles)')
+            ->setParameter('roles', [User::ROLE_ADMIN, User::ROLE_EMPLOYEE])
+            ->orderBy('u.role', 'ASC')
+            ->addOrderBy('u.username', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

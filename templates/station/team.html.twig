@@ -15,7 +15,13 @@
     <div class="shell host-grid">
         {% for host in hosts %}
             <article class="host-card">
-                <span class="avatar avatar--lg" style="--accent: {{ host.accent }}">{{ host.initials }}</span>
+                {% if host.photoPath %}
+                    <div class="host-photo">
+                        <img src="{{ asset(host.photoPath) }}" alt="{{ host.name }}">
+                    </div>
+                {% else %}
+                    <span class="avatar avatar--lg" style="--accent: {{ host.accent }}">{{ host.initials }}</span>
+                {% endif %}
                 <p class="eyebrow">{{ host.role }}</p>
                 <h2>{{ host.name }}</h2>
                 <p class="muted">{{ host.show }}</p>

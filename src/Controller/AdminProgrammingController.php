@@ -8,15 +8,19 @@ use App\Form\AirHostType;
 use App\Form\ProgramSlotType;
 use App\Repository\AirHostRepository;
 use App\Repository\ProgramSlotRepository;
+use App\Station\HostPhotoUploader;
 use App\Station\StationBoard;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('ROLE_STAFF')]
 final class AdminProgrammingController extends AbstractController
 {
     public function __construct(
@@ -25,6 +29,7 @@ final class AdminProgrammingController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly ProgramSlotRepository $slots,
         private readonly AirHostRepository $hosts,
+        private readonly HostPhotoUploader $photos,
     ) {
     }
 
@@ -76,6 +81,7 @@ final class AdminProgrammingController extends AbstractController
     public function deleteHost(Request $request, AirHost $host): Response
     {
         $this->denyUnlessCsrf($request, 'delete-host-'.$host->getId());
+        $this->photos->remove($host->getImagePath());
         $this->entityManager->remove($host);
         $this->entityManager->flush();
         $this->addFlash('success', sprintf('Removed %s from the on-air team.', $host->getName()));
@@ -111,19 +117,43 @@ final class AdminProgrammingController extends AbstractController
 
     private function hostForm(Request $request, AirHost $host, string $heading): Response
     {
-        $form = $this->createForm(AirHostType::class, $host);
+        $form = $this->createForm(AirHostType::class, $host, [
+            'has_photo' => null !== $host->getImagePath(),
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->entityManager->persist($host);
-            $this->entityManager->flush();
-            $this->addFlash('success', sprintf('Saved %s.', $host->getName()));
+            /** @var UploadedFile|null $upload */
+            $upload = $form->get('imageFile')->getData();
+            if ($upload instanceof UploadedFile) {
+                try {
+                    $stored = $this->photos->store($upload);
+                } catch (FileException $exception) {
+                    $form->get('imageFile')->addError(new FormError($exception->getMessage()));
+                    $stored = null;
+                }
 
-            return $this->redirectToRoute('admin_team');
+                if (null !== $stored) {
+                    $this->photos->remove($host->getImagePath());
+                    $host->setImagePath($stored);
+                }
+            } elseif ($form->has('removePhoto') && $form->get('removePhoto')->getData()) {
+                $this->photos->remove($host->getImagePath());
+                $host->setImagePath(null);
+            }
+
+            if ($form->isValid()) {
+                $this->entityManager->persist($host);
+                $this->entityManager->flush();
+                $this->addFlash('success', sprintf('Saved %s.', $host->getName()));
+
+                return $this->redirectToRoute('admin_team');
+            }
         }
 
-        $response = $this->adminView->render('admin/form.html.twig', 'team', [
+        $response = $this->adminView->render('admin/host_form.html.twig', 'team', [
             'heading' => $heading,
+            'host' => $host,
             'form' => $form->createView(),
             'cancelPath' => $this->generateUrl('admin_team'),
         ]);

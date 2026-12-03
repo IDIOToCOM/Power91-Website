@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ story.title }} — Power 91{% endblock %}
+{% block description %}{{ story.teaser }}{% endblock %}
+
+{% block body %}
+<section class="page-hero page-hero--tight">
+    <div class="shell">
+        <p class="eyebrow">Station news</p>
+        <h1>{{ story.title }}</h1>
+    </div>
+</section>
+
+<section class="section section--news-detail">
+    <div class="shell news-detail-layout">
+        <article class="news-article">
+            {% if story.imagePath %}
+                <figure class="news-article__hero">
+                    <img src="{{ asset(story.imagePath) }}" alt="">
+                </figure>
+            {% endif %}
+            <div class="news-article__meta">
+                <time datetime="{{ story.publishedAt|date('c') }}">{{ story.publishedAt|date('F j, Y') }}</time>
+                <div class="news-share">
+                    {% set shareUrl = url('news_show', {slug: story.slug}) %}
+                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ shareUrl|url_encode }}" rel="noopener" target="_blank">Share on Facebook</a>
+                    <a href="https://twitter.com/intent/tweet?url={{ shareUrl|url_encode }}&text={{ story.title|url_encode }}" rel="noopener" target="_blank">Share on X</a>
+                </div>
+            </div>
+            <p class="news-article__teaser">{{ story.teaser }}</p>
+            <div class="news-article__body">
+                {{ story.body|nl2br }}
+            </div>
+            {% if story.tags is not empty %}
+                <div class="news-tags">
+                    <strong>Tags:</strong>
+                    {% for tag in story.tags %}
+                        <span>{{ tag }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </article>
+        <aside class="news-aside" aria-labelledby="other-news-heading">
+            <h2 id="other-news-heading">Other news</h2>
+            <div class="news-aside-list">
+                {% for item in otherNews %}
+                    {% include 'station/_news_card.html.twig' with {story: item, compact: true} %}
+                {% else %}
+                    <p class="muted">No other stories yet.</p>
+                {% endfor %}
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}

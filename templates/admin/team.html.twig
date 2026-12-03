@@ -24,6 +24,9 @@
         <div class="admin-host-grid">
             {% for host in hosts %}
                 <article class="admin-panel">
+                    {% if host.imagePath %}
+                        <img class="admin-host-photo" src="{{ asset(host.imagePath) }}" alt="">
+                    {% endif %}
                     <span class="admin-kicker">{{ host.role }}</span>
                     <h2>{{ host.name }}</h2>
                     <p>{{ host.showName }}</p>

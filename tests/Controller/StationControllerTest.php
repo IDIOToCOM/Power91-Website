@@ -12,14 +12,15 @@ final class StationControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'Music from every decade');
+        self::assertSelectorExists('#station-news');
+        self::assertSelectorExists('form.news-search');
         self::assertSelectorExists('#live-player');
         self::assertSelectorExists('#live-player [data-controller="clock"]');
+        self::assertSelectorExists('.site-header .site-nav');
         self::assertSelectorExists('#facebook-live');
+        self::assertSame('facebook-live', $crawler->filter('#facebook-live')->attr('data-controller'));
         self::assertSelectorExists('#facebook-live iframe');
-        self::assertGreaterThan(0, $crawler->filter('a[href="#facebook-live"]')->count());
         self::assertGreaterThan(0, $crawler->filter('[data-controller="clock"]')->count());
-        self::assertSelectorTextContains('#program-schedule h2', 'Program Schedule');
         self::assertSelectorTextContains('.site-footer', 'Our Station Address');
         self::assertGreaterThan(0, $crawler->filter('a[href="/schedule"]')->count());
     }

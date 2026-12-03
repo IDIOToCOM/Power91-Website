@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\StationNews;
+use App\Form\StationNewsType;
+use App\Repository\StationNewsRepository;
+use App\Station\StationNewsUploader;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\String\Slugger\SluggerInterface;
+
+#[IsGranted('ROLE_STAFF')]
+final class AdminNewsController extends AbstractController
+{
+    public function __construct(
+        private readonly AdminView $adminView,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly StationNewsRepository $news,
+        private readonly StationNewsUploader $uploader,
+        private readonly SluggerInterface $slugger,
+    ) {
+    }
+
+    #[Route('/admin-panel/news', name: 'admin_news', methods: ['GET'])]
+    public function index(): Response
+    {
+        return $this->adminView->render('admin/news.html.twig', 'news', [
+            'items' => $this->news->findForAdmin(),
+        ]);
+    }
+
+    #[Route('/admin-panel/news/new', name: 'admin_news_new', methods: ['GET', 'POST'])]
+    public function create(Request $request): Response
+    {
+        $item = new StationNews();
+
+        return $this->form($request, $item, 'Add station news', true);
+    }
+
+    #[Route('/admin-panel/news/{id}/edit', name: 'admin_news_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    public function edit(Request $request, StationNews $item): Response
+    {
+        return $this->form($request, $item, 'Edit station news', false);
+    }
+
+    #[Route('/admin-panel/news/{id}/delete', name: 'admin_news_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function delete(Request $request, StationNews $item): Response
+    {
+        if (!$this->isCsrfTokenValid('delete-news-'.$item->getId(), (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Invalid form token.');
+        }
+
+        $this->uploader->remove($item->getImagePath());
+        $this->entityManager->remove($item);
+        $this->entityManager->flush();
+        $this->addFlash('success', sprintf('Removed "%s".', $item->getTitle()));
+
+        return $this->redirectToRoute('admin_news');
+    }
+
+    private function form(Request $request, StationNews $item, string $heading, bool $imageRequired): Response
+    {
+        $form = $this->createForm(StationNewsType::class, $item, [
+            'image_required' => $imageRequired,
+            'tags_text' => $item->getTags(),
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $slug = trim((string) $form->get('slug')->getData());
+            if ('' === $slug) {
+                $slug = (string) $this->slugger->slug($item->getTitle())->lower();
+            }
+            $item->setSlug($slug);
+
+            $tagsText = trim((string) $form->get('tagsText')->getData());
+            $tags = '' === $tagsText
+                ? []
+                : array_map(trim(...), explode(',', $tagsText));
+            $item->setTags($tags);
+
+            /** @var UploadedFile|null $upload */
+            $upload = $form->get('imageFile')->getData();
+            if ($upload instanceof UploadedFile) {
+                $this->uploader->remove($item->getImagePath());
+                $item->setImagePath($this->uploader->store($upload));
+            } elseif ($imageRequired && null === $item->getImagePath()) {
+                $form->get('imageFile')->addError(new \Symfony\Component\Form\FormError('Upload a cover photo for this story.'));
+
+                $response = $this->adminView->render('admin/news_form.html.twig', 'news', [
+                    'heading' => $heading,
+                    'form' => $form->createView(),
+                    'item' => $item,
+                    'cancelPath' => $this->generateUrl('admin_news'),
+                ]);
+                $response->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY);
+
+                return $response;
+            }
+
+            $this->entityManager->persist($item);
+            $this->entityManager->flush();
+            $this->addFlash('success', sprintf('Saved "%s".', $item->getTitle()));
+
+            return $this->redirectToRoute('admin_news');
+        }
+
+        $response = $this->adminView->render('admin/news_form.html.twig', 'news', [
+            'heading' => $heading,
+            'form' => $form->createView(),
+            'item' => $item,
+            'cancelPath' => $this->generateUrl('admin_news'),
+        ]);
+
+        if ($form->isSubmitted() && !$form->isValid()) {
+            $response->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        return $response;
+    }
+}

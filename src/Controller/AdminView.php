@@ -42,6 +42,7 @@ final class AdminView
         $html = $this->twig->render($template, [
             'section' => $section,
             'adminUsername' => $user->getUsername(),
+            'isAdmin' => $user->isAdmin(),
             'now' => $now,
             'onAir' => $this->board->onAir($now),
             'facebookLive' => $this->facebookLive->current(),

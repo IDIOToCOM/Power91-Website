@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Station;
+
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+
+final class StationNewsUploader
+{
+  public function __construct(
+    #[Autowire('%kernel.project_dir%')]
+    private readonly string $projectDir,
+  ) {
+  }
+
+    public function store(UploadedFile $file): string
+    {
+        $extension = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        if (!\in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
+            throw new FileException('Cover photo must be JPG, PNG, WebP, or GIF.');
+        }
+
+        $year = date('Y');
+        $month = date('m');
+        $directory = sprintf('%s/public/media/news/%s/%s', $this->projectDir, $year, $month);
+
+        if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
+            throw new FileException('Could not create the news upload folder.');
+        }
+
+        $safeName = bin2hex(random_bytes(8));
+
+    $filename = $safeName.'.'.$extension;
+    $file->move($directory, $filename);
+
+    return sprintf('media/news/%s/%s/%s', $year, $month, $filename);
+  }
+
+  public function remove(?string $relativePath): void
+  {
+    if (null === $relativePath || '' === trim($relativePath)) {
+      return;
+    }
+
+    $fullPath = $this->projectDir.'/public/'.ltrim($relativePath, '/');
+    if (is_file($fullPath)) {
+      unlink($fullPath);
+    }
+  }
+}

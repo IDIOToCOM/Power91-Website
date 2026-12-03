@@ -1,0 +1,55 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Station news{% endblock %}
+
+{% block admin %}
+    <header class="admin-top">
+        <div>
+            <h1>Station news</h1>
+            <p>Flashcards on the homepage and full stories on each detail page.</p>
+        </div>
+        <a class="play-btn" href="{{ path('admin_news_new') }}">Add news</a>
+    </header>
+    <article class="admin-panel">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Headline</th>
+                    <th>Status</th>
+                    <th>Home</th>
+                    <th>Published</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.title }}</strong>
+                            {% if item.isFeatured %}<span class="admin-kicker">Pinned</span>{% endif %}
+                        </td>
+                        <td>{{ item.isPublished ? 'Live' : 'Draft' }}</td>
+                        <td>{{ item.homepageHideLabel }}</td>
+                        <td>{{ item.publishedAt|date('M j, Y g:i A') }}</td>
+                        <td>
+                            <div class="admin-row-actions">
+                                {% if item.isPublished %}
+                                    <a href="{{ path('news_show', {slug: item.slug}) }}">View</a>
+                                {% endif %}
+                                <a href="{{ path('admin_news_edit', {id: item.id}) }}">Edit</a>
+                                <form method="post" action="{{ path('admin_news_delete', {id: item.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete-news-' ~ item.id) }}">
+                                    <button class="admin-danger" type="submit">Remove</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5">No stories yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </article>
+{% endblock %}

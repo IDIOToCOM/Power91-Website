@@ -3,6 +3,7 @@
 namespace App\Tests\Station;
 
 use App\Station\FacebookLiveLookup;
+use App\Station\FacebookWatchSettings;
 use App\Station\StationCatalog;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -18,7 +19,7 @@ final class FacebookLiveLookupTest extends TestCase
             self::fail('Graph should not be called without an access token.');
         });
 
-        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), '', StationCatalog::FACEBOOK_PAGE_ID, StationCatalog::FACEBOOK_VIDEO_URL, 'page');
+        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), $this->watchSettingsStub(), '', StationCatalog::FACEBOOK_PAGE_ID, StationCatalog::FACEBOOK_VIDEO_URL, 'page');
         $live = $lookup->current();
 
         self::assertNotNull($live);
@@ -41,7 +42,7 @@ final class FacebookLiveLookupTest extends TestCase
             ], \JSON_THROW_ON_ERROR), ['http_code' => 200]),
         ]);
 
-        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), 'page-token', StationCatalog::FACEBOOK_PAGE_ID, StationCatalog::FACEBOOK_VIDEO_URL, 'page');
+        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), $this->watchSettingsStub(), 'page-token', StationCatalog::FACEBOOK_PAGE_ID, StationCatalog::FACEBOOK_VIDEO_URL, 'page');
         $live = $lookup->current();
 
         self::assertNotNull($live);
@@ -56,7 +57,7 @@ final class FacebookLiveLookupTest extends TestCase
             new MockResponse(json_encode(['data' => []], \JSON_THROW_ON_ERROR), ['http_code' => 200]),
         ]);
 
-        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), 'page-token', StationCatalog::FACEBOOK_PAGE_ID, StationCatalog::FACEBOOK_VIDEO_URL, 'page');
+        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), $this->watchSettingsStub(), 'page-token', StationCatalog::FACEBOOK_PAGE_ID, StationCatalog::FACEBOOK_VIDEO_URL, 'page');
 
         self::assertNull($lookup->current());
     }
@@ -77,7 +78,7 @@ final class FacebookLiveLookupTest extends TestCase
             ], \JSON_THROW_ON_ERROR));
         });
 
-        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), 'page-token', '555111222', '', 'page');
+        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), $this->watchSettingsStub(), 'page-token', '555111222', '', 'page');
         $live = $lookup->current();
 
         self::assertNotNull($live);
@@ -102,7 +103,7 @@ final class FacebookLiveLookupTest extends TestCase
             ], \JSON_THROW_ON_ERROR));
         });
 
-        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), 'user-token', '', '', 'profile');
+        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), $this->watchSettingsStub(), 'user-token', '', '', 'profile');
 
         self::assertTrue($lookup->isProfileMode());
         self::assertSame('me', $lookup->pageId());
@@ -127,7 +128,7 @@ final class FacebookLiveLookupTest extends TestCase
             ], \JSON_THROW_ON_ERROR));
         });
 
-        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), 'user-token', '', '', 'profile', '1655934622838688');
+        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), $this->watchSettingsStub(), 'user-token', '', '', 'profile', '1655934622838688');
         $live = $lookup->current();
 
         self::assertNotNull($live);
@@ -156,7 +157,7 @@ final class FacebookLiveLookupTest extends TestCase
             ], \JSON_THROW_ON_ERROR));
         });
 
-        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), 'user-token', '', '', 'profile');
+        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), $this->watchSettingsStub(), 'user-token', '', '', 'profile');
         $live = $lookup->current();
 
         self::assertNotNull($live);
@@ -170,12 +171,20 @@ final class FacebookLiveLookupTest extends TestCase
             self::fail('Graph should not be called in demo mode.');
         });
 
-        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), '', '', StationCatalog::FACEBOOK_VIDEO_URL, 'page', '', '1');
+        $lookup = new FacebookLiveLookup($http, new ArrayAdapter(), new NullLogger(), $this->watchSettingsStub(), '', '', StationCatalog::FACEBOOK_VIDEO_URL, 'page', '', '1');
         $live = $lookup->current();
 
         self::assertTrue($lookup->isDemoLive());
         self::assertNotNull($live);
         self::assertTrue($live->detectedLive);
         self::assertSame(StationCatalog::FACEBOOK_VIDEO_URL, $live->permalink);
+    }
+
+    private function watchSettingsStub(): FacebookWatchSettings
+    {
+        $stub = $this->createMock(FacebookWatchSettings::class);
+        $stub->method('embedBroadcast')->willReturn(null);
+
+        return $stub;
     }
 }

@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Http\Authenticator\AbstractLoginFormAuthenticator;
 use Symfony\Component\Security\Http\SecurityRequestAttributes;
@@ -40,8 +41,11 @@ final class AdminFormAuthenticator extends AbstractLoginFormAuthenticator
                 }
 
                 $user = $this->users->findOneByUsername($identifier);
-                if (!$user instanceof User || !$user->isAdmin()) {
+                if (!$user instanceof User || (!$user->isAdmin() && !$user->isEmployee())) {
                     throw new UserNotFoundException();
+                }
+                if ($user->isSuspended()) {
+                    throw new CustomUserMessageAccountStatusException('This account is suspended.');
                 }
 
                 return $user;

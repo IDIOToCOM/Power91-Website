@@ -1,4 +1,7 @@
 security:
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_STAFF
+
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
@@ -16,6 +19,7 @@ security:
             lazy: true
             provider: app_users
             custom_authenticator: App\Security\AdminFormAuthenticator
+            user_checker: App\Security\StationUserChecker
             entry_point: App\Security\AdminFormAuthenticator
             access_denied_handler: App\Security\HideAdminAccessDeniedHandler
             logout:
@@ -25,7 +29,8 @@ security:
 
     access_control:
         - { path: ^/admin-panel$, roles: PUBLIC_ACCESS }
-        - { path: ^/admin-panel, roles: ROLE_ADMIN }
+        - { path: ^/admin-panel/accounts, roles: ROLE_ADMIN }
+        - { path: ^/admin-panel, roles: ROLE_STAFF }
 
 when@test:
     security:

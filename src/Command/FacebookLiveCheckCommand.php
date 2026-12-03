@@ -47,17 +47,20 @@ final class FacebookLiveCheckCommand extends Command
         if ($this->lookup->isDemoLive()) {
             $io->success('Demo mode is on. The homepage embeds a public Facebook video without a live broadcast.');
         } elseif ('' === $token) {
-            $io->warning('FACEBOOK_ACCESS_TOKEN is missing.');
-            $io->text([
-                '1. Copy .env.local.example to .env.local',
-                '2. Paste a Facebook access token into FACEBOOK_ACCESS_TOKEN',
-                '3. Run this command again',
-            ]);
-            $io->note($this->lookup->isProfileMode()
-                ? 'Profile trial: User Token (not Page). Permissions: user_videos and publish_video. Do not use the access_token inside /me/accounts.'
-                : 'Page mode: use the Page access_token from /me/accounts for the station Page.');
+            if (!$this->lookup->usesManualVideoEmbed() && '' === trim((string) $this->lookup->liveVideoId())) {
+                $io->warning('FACEBOOK_ACCESS_TOKEN is missing.');
+                $io->text([
+                    '1. Paste a Facebook access token into FACEBOOK_ACCESS_TOKEN in .env.local (auto-detect), or',
+                    '2. Set FACEBOOK_VIDEO_URL to the public video link for manual embed (update each broadcast).',
+                ]);
+                $io->note($this->lookup->isProfileMode()
+                    ? 'Profile trial: User Token (not Page). Permissions: user_videos and publish_video. Do not use the access_token inside /me/accounts.'
+                    : 'Page mode: use the Page access_token from /me/accounts for the station Page.');
 
-            return Command::FAILURE;
+                return Command::FAILURE;
+            }
+
+            $io->note('No API token: using FACEBOOK_VIDEO_URL (or FACEBOOK_LIVE_VIDEO_ID with a token) for a manual homepage embed. Update the URL when each live ends.');
         } else {
             $io->success('FACEBOOK_ACCESS_TOKEN is set (value not shown).');
         }

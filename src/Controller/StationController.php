@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Entity\StationNews;
+use App\Repository\StationNewsRepository;
 use App\Station\FacebookLiveLookup;
 use App\Station\StationBoard;
 use App\Station\StationCatalog;
@@ -16,9 +18,14 @@ final class StationController extends AbstractController
     public function __construct(
         private readonly StationCatalog $catalog,
         private readonly StationBoard $board,
+        private readonly StationNewsRepository $news,
         private readonly FacebookLiveLookup $facebookLive,
         #[Autowire('%env(RADIO_STREAM_URL)%')]
         private readonly string $streamUrl,
+        #[Autowire('%env(FACEBOOK_LIVE_HOME)%')]
+        private readonly string $facebookLiveHome,
+        #[Autowire('%env(default::SOCIABLEKIT_EMBED_ID)%')]
+        private readonly string $sociablekitEmbedId = '',
     ) {
     }
 
@@ -26,12 +33,17 @@ final class StationController extends AbstractController
     public function home(): Response
     {
         $now = $this->catalog->now();
+        $stories = $this->news->findForHomepage($now);
+        usort($stories, static fn (StationNews $a, StationNews $b): int => $b->getPublishedAt() <=> $a->getPublishedAt());
 
         return $this->render('station/home.html.twig', $this->playerContext() + [
             'shows' => $this->catalog->featuredShows(),
             'todaySlots' => $this->board->slotsForWeekday((int) $now->format('N')),
             'coastSpots' => $this->catalog->coastSpots(),
             'listenWays' => $this->catalog->listenWays(),
+            'stationNews' => $stories,
+            'useSociablekitLive' => 'sociablekit' === strtolower(trim($this->facebookLiveHome)),
+            'sociablekitEmbedId' => trim($this->sociablekitEmbedId),
         ]);
     }
 

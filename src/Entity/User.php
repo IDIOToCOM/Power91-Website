@@ -13,6 +13,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     public const ROLE_ADMIN = 'admin';
+    public const ROLE_EMPLOYEE = 'employee';
     public const ROLE_VISITOR = 'visitor';
 
     #[ORM\Id]
@@ -28,6 +29,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column]
     private string $password = '';
+
+    #[ORM\Column]
+    private bool $suspended = false;
 
     public function getId(): ?int
     {
@@ -59,6 +63,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return self::ROLE_ADMIN === $this->role;
     }
 
+    public function isEmployee(): bool
+    {
+        return self::ROLE_EMPLOYEE === $this->role;
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended;
+    }
+
+    public function setSuspended(bool $suspended): void
+    {
+        $this->suspended = $suspended;
+    }
+
     public function getUserIdentifier(): string
     {
         return $this->username;
@@ -69,7 +88,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getRoles(): array
     {
-        return $this->isAdmin() ? ['ROLE_ADMIN'] : ['ROLE_USER'];
+        if ($this->isAdmin()) {
+            return ['ROLE_ADMIN'];
+        }
+
+        if ($this->isEmployee()) {
+            return ['ROLE_STAFF'];
+        }
+
+        return ['ROLE_USER'];
     }
 
     public function getPassword(): string

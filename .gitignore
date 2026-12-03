@@ -16,5 +16,11 @@
 
 ###> symfony/asset-mapper ###
 /public/assets/
+/public/media/news/*
+!/public/media/news/.gitkeep
+/public/media/hosts/*
+!/public/media/hosts/.gitkeep
+/public/media/brand/*
+!/public/media/brand/.gitkeep
 /assets/vendor/
 ###< symfony/asset-mapper ###

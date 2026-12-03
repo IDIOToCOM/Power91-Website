@@ -1,0 +1,17 @@
+<article class="news-card{{ compact is defined and compact ? ' news-card--compact' }}">
+    <a class="news-card__link" href="{{ path('news_show', {slug: story.slug}) }}">
+        <div class="news-card__media"{% if story.imagePath %} style="background-image: url('{{ asset(story.imagePath) }}');"{% endif %}>
+            {% if story.isFeatured %}
+                <span class="news-card__badge news-card__badge--featured">Featured</span>
+            {% endif %}
+            {% for tag in story.tags|slice(0, 3) %}
+                <span class="news-card__badge">{{ tag }}</span>
+            {% endfor %}
+            <div class="news-card__overlay">
+                <time datetime="{{ story.publishedAt|date('c') }}">{{ story.publishedAt|date('F j, Y') }}</time>
+                <h2>{{ story.title }}</h2>
+                <p>{{ story.teaser }}</p>
+            </div>
+        </div>
+    </a>
+</article>

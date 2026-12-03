@@ -1,0 +1,33 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block admin %}
+    <header class="admin-top">
+        <div>
+            <h1>{{ heading }}</h1>
+            <p>The photo replaces the initials circle on the public team page.</p>
+        </div>
+    </header>
+    {% if host.imagePath %}
+        <p class="admin-kicker">Current photo</p>
+        <img class="admin-host-photo" src="{{ asset(host.imagePath) }}" alt="{{ host.name }}">
+    {% endif %}
+    {{ form_start(form, {attr: {class: 'contact-form admin-form'}}) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.role) }}
+        {{ form_row(form.showName) }}
+        {{ form_row(form.initials) }}
+        {{ form_row(form.accent) }}
+        {{ form_row(form.imageFile) }}
+        {% if form.removePhoto is defined %}
+            {{ form_row(form.removePhoto) }}
+        {% endif %}
+        {{ form_row(form.bio) }}
+        <div class="admin-row-actions">
+            <button class="play-btn" type="submit">Save</button>
+            <a href="{{ cancelPath }}">Cancel</a>
+        </div>
+        {{ form_rest(form) }}
+    {{ form_end(form) }}
+{% endblock %}

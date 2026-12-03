@@ -7,4 +7,11 @@ export default class extends Controller {
         const open = this.menuTarget.classList.toggle('is-open');
         this.toggleTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
+
+    close() {
+        this.menuTarget.classList.remove('is-open');
+        if (this.hasToggleTarget) {
+            this.toggleTarget.setAttribute('aria-expanded', 'false');
+        }
+    }
 }

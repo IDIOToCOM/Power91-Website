@@ -1,0 +1,31 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block admin %}
+    <header class="admin-top">
+        <div>
+            <h1>{{ heading }}</h1>
+            <p>Cover photo shows on the homepage card and at the top of the story page.</p>
+        </div>
+    </header>
+    {% if item.imagePath %}
+        <p class="admin-kicker">Current cover: <a href="{{ asset(item.imagePath) }}" target="_blank" rel="noopener">open image</a></p>
+    {% endif %}
+    {{ form_start(form, {attr: {class: 'contact-form admin-form', enctype: 'multipart/form-data'}}) }}
+        {{ form_row(form.title) }}
+        {{ form_row(form.slug) }}
+        {{ form_row(form.teaser) }}
+        {{ form_row(form.body) }}
+        {{ form_row(form.tagsText) }}
+        {{ form_row(form.imageFile) }}
+        {{ form_row(form.publishedAt) }}
+        {{ form_row(form.homepageHideDays) }}
+        {{ form_row(form.featured) }}
+        {{ form_row(form.published) }}
+        <div class="admin-row-actions">
+            <button class="play-btn" type="submit">Save</button>
+            <a href="{{ cancelPath }}">Cancel</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

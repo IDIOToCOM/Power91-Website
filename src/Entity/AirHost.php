@@ -47,6 +47,9 @@ class AirHost
     #[Assert\Regex(pattern: '/^#[0-9A-Fa-f]{6}$/', message: 'Use a color like #1a237e.')]
     private string $accent = '#1a237e';
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $imagePath = null;
+
     #[ORM\Column]
     private int $position = 0;
 
@@ -115,6 +118,16 @@ class AirHost
         $this->accent = strtolower(trim($accent));
     }
 
+    public function getImagePath(): ?string
+    {
+        return $this->imagePath;
+    }
+
+    public function setImagePath(?string $imagePath): void
+    {
+        $this->imagePath = $imagePath;
+    }
+
     public function getPosition(): int
     {
         return $this->position;
@@ -127,7 +140,7 @@ class AirHost
 
     public function toHost(): Host
     {
-        return new Host($this->name, $this->role, $this->showName, $this->bio, $this->initials, $this->accent);
+        return new Host($this->name, $this->role, $this->showName, $this->bio, $this->initials, $this->accent, $this->imagePath);
     }
 
     public static function fromHost(Host $host, int $position): self

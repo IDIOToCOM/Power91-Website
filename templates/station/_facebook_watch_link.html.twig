@@ -1,0 +1,9 @@
+{% set watch = facebook_watch() %}
+{% if watch %}
+    <a
+        class="facebook-watch-link{{ extraClass is defined ? ' ' ~ extraClass }}"
+        href="{{ watch.url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+    >{{ watch.label }}</a>
+{% endif %}

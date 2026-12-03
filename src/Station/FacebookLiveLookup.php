@@ -18,6 +18,7 @@ final class FacebookLiveLookup
         private readonly HttpClientInterface $httpClient,
         private readonly CacheInterface $cache,
         private readonly LoggerInterface $logger,
+        private readonly FacebookWatchSettings $watchSettings,
         #[Autowire('%env(default::FACEBOOK_ACCESS_TOKEN)%')]
         private readonly ?string $accessToken = null,
         #[Autowire('%env(default::FACEBOOK_PAGE_ID)%')]
@@ -89,9 +90,14 @@ final class FacebookLiveLookup
         return trim((string) $this->accessToken);
     }
 
-    private function fallbackVideoUrl(): string
+    public function fallbackVideoUrl(): string
     {
         return trim((string) $this->configuredVideoUrl);
+    }
+
+    public function usesManualVideoEmbed(): bool
+    {
+        return '' === $this->accessToken() && '' !== $this->fallbackVideoUrl();
     }
 
     public function current(): ?FacebookLiveBroadcast
@@ -107,6 +113,13 @@ final class FacebookLiveLookup
 
         return $this->cache->get($this->cacheKey(), function (ItemInterface $item) use ($graphTarget): ?FacebookLiveBroadcast {
             $item->expiresAfter(self::CACHE_TTL);
+
+            if (!$this->isDemoLive() && '' === $this->accessToken()) {
+                $manual = $this->watchSettings->embedBroadcast();
+                if ($manual instanceof FacebookLiveBroadcast) {
+                    return $manual;
+                }
+            }
 
             if ($this->isDemoLive()) {
                 $permalink = $this->fallbackVideoUrl();

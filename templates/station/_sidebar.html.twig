@@ -1,0 +1,12 @@
+<aside class="site-sidebar">
+    <a class="brand brand--sidebar" href="{{ path('home') }}">
+        <img class="brand-logo" src="{{ asset(station_logo()) }}" alt="Power 91 FM, 91.7 DYGB-FM Dumaguete">
+    </a>
+    <nav id="site-nav" class="site-nav site-nav--sidebar" data-nav-target="menu" aria-label="Station">
+        <a href="{{ path('home') }}" class="{{ app.request.attributes.get('_route') == 'home' ? 'is-active' }}">Home</a>
+        <a href="{{ path('schedule') }}" class="{{ app.request.attributes.get('_route') == 'schedule' ? 'is-active' }}">Program Schedule</a>
+        <a href="{{ path('team') }}" class="{{ app.request.attributes.get('_route') == 'team' ? 'is-active' }}">On-air Team</a>
+        <a href="{{ path('about') }}" class="{{ app.request.attributes.get('_route') == 'about' ? 'is-active' }}">About</a>
+        <a href="{{ path('contact') }}" class="{{ app.request.attributes.get('_route') == 'contact' ? 'is-active' }}">Contact</a>
+    </nav>
+</aside>

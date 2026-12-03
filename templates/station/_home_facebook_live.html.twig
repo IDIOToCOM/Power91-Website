@@ -1,0 +1,42 @@
+{% if useSociablekitLive and sociablekitEmbedId %}
+    <section id="facebook-live" class="home-live">
+        <div class="shell">
+            <div class="facebook-live-stage">
+                <p class="home-live__label">Live on Facebook</p>
+                <div class="sk-ww-facebook-live-video" data-embed-id="{{ sociablekitEmbedId }}"></div>
+                <script src="https://widgets.sociablekit.com/facebook-live-video/widget.js" defer></script>
+                <p class="facebook-live-caption">
+                    <a href="{{ facebookPageUrl }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
+                </p>
+            </div>
+        </div>
+    </section>
+{% else %}
+    <section
+        id="facebook-live"
+        class="home-live"
+        data-controller="facebook-live"
+        data-facebook-live-now-playing-url-value="{{ path('now_playing') }}"
+        data-facebook-live-embed-url-value="{{ facebookLive and facebookLive.detectedLive ? facebookLive.embedUrl() : '' }}"
+        {% if not (facebookLive and facebookLive.detectedLive) %}hidden{% endif %}
+    >
+        <div class="shell">
+            <div class="facebook-live-stage">
+                <p class="home-live__label">Live on Facebook</p>
+                <div class="facebook-live-frame" data-facebook-live-target="stage">
+                    <iframe
+                        data-facebook-live-target="frame"
+                        title="Power 91 Facebook Live"
+                        {% if facebookLive and facebookLive.detectedLive %}src="{{ facebookLive.embedUrl() }}"{% endif %}
+                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                        allowfullscreen
+                    ></iframe>
+                </div>
+                <p class="facebook-live-caption">
+                    <span data-facebook-live-target="badge">Live on Facebook</span>
+                    <a data-facebook-live-target="link" href="{{ facebookLive and facebookLive.detectedLive ? facebookLive.permalink : facebookPageUrl }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
+                </p>
+            </div>
+        </div>
+    </section>
+{% endif %}

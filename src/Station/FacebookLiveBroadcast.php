@@ -16,7 +16,7 @@ final readonly class FacebookLiveBroadcast
         return 'https://www.facebook.com/plugins/video.php?'.http_build_query([
             'href' => $this->permalink,
             'show_text' => 'false',
-            'width' => 734,
+            'width' => 960,
             'autoplay' => 'true',
         ], '', '&', \PHP_QUERY_RFC3986);
     }

@@ -5,35 +5,56 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, nofollow">
         <title>{% block title %}Studio board{% endblock %} — Power 91</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><rect width=%22128%22 height=%22128%22 rx=%2224%22 fill=%22%231a237e%22/><text y=%2286%22 x=%2214%22 font-size=%2264%22 font-family=%22Arial Black,sans-serif%22 fill=%22%23e53935%22>91</text></svg>">
+        {% include '_favicon.html.twig' %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}
     </head>
-    <body class="admin-shell">
+    <body class="admin-shell" data-controller="nav">
         <div class="admin-app">
             <aside class="admin-side">
-                <a class="admin-side-brand" href="{{ path('admin_dashboard') }}">
-                    <img class="admin-side-logo" src="{{ asset('images/power91-logo.webp') }}" alt="">
-                    <span>
-                        <strong>Power 91</strong>
-                        <span>Studio board</span>
-                    </span>
-                </a>
-                <nav aria-label="Studio">
-                    <a href="{{ path('admin_dashboard') }}" class="{{ section == 'overview' ? 'is-active' }}">Overview</a>
-                    <a href="{{ path('admin_schedule') }}" class="{{ section == 'schedule' ? 'is-active' }}">Schedule</a>
-                    <a href="{{ path('admin_live') }}" class="{{ section == 'live' ? 'is-active' }}">Facebook Live</a>
-                    <a href="{{ path('admin_team') }}" class="{{ section == 'team' ? 'is-active' }}">On-air team</a>
-                </nav>
-                <div class="admin-side-foot">
-                    <span>{{ adminUsername }}</span>
-                    <form class="admin-logout-form" method="post" action="{{ logout_path() }}">
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
-                        <button class="admin-logout-btn" type="submit">Log out</button>
-                    </form>
+                <div class="admin-side-head">
+                    <a class="admin-side-brand" href="{{ path('admin_dashboard') }}">
+                        <img class="admin-side-logo" src="{{ asset(station_logo()) }}" alt="">
+                        <span>
+                            <strong>Power 91</strong>
+                            <span>Studio board</span>
+                        </span>
+                    </a>
+                    <button class="admin-menu-toggle" type="button" data-nav-target="toggle" data-action="nav#toggle" aria-expanded="false" aria-controls="admin-nav">
+                        Menu
+                    </button>
+                </div>
+                <div class="admin-side-panel" id="admin-nav" data-nav-target="menu">
+                    <nav aria-label="Studio">
+                        <a href="{{ path('admin_dashboard') }}" class="{{ section == 'overview' ? 'is-active' }}" data-action="nav#close">Overview</a>
+                        <a href="{{ path('admin_schedule') }}" class="{{ section == 'schedule' ? 'is-active' }}" data-action="nav#close">Schedule</a>
+                        <a href="{{ path('admin_live') }}" class="{{ section == 'live' ? 'is-active' }}" data-action="nav#close">Facebook Live</a>
+                        <a href="{{ path('admin_team') }}" class="{{ section == 'team' ? 'is-active' }}" data-action="nav#close">On-air team</a>
+                        <a href="{{ path('admin_logo') }}" class="{{ section == 'logo' ? 'is-active' }}" data-action="nav#close">Logo</a>
+                        <a href="{{ path('admin_news') }}" class="{{ section == 'news' ? 'is-active' }}" data-action="nav#close">Station news</a>
+                        {% if isAdmin %}
+                            <a href="{{ path('admin_accounts') }}" class="{{ section == 'accounts' ? 'is-active' }}" data-action="nav#close">Manage Users</a>
+                        {% endif %}
+                    </nav>
+                    <div class="admin-side-foot">
+                        <span>{{ adminUsername }}</span>
+                        <form class="admin-logout-form" method="post" action="{{ logout_path() }}">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                            <button class="admin-logout-btn" type="submit">Log out</button>
+                        </form>
+                    </div>
                 </div>
             </aside>
             <main class="admin-main">
+                <div class="admin-main-bar">
+                    <a class="admin-profile-link{{ section == 'profile' ? ' is-active' }}" href="{{ path('admin_profile') }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.2c1.4-3 3.8-4.4 7-4.4s5.6 1.4 7 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        Profile
+                    </a>
+                </div>
                 {% for message in app.flashes('success') %}
+                    <p class="admin-flash">{{ message }}</p>
+                {% endfor %}
+                {% for message in app.flashes('error') %}
                     <p class="admin-flash">{{ message }}</p>
                 {% endfor %}
                 {% block admin %}{% endblock %}

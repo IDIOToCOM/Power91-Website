@@ -37,7 +37,8 @@ export default class extends Controller {
     }
 
     apply(embedUrl, live) {
-        const onAir = Boolean(embedUrl);
+        const onAir = live ? Boolean(live.live && embedUrl) : Boolean(embedUrl);
+        this.element.hidden = !onAir;
 
         if (this.hasStageTarget) {
             this.stageTarget.hidden = !onAir;

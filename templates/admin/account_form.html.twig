@@ -1,0 +1,21 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block admin %}
+    <header class="admin-top">
+        <div>
+            <h1>{{ heading }}</h1>
+            <p>Usernames are stored in lowercase. A password needs at least 8 characters.</p>
+        </div>
+    </header>
+    {{ form_start(accountForm, {attr: {class: 'contact-form admin-form'}}) }}
+        {{ form_row(accountForm.username) }}
+        {{ form_row(accountForm.password) }}
+        {{ form_row(accountForm.confirmPassword) }}
+        <div class="admin-row-actions">
+            <button class="play-btn" type="submit">Save account</button>
+            <a href="{{ cancelPath }}">Cancel</a>
+        </div>
+    {{ form_end(accountForm) }}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{% if query %}Search “{{ query }}”{% else %}Search news{% endif %} — Power 91{% endblock %}
+
+{% block body %}
+<section class="section section--home-news" id="station-news">
+    <div class="shell">
+        <div class="news-home__main">
+            <h1 class="news-home__title">{% if query %}Results for “{{ query }}”{% else %}Search news{% endif %}</h1>
+            {% if query == '' %}
+                <p class="news-empty">Type a word in the search box to find a story.</p>
+            {% else %}
+                {% for story in results %}
+                    <article class="news-preview">
+                        <a class="news-preview__media" href="{{ path('news_show', {slug: story.slug}) }}">
+                            {% if story.imagePath %}
+                                <img src="{{ asset(story.imagePath) }}" alt="">
+                            {% else %}
+                                <span class="news-preview__fallback" aria-hidden="true">Power 91</span>
+                            {% endif %}
+                        </a>
+                        <div class="news-preview__body">
+                            <h2><a href="{{ path('news_show', {slug: story.slug}) }}">{{ story.title }}</a></h2>
+                            <time datetime="{{ story.publishedAt|date('c') }}">{{ story.publishedAt|date('F j, Y') }}</time>
+                            <p>{{ story.teaser }}</p>
+                            <a class="news-read" href="{{ path('news_show', {slug: story.slug}) }}">Read more</a>
+                        </div>
+                    </article>
+                {% else %}
+                    <p class="news-empty">No stories match that search.</p>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

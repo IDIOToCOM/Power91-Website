@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Tests\Controller;
+
+use App\Entity\User;
+use App\Repository\UserRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\NullOutput;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
+final class AdminLiveTest extends WebTestCase
+{
+    public function testStaffCanConfigureFacebookWatchLink(): void
+    {
+        $client = static::createClient();
+        $this->prepareDatabase();
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'studio@power91.local',
+            'password' => 'ChangeMeAdmin91',
+        ]));
+
+        $crawler = $client->request('GET', '/admin-panel/live');
+        self::assertStringNotContainsString('How the player updates', $client->getResponse()->getContent());
+        $client->submit($crawler->selectButton('Save')->form([
+            'facebook_watch_settings[url]' => 'https://www.facebook.com/100063770387140/videos/1665201065092770/',
+        ]));
+        self::assertResponseRedirects('/admin-panel/live');
+
+        $client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('#facebook-live iframe[src*="1665201065092770"]');
+        self::assertSelectorNotExists('a.facebook-watch-link');
+    }
+
+    private function prepareDatabase(): void
+    {
+        $application = new Application(self::getContainer()->get('kernel'));
+        $application->setAutoExit(false);
+        $application->run(new ArrayInput([
+            'command' => 'doctrine:migrations:migrate',
+            '--no-interaction' => true,
+        ]), new NullOutput());
+
+        $users = self::getContainer()->get(UserRepository::class);
+        if ($users->findOneByUsername('studio@power91.local') instanceof User) {
+            return;
+        }
+
+        $user = new User();
+        $user->setUsername('studio@power91.local');
+        $user->setRole(User::ROLE_ADMIN);
+        $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
+        $user->setPassword($hasher->hashPassword($user, 'ChangeMeAdmin91'));
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->persist($user);
+        $em->flush();
+    }
+}

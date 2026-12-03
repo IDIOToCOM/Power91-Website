@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class AdminProgrammingTest extends WebTestCase
@@ -44,19 +45,24 @@ final class AdminProgrammingTest extends WebTestCase
         self::assertResponseRedirects('/admin-panel/dashboard');
 
         $crawler = $client->request('GET', '/admin-panel/team/new');
-        $client->submit($crawler->selectButton('Save')->form([
+        $form = $crawler->selectButton('Save')->form([
             'air_host[name]' => 'Board Tester',
             'air_host[role]' => 'Fill-in',
             'air_host[showName]' => 'Test Hour',
             'air_host[initials]' => 'BT',
             'air_host[accent]' => '#d32027',
             'air_host[bio]' => 'On the board for this test only.',
-        ]));
+        ]);
+        $form['air_host[imageFile]']->upload(
+            new UploadedFile(dirname(__DIR__, 2).'/assets/images/power91-logo.webp', 'host.webp', 'image/webp', null, true),
+        );
+        $client->submit($form);
         self::assertResponseRedirects('/admin-panel/team');
 
         $client->request('GET', '/team');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.host-grid', 'Board Tester');
+        self::assertSelectorExists('.host-card img[src*="media/hosts/"]');
 
         $crawler = $client->request('GET', '/admin-panel/team');
         $card = $crawler->filter('.admin-panel')->reduce(
