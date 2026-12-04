@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/lost_found.css') }}?v=1.0">
+{% endblock %}
+
+{% block title %}Lost &amp; Found — Nawala ug Nakit-an — Power 91{% endblock %}
+
+{% block description %}Lost and found notices from Power 91 in Dumaguete. Call or visit the station to report or claim an item. This page does not take online reports.{% endblock %}
+
+{% block body %}
+<section class="page-hero page-hero--tight">
+    <div class="shell">
+        <p class="eyebrow">Lost &amp; Found <span class="lf-local">Nawala ug Nakit-an</span></p>
+        <h1>Lost &amp; Found</h1>
+        <p class="lede lf-local-line">Nawala ug Nakit-an</p>
+        <p>Notices posted by the studio after a phone call or a visit. To report something lost, claim an item, or say you found one, call or come to the station.</p>
+        <p class="lf-local-copy">Mga pahibalo human sa tawag o pag-adto sa estasyon. Aron mo-report, mo-claim, o moingon nga nakakita ka, tawga o adto mismo. Dili mi modawat og report dinhi sa website.</p>
+    </div>
+</section>
+
+<section class="section section--lost-found" id="lost-found">
+    <div class="shell">
+        <form class="lf-filters" method="get" action="{{ path('lost_found') }}" role="search">
+            <label>
+                <span>Kind <small>Klase</small></span>
+                <select name="kind">
+                    <option value="" {{ selectedKind == '' ? 'selected' }}>All / Tanan</option>
+                    {% for value, labels in kinds %}
+                        <option value="{{ value }}" {{ selectedKind == value ? 'selected' }}>{{ labels.en }} / {{ labels.local }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Category <small>Kategoriya</small></span>
+                <select name="category">
+                    <option value="" {{ selectedCategory == '' ? 'selected' }}>All / Tanan</option>
+                    {% for value, labels in categories %}
+                        <option value="{{ value }}" {{ selectedCategory == value ? 'selected' }}>{{ labels.en }} / {{ labels.local }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Search <small>Pangita</small></span>
+                <input type="search" name="q" value="{{ query }}" maxlength="80" placeholder="Keyword / pulong">
+            </label>
+            <button class="play-btn" type="submit">Filter <span>Salain</span></button>
+        </form>
+
+        <div class="lf-list">
+            {% for item in items %}
+                <article class="lf-card">
+                    {% if item.imagePath %}
+                        <img class="lf-card__photo" src="{{ asset(item.imagePath) }}" alt="">
+                    {% endif %}
+                    <div class="lf-card__body">
+                        <p class="lf-card__meta">
+                            <span class="news-pill">{{ item.reference }}</span>
+                            <span class="news-pill {{ item.kind == 'found' ? 'news-pill--featured' }}">{{ item.kindLabels.en }} / {{ item.kindLabels.local }}</span>
+                            <span class="lf-chip">{{ item.categoryLabels.en }} / {{ item.categoryLabels.local }}</span>
+                        </p>
+                        {% if item.titleEn %}
+                            <h2>{{ item.titleEn }}</h2>
+                        {% endif %}
+                        {% if item.titleLocal %}
+                            <p class="lf-local-title">{{ item.titleLocal }}</p>
+                        {% endif %}
+                        <time datetime="{{ item.reportedAt|date('c') }}">{{ item.reportedAt|date('F j, Y') }}</time>
+                        {% if item.descriptionEn %}
+                            <p>{{ item.descriptionEn }}</p>
+                        {% endif %}
+                        {% if item.descriptionLocal %}
+                            <p class="lf-local-copy">{{ item.descriptionLocal }}</p>
+                        {% endif %}
+                        {% if item.areaEn or item.areaLocal %}
+                            <p class="lf-area">
+                                <strong>Area / Dapit</strong>
+                                {% if item.areaEn %}<span>{{ item.areaEn }}</span>{% endif %}
+                                {% if item.areaLocal %}<span class="lf-local-copy">{{ item.areaLocal }}</span>{% endif %}
+                            </p>
+                        {% endif %}
+                    </div>
+                </article>
+            {% else %}
+                <p class="news-empty">No listings match that filter. <span class="lf-local-copy">Walay lista nga mosubay niana.</span></p>
+            {% endfor %}
+        </div>
+
+        <aside class="lf-howto">
+            <h2>How to inquire <span class="lf-local">Unsaon pag-inquire</span></h2>
+            <p>Visit the studio during {{ studioHours }}. Bring identification if you are claiming an item, and describe it accurately. Quote the listing number if you see one.</p>
+            <p>Adtu sa Power 91 Radio Station ({{ studioHours }}). Pagdalag ID kung mo-claim, ug ihulagway ang butang. Imention ang numero sa lista kung naa.</p>
+            <p>{{ studioAddress }}</p>
+            <p><a href="{{ path('contact') }}">Contact the station / Kontaka ang estasyon</a></p>
+        </aside>
+    </div>
+</section>
+{% endblock %}

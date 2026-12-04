@@ -1,0 +1,180 @@
+.lf-local,
+.lf-local-line,
+.lf-local-copy,
+.lf-local-title {
+    color: var(--muted);
+}
+
+.lf-local-line {
+    margin-top: -0.6rem;
+    font-family: var(--display);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 1.05rem;
+}
+
+.lf-local-title {
+    margin: 0 0 0.45rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.eyebrow .lf-local {
+    display: inline;
+    margin-left: 0.45rem;
+    letter-spacing: 0.08em;
+}
+
+.lf-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.1fr) auto;
+    gap: 0.75rem;
+    align-items: end;
+    margin-bottom: 1.4rem;
+}
+
+.lf-filters label {
+    display: grid;
+    gap: 0.35rem;
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 0.88rem;
+}
+
+.lf-filters small {
+    display: block;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.lf-filters select,
+.lf-filters input {
+    width: 100%;
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 0.7rem 0.8rem;
+    font: inherit;
+}
+
+.lf-filters .play-btn {
+    min-height: 2.85rem;
+}
+
+.lf-filters .play-btn span {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+}
+
+.lf-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.lf-card {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+    gap: 1rem;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(16, 24, 51, 0.05);
+}
+
+.lf-card__photo {
+    width: 100%;
+    height: 100%;
+    min-height: 10rem;
+    object-fit: cover;
+    background: #f0ebe0;
+}
+
+.lf-card__body {
+    padding: 1rem 1.1rem 1.15rem 0;
+}
+
+.lf-card:not(:has(.lf-card__photo)) .lf-card__body {
+    padding-left: 1.1rem;
+}
+
+.lf-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0 0 0.55rem;
+}
+
+.lf-card h2 {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 1.45rem;
+    margin-bottom: 0.2rem;
+}
+
+.lf-card time {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 0.55rem;
+}
+
+.lf-chip {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    color: var(--royal);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.lf-area {
+    display: grid;
+    gap: 0.15rem;
+    margin-bottom: 0;
+}
+
+.lf-area strong {
+    color: var(--navy);
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.lf-howto {
+    margin-top: 1.75rem;
+    padding: 1.15rem 1.2rem;
+    background: #ebe5d8;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.lf-howto h2 {
+    font-size: 1.25rem;
+}
+
+.lf-howto h2 .lf-local {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 860px) {
+    .lf-filters,
+    .lf-card {
+        grid-template-columns: 1fr;
+    }
+
+    .lf-card__body {
+        padding: 0 1rem 1.1rem;
+    }
+
+    .lf-card__photo {
+        max-height: 16rem;
+    }
+}

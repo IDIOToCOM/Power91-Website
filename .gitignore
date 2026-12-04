@@ -22,5 +22,7 @@
 !/public/media/hosts/.gitkeep
 /public/media/brand/*
 !/public/media/brand/.gitkeep
+/public/media/lost-found/*
+!/public/media/lost-found/.gitkeep
 /assets/vendor/
 ###< symfony/asset-mapper ###

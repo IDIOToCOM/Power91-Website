@@ -42,6 +42,7 @@
                         <a href="{{ path('admin_team') }}" class="{{ section == 'team' ? 'is-active' }}" data-action="nav#close">On-air team</a>
                         <a href="{{ path('admin_logo') }}" class="{{ section == 'logo' ? 'is-active' }}" data-action="nav#close">Logo</a>
                         <a href="{{ path('admin_news') }}" class="{{ section == 'news' ? 'is-active' }}" data-action="nav#close">Station news</a>
+                        <a href="{{ path('admin_lost_found') }}" class="{{ section == 'lost_found' ? 'is-active' }}" data-action="nav#close">Lost and found</a>
                         {% if isAdmin %}
                             <a href="{{ path('admin_accounts') }}" class="{{ section == 'accounts' ? 'is-active' }}" data-action="nav#close">Manage Users</a>
                         {% endif %}

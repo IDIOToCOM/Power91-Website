@@ -16,8 +16,8 @@ final class StationCatalog
     public const CITY = 'Dumaguete City, Philippines';
     public const TAGLINE = 'Sibya anang balanse og kadangpanan sa tanan';
     public const STUDIO_LINE = '(035) 555-0191';
-    public const STUDIO_ADDRESS = 'Broadcast studio, Dumaguete City, Negros Oriental, Philippines';
-    public const STUDIO_HOURS = 'Weekdays 6 AM – midnight Philippine time';
+    public const STUDIO_ADDRESS = '3rd Floor, Dy Chiao Kiao Bldg., Gov. M. Perdices Street corner San Juan Street, Dumaguete City.';
+    public const STUDIO_HOURS = 'Weekdays 8 AM – 5 PM';
     /**
      * Public Facebook Page. When the studio goes live there, the homepage player
      * follows that broadcast automatically.
