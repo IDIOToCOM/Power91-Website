@@ -34,7 +34,6 @@ class LostFoundRepository extends ServiceEntityRepository
     public function findPublic(?string $kind, ?string $category, string $query): array
     {
         $qb = $this->createQueryBuilder('item')
-            ->andWhere('item.published = true')
             ->andWhere('item.status = :status')
             ->setParameter('status', LostFoundItem::STATUS_ACTIVE)
             ->orderBy('item.reportedAt', 'DESC')

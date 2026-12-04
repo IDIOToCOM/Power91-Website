@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/lost_found.css') }}?v=1.0">
+    <link rel="stylesheet" href="{{ asset('styles/lost_found.css') }}?v=1.1">
 {% endblock %}
 
 {% block title %}Lost &amp; Found — Nawala ug Nakit-an — Power 91{% endblock %}
@@ -51,9 +51,15 @@
         <div class="lf-list">
             {% for item in items %}
                 <article class="lf-card">
-                    {% if item.imagePath %}
-                        <img class="lf-card__photo" src="{{ asset(item.imagePath) }}" alt="">
-                    {% endif %}
+                    <div class="lf-card__media">
+                        {% if item.imagePath %}
+                            <img class="lf-card__photo" src="{{ asset(item.imagePath) }}" alt="">
+                        {% else %}
+                            <div class="lf-card__placeholder" aria-hidden="true">
+                                <span>{{ item.reference }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
                     <div class="lf-card__body">
                         <p class="lf-card__meta">
                             <span class="news-pill">{{ item.reference }}</span>

@@ -6,7 +6,7 @@
     <header class="admin-top">
         <div>
             <h1>{{ heading }}</h1>
-            <p>Type title, description, and area in English or Bisaya in each field. Keep names and phone numbers in internal notes.</p>
+            <p>Type title, description, and area in English or Bisaya. Saving with status “Active” puts the listing on the public page right away.</p>
         </div>
     </header>
     {% if item.imagePath %}
@@ -21,8 +21,6 @@
         {{ form_row(form.imageFile) }}
         {{ form_row(form.reportedAt) }}
         {{ form_row(form.status) }}
-        {{ form_row(form.published) }}
-        {{ form_row(form.internalNotes) }}
         <div class="admin-row-actions">
             <button class="play-btn" type="submit">Save</button>
             <a href="{{ cancelPath }}">Cancel</a>

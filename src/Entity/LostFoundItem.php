@@ -49,12 +49,6 @@ class LostFoundItem
     private string $status = self::STATUS_ACTIVE;
 
     #[ORM\Column]
-    private bool $published = true;
-
-    #[ORM\Column(type: Types::TEXT)]
-    private string $internalNotes = '';
-
-    #[ORM\Column]
     private \DateTimeImmutable $reportedAt;
 
     public function __construct()
@@ -142,26 +136,6 @@ class LostFoundItem
         $this->status = $status;
     }
 
-    public function isPublished(): bool
-    {
-        return $this->published;
-    }
-
-    public function setPublished(bool $published): void
-    {
-        $this->published = $published;
-    }
-
-    public function getInternalNotes(): string
-    {
-        return $this->internalNotes;
-    }
-
-    public function setInternalNotes(?string $internalNotes): void
-    {
-        $this->internalNotes = trim($internalNotes ?? '');
-    }
-
     public function getReportedAt(): \DateTimeImmutable
     {
         return $this->reportedAt;
@@ -174,7 +148,7 @@ class LostFoundItem
 
     public function isOnPublicBoard(): bool
     {
-        return $this->published && self::STATUS_ACTIVE === $this->status;
+        return self::STATUS_ACTIVE === $this->status;
     }
 
     public function adminTitle(): string

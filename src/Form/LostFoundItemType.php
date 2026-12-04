@@ -5,7 +5,6 @@ namespace App\Form;
 use App\Entity\LostFoundItem;
 use App\Station\LostFoundCatalog;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
@@ -59,21 +58,11 @@ final class LostFoundItemType extends AbstractType
             ->add('status', ChoiceType::class, [
                 'label' => 'Status',
                 'choices' => [
-                    'Active on the website' => LostFoundItem::STATUS_ACTIVE,
-                    'Resolved' => LostFoundItem::STATUS_RESOLVED,
+                    'LOST' => LostFoundItem::STATUS_ACTIVE,
+                    'FOUND' => LostFoundItem::STATUS_RESOLVED,
                     'Archived' => LostFoundItem::STATUS_ARCHIVED,
                 ],
-                'help' => 'Only active, published listings appear on the public page.',
-            ])
-            ->add('published', CheckboxType::class, [
-                'label' => 'Published on the public site',
-                'required' => false,
-            ])
-            ->add('internalNotes', TextareaType::class, [
-                'label' => 'Internal notes',
-                'required' => false,
-                'attr' => ['rows' => 3],
-                'help' => 'Desk only. Caller name, phone, shelf, or claim details stay off the website.',
+                'help' => 'New listings go live when status is active. Use resolved or archived to remove them from the public page.',
             ])
         ;
     }

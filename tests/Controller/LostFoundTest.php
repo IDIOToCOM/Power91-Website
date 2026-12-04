@@ -34,8 +34,6 @@ final class LostFoundTest extends WebTestCase
             'lost_found_item[area]' => 'Rizal Boulevard',
             'lost_found_item[reportedAt]' => (new \DateTimeImmutable('-1 hour'))->format('Y-m-d\TH:i'),
             'lost_found_item[status]' => 'active',
-            'lost_found_item[published]' => '1',
-            'lost_found_item[internalNotes]' => 'Caller: desk log only',
         ]));
         self::assertResponseRedirects('/admin-panel/lost-and-found');
 
@@ -48,7 +46,6 @@ final class LostFoundTest extends WebTestCase
             'lost_found_item[area]' => 'Lobby sa estasyon',
             'lost_found_item[reportedAt]' => (new \DateTimeImmutable('-30 minutes'))->format('Y-m-d\TH:i'),
             'lost_found_item[status]' => 'active',
-            'lost_found_item[published]' => '1',
         ]));
         self::assertResponseRedirects('/admin-panel/lost-and-found');
 
@@ -58,8 +55,6 @@ final class LostFoundTest extends WebTestCase
         self::assertSelectorTextContains('.lf-local-line', 'Nawala ug Nakit-an');
         self::assertSelectorTextContains('#lost-found', 'Red iPhone near the boulevard');
         self::assertSelectorTextContains('#lost-found', 'Yawi nga naa sa estasyon');
-        self::assertSelectorTextNotContains('#lost-found', 'desk log only');
-
         $client->request('GET', '/lost-and-found?kind=lost');
         self::assertSelectorTextContains('#lost-found', 'Red iPhone near the boulevard');
         self::assertSelectorTextNotContains('#lost-found .lf-list', 'Yawi nga naa sa estasyon');

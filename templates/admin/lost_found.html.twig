@@ -31,7 +31,7 @@
                             <span class="admin-kicker">{{ item.categoryLabels.en }}</span>
                         </td>
                         <td>{{ item.kindLabels.en }}</td>
-                        <td>{{ item.isPublished ? 'Published' : 'Hidden' }} · {{ item.status }}</td>
+                        <td>{{ item.onPublicBoard ? 'On website' : item.status|capitalize }}</td>
                         <td>{{ item.reportedAt|date('M j, Y g:i A') }}</td>
                         <td>
                             <div class="admin-row-actions">
