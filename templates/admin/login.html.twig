@@ -6,6 +6,16 @@
         <meta name="robots" content="noindex, nofollow">
         <title>Studio sign-in — Power 91</title>
         {% include '_favicon.html.twig' %}
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+        {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('styles/app.css') }}?v=1.0">
+            <link rel="stylesheet" href="{{ asset('styles/components.css') }}?v=1.0">
+            <link rel="stylesheet" href="{{ asset('styles/contact.css') }}?v=1.0">
+            <link rel="stylesheet" href="{{ asset('styles/login.css') }}?v=1.0">
+            <link rel="stylesheet" href="{{ asset('styles/responsive.css') }}?v=1.0">
+        {% endblock %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}
     </head>
     <body class="admin-body">

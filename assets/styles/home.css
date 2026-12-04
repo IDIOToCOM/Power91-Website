@@ -1,0 +1,91 @@
+.section--news-feed,
+.section--home-news {
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
+}
+
+.facebook-watch-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.65rem 1.1rem;
+    border-radius: 4px;
+    background: var(--red);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 10px 22px rgba(211, 32, 39, 0.25);
+}
+
+.facebook-watch-link:hover {
+    background: #b51b22;
+    color: #fff;
+}
+
+.facebook-watch-link--home {
+    margin: 1rem auto 0;
+}
+
+.facebook-watch-home {
+    padding: 1rem 0 0.25rem;
+    text-align: center;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+}
+
+.facebook-watch-link--player {
+    font-size: 0.85rem;
+    padding: 0.45rem 0.8rem;
+    flex-shrink: 0;
+}
+
+.facebook-watch-link--footer {
+    font-size: 0.92rem;
+}
+
+.home-live {
+    background: var(--royal-deep);
+    padding: 1.1rem 0 1.25rem;
+    border-bottom: 3px solid var(--red);
+}
+
+.home-live .facebook-live-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, 960px);
+    margin-inline: auto;
+    background: transparent;
+    border: 0;
+}
+
+.home-live__label,
+.home-live .facebook-live-caption {
+    width: 100%;
+}
+
+.home-live__label {
+    margin: 0 0 0.6rem;
+    color: #fff;
+    font-family: var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.home-live .facebook-live-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-inline: auto;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.home-live .sk-ww-facebook-live-video {
+    width: 100%;
+    min-height: 22rem;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #070b18;
+}

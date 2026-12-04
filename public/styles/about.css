@@ -1,0 +1,30 @@
+.about-grid {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.profile-table-wrap {
+    max-width: 44rem;
+    margin-inline: auto;
+}
+
+.profile-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-2);
+}
+
+.profile-table th,
+.profile-table td {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    text-align: left;
+}
+
+.profile-table th {
+    width: 8rem;
+    font-family: var(--display);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--navy);
+    background: #f7f3ea;
+}

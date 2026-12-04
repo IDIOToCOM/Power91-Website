@@ -1,0 +1,351 @@
+.admin-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.15rem;
+}
+
+.admin-hello {
+    color: #f4c14d;
+    margin-right: 0.25rem;
+}
+
+.admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    background: #171924;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 0.3rem;
+    width: fit-content;
+    margin-bottom: 1.15rem;
+}
+
+.admin-tabs a {
+    color: #c8c5d4;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.88rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+}
+
+.admin-tabs a.is-active,
+.admin-tabs a:hover {
+    background: var(--royal);
+    color: #fff;
+    text-decoration: none;
+}
+
+.admin-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.admin-date {
+    background: #171924;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #eceaf4;
+    border-radius: 10px;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.88rem;
+}
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 0.85rem;
+}
+
+.admin-stat,
+.admin-panel {
+    background: #171924;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 1rem 1.05rem 0.95rem;
+}
+
+.admin-stat span,
+.admin-kicker {
+    display: block;
+    color: #9a97aa;
+    font-size: 0.82rem;
+    margin-bottom: 0.45rem;
+}
+
+.admin-stat strong {
+    display: block;
+    color: #fff;
+    font-family: var(--display);
+    font-size: 1.55rem;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+}
+
+.admin-stat small {
+    display: block;
+    margin-top: 0.45rem;
+    color: #8f8c9e;
+    font-size: 0.78rem;
+}
+
+.admin-stat--live strong {
+    color: #ff6b6b;
+}
+
+.admin-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.75fr);
+    gap: 0.85rem;
+}
+
+.admin-chart-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 0.4rem;
+}
+
+.admin-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #12141c;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 0.8rem 0 1rem;
+}
+
+.admin-split div {
+    padding: 0.9rem 1rem;
+}
+
+.admin-split div + div {
+    background: #1c2030;
+}
+
+.admin-split span {
+    display: block;
+    color: #9a97aa;
+    font-size: 0.78rem;
+}
+
+.admin-split strong {
+    color: #fff;
+    font-size: 1.35rem;
+    font-family: var(--display);
+}
+
+.admin-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.45rem;
+    height: 11rem;
+    padding-top: 0.5rem;
+}
+
+.admin-bar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    height: 100%;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.admin-bar i {
+    display: block;
+    width: 100%;
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(180deg, var(--red-bright), var(--royal));
+    min-height: 8px;
+}
+
+.admin-bar.is-now i {
+    background: linear-gradient(180deg, var(--gold-2), var(--red));
+}
+
+.admin-bar em {
+    font-style: normal;
+    color: #9a97aa;
+    font-size: 0.68rem;
+    text-align: center;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-feed {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.admin-feed li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.7rem;
+    align-items: center;
+}
+
+.admin-avatar {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--royal);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.admin-feed strong {
+    display: block;
+    color: #fff;
+    font-size: 0.92rem;
+}
+
+.admin-feed span {
+    color: #9a97aa;
+    font-size: 0.78rem;
+}
+
+.admin-feed b {
+    color: var(--gold-2);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.admin-note {
+    margin-top: 0.85rem;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+    text-align: left;
+    padding: 0.7rem 0.4rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: #d7d4e2;
+    font-size: 0.92rem;
+}
+
+.admin-table th {
+    color: #9a97aa;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.admin-host-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.admin-logo-preview {
+    width: 8rem;
+    height: 8rem;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 8px;
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.admin-host-photo {
+    width: 6.5rem;
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    height: auto;
+    border-radius: 0.75rem;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    margin-bottom: 0.85rem;
+    border: 1px solid var(--gold);
+}
+
+.admin-form {
+    max-width: 40rem;
+}
+
+.admin-form input,
+.admin-form textarea,
+.admin-form select,
+.admin-card input,
+.admin-card textarea,
+.admin-card select {
+    width: 100%;
+    max-width: 100%;
+}
+
+.admin-form label,
+.admin-form legend {
+    color: #eceaf4;
+}
+
+.admin-form ul {
+    color: #ffb4b4;
+}
+
+.admin-days,
+.admin-form .choice-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+}
+
+.admin-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.admin-row-actions form {
+    margin: 0;
+}
+
+.admin-danger {
+    appearance: none;
+    background: transparent;
+    color: #ff8d8d;
+    border: 1px solid rgba(255, 141, 141, 0.7);
+    border-radius: 8px;
+    padding: 0.35rem 0.7rem;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.admin-flash {
+    background: rgba(212, 160, 23, 0.16);
+    color: #ffe7a3;
+    border: 1px solid rgba(212, 160, 23, 0.4);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+    margin: 0 0 1rem;
+}
+
+.text-link {
+    font-weight: 700;
+}

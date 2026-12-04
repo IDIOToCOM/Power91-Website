@@ -1,0 +1,71 @@
+:root {
+    --bg: #ffffff;
+    --bg-2: #ffffff;
+    --navy: #0f1842;
+    --navy-2: #1a237e;
+    --royal: #1a237e;
+    --royal-deep: #0d1640;
+    --red: #d32027;
+    --red-bright: #e53935;
+    --ink: #121a38;
+    --muted: #5d6474;
+    --gold: #d4a017;
+    --gold-2: #e8ba2e;
+    --line: #ddd6c6;
+    --font: "Source Sans 3", "Segoe UI", sans-serif;
+    --display: "Oswald", "Arial Narrow", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--bg);
+}
+
+a {
+    color: #8a6a0d;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--display);
+    letter-spacing: 0.04em;
+    margin: 0 0 0.4em;
+    color: var(--navy);
+    font-weight: 600;
+}
+
+h1 {
+    font-size: clamp(2.4rem, 5.5vw, 4.4rem);
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+
+h2 {
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    text-transform: uppercase;
+}
+
+p {
+    color: var(--muted);
+    line-height: 1.65;
+}
+

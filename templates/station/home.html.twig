@@ -2,6 +2,12 @@
 
 {% block title %}Power 91 — Live from {{ stationCity }}{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/home.css') }}?v=1.0">
+    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=1.0">
+{% endblock %}
+
 {% block body %}
 {% include 'station/_home_facebook_live.html.twig' %}
 

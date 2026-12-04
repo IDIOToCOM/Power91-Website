@@ -1,5 +1,10 @@
 {% extends 'base.html.twig' %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=1.0">
+{% endblock %}
+
 {% block title %}{% if query %}Search “{{ query }}”{% else %}Search news{% endif %} — Power 91{% endblock %}
 
 {% block body %}

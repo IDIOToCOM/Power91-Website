@@ -1,0 +1,38 @@
+.schedule-grid {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.day-board,
+.schedule-day ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.schedule-day li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.2rem 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.schedule-day strong {
+    grid-column: 2;
+}
+
+.schedule-day em {
+    grid-column: 2;
+    color: var(--muted);
+    font-style: normal;
+}
+
+.schedule-day h2 span,
+.flash {
+    color: var(--gold);
+    font-size: 0.85rem;
+}
+
+.schedule-day.is-today {
+    outline: 2px solid var(--gold);
+}

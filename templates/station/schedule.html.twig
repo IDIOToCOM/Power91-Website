@@ -1,5 +1,10 @@
 {% extends 'base.html.twig' %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/schedule.css') }}?v=1.0">
+{% endblock %}
+
 {% block title %}Program Schedule — Power 91{% endblock %}
 
 {% block body %}
