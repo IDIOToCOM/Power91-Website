@@ -6,7 +6,7 @@
     <header class="admin-top">
         <div>
             <h1>{{ heading }}</h1>
-            <p>Public fields can be English, Bisaya, or both. Keep names and phone numbers in internal notes.</p>
+            <p>Type title, description, and area in English or Bisaya in each field. Keep names and phone numbers in internal notes.</p>
         </div>
     </header>
     {% if item.imagePath %}
@@ -15,12 +15,9 @@
     {{ form_start(form, {attr: {class: 'contact-form admin-form'}}) }}
         {{ form_row(form.kind) }}
         {{ form_row(form.category) }}
-        {{ form_row(form.titleEn) }}
-        {{ form_row(form.titleLocal) }}
-        {{ form_row(form.descriptionEn) }}
-        {{ form_row(form.descriptionLocal) }}
-        {{ form_row(form.areaEn) }}
-        {{ form_row(form.areaLocal) }}
+        {{ form_row(form.title) }}
+        {{ form_row(form.description) }}
+        {{ form_row(form.area) }}
         {{ form_row(form.imageFile) }}
         {{ form_row(form.reportedAt) }}
         {{ form_row(form.status) }}

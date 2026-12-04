@@ -7,7 +7,6 @@ use App\Station\LostFoundCatalog;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: LostFoundRepository::class)]
 #[ORM\Table(name: 'lost_found_item')]
@@ -31,26 +30,16 @@ class LostFoundItem
     private string $category = 'other';
 
     #[ORM\Column(length: 180)]
+    #[Assert\NotBlank(message: 'Enter a title. English or Bisaya is fine.')]
     #[Assert\Length(max: 180)]
-    private string $titleEn = '';
-
-    #[ORM\Column(length: 180)]
-    #[Assert\Length(max: 180)]
-    private string $titleLocal = '';
+    private string $title = '';
 
     #[ORM\Column(type: Types::TEXT)]
-    private string $descriptionEn = '';
-
-    #[ORM\Column(type: Types::TEXT)]
-    private string $descriptionLocal = '';
+    private string $description = '';
 
     #[ORM\Column(length: 180)]
     #[Assert\Length(max: 180)]
-    private string $areaEn = '';
-
-    #[ORM\Column(length: 180)]
-    #[Assert\Length(max: 180)]
-    private string $areaLocal = '';
+    private string $area = '';
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imagePath = null;
@@ -103,64 +92,34 @@ class LostFoundItem
         $this->category = $category;
     }
 
-    public function getTitleEn(): string
+    public function getTitle(): string
     {
-        return $this->titleEn;
+        return $this->title;
     }
 
-    public function setTitleEn(?string $titleEn): void
+    public function setTitle(?string $title): void
     {
-        $this->titleEn = trim($titleEn ?? '');
+        $this->title = trim($title ?? '');
     }
 
-    public function getTitleLocal(): string
+    public function getDescription(): string
     {
-        return $this->titleLocal;
+        return $this->description;
     }
 
-    public function setTitleLocal(?string $titleLocal): void
+    public function setDescription(?string $description): void
     {
-        $this->titleLocal = trim($titleLocal ?? '');
+        $this->description = trim($description ?? '');
     }
 
-    public function getDescriptionEn(): string
+    public function getArea(): string
     {
-        return $this->descriptionEn;
+        return $this->area;
     }
 
-    public function setDescriptionEn(?string $descriptionEn): void
+    public function setArea(?string $area): void
     {
-        $this->descriptionEn = trim($descriptionEn ?? '');
-    }
-
-    public function getDescriptionLocal(): string
-    {
-        return $this->descriptionLocal;
-    }
-
-    public function setDescriptionLocal(?string $descriptionLocal): void
-    {
-        $this->descriptionLocal = trim($descriptionLocal ?? '');
-    }
-
-    public function getAreaEn(): string
-    {
-        return $this->areaEn;
-    }
-
-    public function setAreaEn(?string $areaEn): void
-    {
-        $this->areaEn = trim($areaEn ?? '');
-    }
-
-    public function getAreaLocal(): string
-    {
-        return $this->areaLocal;
-    }
-
-    public function setAreaLocal(?string $areaLocal): void
-    {
-        $this->areaLocal = trim($areaLocal ?? '');
+        $this->area = trim($area ?? '');
     }
 
     public function getImagePath(): ?string
@@ -220,11 +179,7 @@ class LostFoundItem
 
     public function adminTitle(): string
     {
-        if ('' !== $this->titleEn) {
-            return $this->titleEn;
-        }
-
-        return '' !== $this->titleLocal ? $this->titleLocal : '(untitled)';
+        return '' !== $this->title ? $this->title : '(untitled)';
     }
 
     /**
@@ -241,15 +196,5 @@ class LostFoundItem
     public function categoryLabels(): array
     {
         return LostFoundCatalog::CATEGORIES[$this->category];
-    }
-
-    #[Assert\Callback]
-    public function validateCopy(ExecutionContextInterface $context): void
-    {
-        if ('' === $this->titleEn && '' === $this->titleLocal) {
-            $context->buildViolation('Enter a title in English, Bisaya, or both.')
-                ->atPath('titleEn')
-                ->addViolation();
-        }
     }
 }

@@ -29,12 +29,9 @@ final class LostFoundTest extends WebTestCase
         $client->submit($crawler->selectButton('Save')->form([
             'lost_found_item[kind]' => 'lost',
             'lost_found_item[category]' => 'phone',
-            'lost_found_item[titleEn]' => 'Red iPhone near the boulevard',
-            'lost_found_item[titleLocal]' => '',
-            'lost_found_item[descriptionEn]' => 'Listener reported a red phone last seen by the seawall.',
-            'lost_found_item[descriptionLocal]' => '',
-            'lost_found_item[areaEn]' => 'Rizal Boulevard',
-            'lost_found_item[areaLocal]' => '',
+            'lost_found_item[title]' => 'Red iPhone near the boulevard',
+            'lost_found_item[description]' => 'Listener reported a red phone last seen by the seawall.',
+            'lost_found_item[area]' => 'Rizal Boulevard',
             'lost_found_item[reportedAt]' => (new \DateTimeImmutable('-1 hour'))->format('Y-m-d\TH:i'),
             'lost_found_item[status]' => 'active',
             'lost_found_item[published]' => '1',
@@ -46,12 +43,9 @@ final class LostFoundTest extends WebTestCase
         $client->submit($crawler->selectButton('Save')->form([
             'lost_found_item[kind]' => 'found',
             'lost_found_item[category]' => 'keys',
-            'lost_found_item[titleEn]' => '',
-            'lost_found_item[titleLocal]' => 'Yawi nga naa sa estasyon',
-            'lost_found_item[descriptionEn]' => '',
-            'lost_found_item[descriptionLocal]' => 'Nakit-an sa lobby.',
-            'lost_found_item[areaEn]' => '',
-            'lost_found_item[areaLocal]' => 'Lobby sa estasyon',
+            'lost_found_item[title]' => 'Yawi nga naa sa estasyon',
+            'lost_found_item[description]' => 'Nakit-an sa lobby.',
+            'lost_found_item[area]' => 'Lobby sa estasyon',
             'lost_found_item[reportedAt]' => (new \DateTimeImmutable('-30 minutes'))->format('Y-m-d\TH:i'),
             'lost_found_item[status]' => 'active',
             'lost_found_item[published]' => '1',
@@ -85,13 +79,12 @@ final class LostFoundTest extends WebTestCase
         $client->submit($crawler->selectButton('Save')->form([
             'lost_found_item[kind]' => 'lost',
             'lost_found_item[category]' => 'other',
-            'lost_found_item[titleEn]' => '',
-            'lost_found_item[titleLocal]' => '',
+            'lost_found_item[title]' => '',
             'lost_found_item[reportedAt]' => (new \DateTimeImmutable())->format('Y-m-d\TH:i'),
             'lost_found_item[status]' => 'active',
         ]));
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('body', 'Enter a title in English, Bisaya, or both.');
+        self::assertSelectorTextContains('body', 'Enter a title. English or Bisaya is fine.');
     }
 
     private function prepareDatabase(): void

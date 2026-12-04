@@ -43,7 +43,7 @@
             </label>
             <label>
                 <span>Search <small>Pangita</small></span>
-                <input type="search" name="q" value="{{ query }}" maxlength="80" placeholder="Keyword / pulong">
+                <input type="search" name="keyword" value="{{ query }}" maxlength="80" placeholder="Keyword / pulong">
             </label>
             <button class="play-btn" type="submit">Filter <span>Salain</span></button>
         </form>
@@ -60,24 +60,15 @@
                             <span class="news-pill {{ item.kind == 'found' ? 'news-pill--featured' }}">{{ item.kindLabels.en }} / {{ item.kindLabels.local }}</span>
                             <span class="lf-chip">{{ item.categoryLabels.en }} / {{ item.categoryLabels.local }}</span>
                         </p>
-                        {% if item.titleEn %}
-                            <h2>{{ item.titleEn }}</h2>
-                        {% endif %}
-                        {% if item.titleLocal %}
-                            <p class="lf-local-title">{{ item.titleLocal }}</p>
-                        {% endif %}
+                        <h2>{{ item.title }}</h2>
                         <time datetime="{{ item.reportedAt|date('c') }}">{{ item.reportedAt|date('F j, Y') }}</time>
-                        {% if item.descriptionEn %}
-                            <p>{{ item.descriptionEn }}</p>
+                        {% if item.description %}
+                            <p>{{ item.description }}</p>
                         {% endif %}
-                        {% if item.descriptionLocal %}
-                            <p class="lf-local-copy">{{ item.descriptionLocal }}</p>
-                        {% endif %}
-                        {% if item.areaEn or item.areaLocal %}
+                        {% if item.area %}
                             <p class="lf-area">
                                 <strong>Area / Dapit</strong>
-                                {% if item.areaEn %}<span>{{ item.areaEn }}</span>{% endif %}
-                                {% if item.areaLocal %}<span class="lf-local-copy">{{ item.areaLocal }}</span>{% endif %}
+                                <span>{{ item.area }}</span>
                             </p>
                         {% endif %}
                     </div>

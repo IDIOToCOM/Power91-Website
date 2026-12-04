@@ -29,33 +29,20 @@ final class LostFoundItemType extends AbstractType
                 'label' => 'Category',
                 'choices' => LostFoundCatalog::categoryChoices(),
             ])
-            ->add('titleEn', TextType::class, [
-                'label' => 'Title (English)',
-                'required' => false,
-                'help' => 'English, Bisaya, or both. At least one title is required. Do not put the caller’s phone or full name here.',
+            ->add('title', TextType::class, [
+                'label' => 'Title',
+                'help' => 'English or Bisaya. Do not put the caller’s phone or full name here.',
             ])
-            ->add('titleLocal', TextType::class, [
-                'label' => 'Title (Bisaya)',
-                'required' => false,
-            ])
-            ->add('descriptionEn', TextareaType::class, [
-                'label' => 'Description (English)',
+            ->add('description', TextareaType::class, [
+                'label' => 'Description',
                 'required' => false,
                 'attr' => ['rows' => 4],
+                'help' => 'Optional. English or Bisaya.',
             ])
-            ->add('descriptionLocal', TextareaType::class, [
-                'label' => 'Description (Bisaya)',
+            ->add('area', TextType::class, [
+                'label' => 'Area',
                 'required' => false,
-                'attr' => ['rows' => 4],
-            ])
-            ->add('areaEn', TextType::class, [
-                'label' => 'Area (English)',
-                'required' => false,
-                'help' => 'A general place is enough, for example “near the boulevard”.',
-            ])
-            ->add('areaLocal', TextType::class, [
-                'label' => 'Area (Bisaya)',
-                'required' => false,
+                'help' => 'Optional. A general place is enough, for example “near the boulevard”. English or Bisaya.',
             ])
             ->add('imageFile', FileType::class, [
                 'label' => 'Photo (optional)',
