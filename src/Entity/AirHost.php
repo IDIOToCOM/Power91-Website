@@ -37,9 +37,9 @@ class AirHost
     #[Assert\Length(max: 600)]
     private string $bio = '';
 
-    #[ORM\Column(length: 4)]
+    #[ORM\Column(length: 80)]
     #[Assert\NotBlank]
-    #[Assert\Length(max: 4)]
+    #[Assert\Length(max: 80)]
     private string $initials = '';
 
     #[ORM\Column(length: 7)]
@@ -105,7 +105,7 @@ class AirHost
 
     public function setInitials(string $initials): void
     {
-        $this->initials = strtoupper(trim($initials));
+        $this->initials = trim($initials);
     }
 
     public function getAccent(): string

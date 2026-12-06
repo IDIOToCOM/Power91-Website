@@ -1,0 +1,148 @@
+/* Short motion for feedback. Nothing loops except the existing live dot. */
+
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes drop-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+#main,
+.admin-main {
+    animation: rise-in 420ms ease both;
+}
+
+.page-hero,
+.section,
+.admin-panel,
+.admin-host-sheet,
+.admin-host-bio,
+.admin-news-card {
+    animation: rise-in 480ms ease both;
+}
+
+.host-card:nth-child(2),
+.lf-card:nth-child(2),
+.news-card:nth-child(2),
+.schedule-day:nth-child(2) {
+    animation-delay: 50ms;
+}
+
+.host-card:nth-child(3),
+.lf-card:nth-child(3),
+.news-card:nth-child(3),
+.schedule-day:nth-child(3) {
+    animation-delay: 100ms;
+}
+
+.host-card:nth-child(4),
+.lf-card:nth-child(4),
+.news-card:nth-child(4),
+.schedule-day:nth-child(4) {
+    animation-delay: 150ms;
+}
+
+.host-card,
+.lf-card,
+.news-card,
+.schedule-day,
+.news-article,
+.spotlight-card,
+.program-card {
+    animation: rise-in 520ms ease both;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+a.host-card:hover,
+.lf-card:hover,
+a.news-card__link:hover,
+.schedule-day:hover,
+.news-article--preview:hover {
+    transform: translateY(-4px);
+}
+
+.news-card__media {
+    transition: transform 220ms ease;
+}
+
+a.news-card__link:hover .news-card__media {
+    transform: scale(1.015);
+}
+
+.site-nav a,
+.admin-side nav a,
+.play-btn,
+.admin-btn,
+.admin-logout-btn {
+    transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.play-btn:hover,
+.admin-btn:hover {
+    transform: translateY(-1px);
+}
+
+.play-btn:active,
+.admin-btn:active {
+    transform: translateY(0);
+}
+
+.flash,
+.admin-flash {
+    animation: drop-in 280ms ease both;
+}
+
+.admin-table tbody tr {
+    transition: background 160ms ease;
+}
+
+.admin-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.admin-field__input,
+.admin-field__textarea,
+.lf-filters select,
+.lf-filters input {
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-host-sheet__frame img,
+.admin-news-cover__frame img {
+    animation: rise-in 240ms ease both;
+}
+
+.header-bar .site-nav.is-open,
+.admin-side-panel.is-open {
+    animation: drop-in 220ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

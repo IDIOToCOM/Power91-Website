@@ -2,42 +2,44 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/team.css') }}?v=1.3">
+    <link rel="stylesheet" href="{{ asset('styles/team.css') }}?v=1.5">
 {% endblock %}
 
 {% block title %}{{ host.name }} — On-air Team — Power 91{% endblock %}
 {% block description %}{{ host.bio }}{% endblock %}
 
 {% block body %}
-<section class="page-hero page-hero--tight">
-    <div class="shell">
-        <p class="eyebrow">On-air team</p>
-        <h1>{{ host.name }}</h1>
-        <p><a href="{{ path('team') }}">All hosts</a></p>
-    </div>
-</section>
-
 <section class="section section--host-detail">
-    <div class="shell host-detail">
-        <article class="host-card host-card--detail" style="--host-accent: {{ host.accent }}">
-            <div class="host-card__main">
-                {% if host.photoPath %}
-                    <div class="host-photo">
-                        <img src="{{ asset(host.photoPath) }}" alt="{{ host.name }}">
-                    </div>
-                {% else %}
-                    <span class="avatar avatar--lg" style="--accent: {{ host.accent }}">{{ host.initials }}</span>
-                {% endif %}
-                <p class="eyebrow">{{ host.role }}</p>
-                <h2>{{ host.name }}</h2>
-                <p class="host-card__initials">{{ host.initials }}</p>
-                <p class="muted">{{ host.show }}</p>
-            </div>
-            <span class="host-card__accent" aria-hidden="true"></span>
-        </article>
-        <article class="host-bio">
-            <p>{{ host.bio|nl2br }}</p>
-        </article>
+    <div class="shell">
+        <p class="host-detail__back"><a href="{{ path('team') }}">← All hosts</a></p>
+        <div class="host-detail">
+            <article class="host-card host-card--detail" style="--host-accent: {{ host.accent }}">
+                <div class="host-card__main">
+                    {% if host.photoPath %}
+                        <div class="host-photo">
+                            <img src="{{ asset(host.photoPath) }}" alt="{{ host.name }}">
+                        </div>
+                    {% else %}
+                        <span class="avatar avatar--lg" style="--accent: {{ host.accent }}">{{ host.initials }}</span>
+                    {% endif %}
+                    <p class="eyebrow">{{ host.role }}</p>
+                    <h1 class="host-detail__name">{{ host.name }}</h1>
+                    {% if host.initials %}
+                        <p class="host-card__initials">{{ host.initials }}</p>
+                    {% endif %}
+                    {% if host.show %}
+                        <p class="muted">{{ host.show }}</p>
+                    {% endif %}
+                </div>
+                <span class="host-card__accent" aria-hidden="true"></span>
+            </article>
+            <article class="host-detail__story" aria-labelledby="host-bio-label">
+                <p class="host-detail__label" id="host-bio-label">Bio</p>
+                <div class="host-detail__bio">
+                    <p>{{ host.bio|nl2br }}</p>
+                </div>
+            </article>
+        </div>
     </div>
 </section>
 {% endblock %}

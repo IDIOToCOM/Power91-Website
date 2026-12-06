@@ -24,3 +24,5 @@
 !/public/media/lost-found/.gitkeep
 /assets/vendor/
 ###< symfony/asset-mapper ###
+
+/tools/devtunnel.exe

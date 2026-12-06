@@ -61,4 +61,22 @@ final class AdminLiveController extends AbstractController
 
         return $response;
     }
+
+    #[Route('/admin-panel/live/clear', name: 'admin_live_clear', methods: ['POST'])]
+    public function clear(Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('clear-facebook-live', (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Invalid security token.');
+        }
+
+        $this->watchSettings->save([
+            'enabled' => false,
+            'url' => '',
+            'label' => FacebookWatchSettings::DEFAULT_LABEL,
+        ]);
+        $this->cache->delete($this->facebookLive->cacheKey());
+        $this->addFlash('success', 'Live video removed from the homepage.');
+
+        return $this->redirectToRoute('admin_live');
+    }
 }

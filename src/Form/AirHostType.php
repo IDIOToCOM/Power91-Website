@@ -22,8 +22,7 @@ final class AirHostType extends AbstractType
             ->add('role', TextType::class, ['label' => 'Role'])
             ->add('showName', TextType::class, ['label' => 'Show'])
             ->add('initials', TextType::class, [
-                'label' => 'Initials',
-                'attr' => ['maxlength' => 4],
+                'label' => 'Call signs',
             ])
             ->add('accent', ColorType::class, ['label' => 'Color'])
             ->add('imageFile', FileType::class, [

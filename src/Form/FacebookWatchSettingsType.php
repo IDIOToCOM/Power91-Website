@@ -16,7 +16,7 @@ final class FacebookWatchSettingsType extends AbstractType
             ->add('url', UrlType::class, [
                 'label' => 'Facebook live link',
                 'required' => false,
-                'help' => 'Paste the live video link. It plays on the homepage. Leave blank to hide the player.',
+                'help' => 'Paste the live video link, then Save. Use Remove from homepage when the broadcast is over.',
                 'default_protocol' => 'https',
                 'constraints' => [
                     new Url(requireTld: true),

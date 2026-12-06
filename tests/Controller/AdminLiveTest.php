@@ -35,6 +35,14 @@ final class AdminLiveTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('#facebook-live iframe[src*="1665201065092770"]');
         self::assertSelectorNotExists('a.facebook-watch-link');
+
+        $crawler = $client->request('GET', '/admin-panel/live');
+        $client->submit($crawler->selectButton('Remove from homepage')->form());
+        self::assertResponseRedirects('/admin-panel/live');
+
+        $client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('#facebook-live iframe[src*="1665201065092770"]');
     }
 
     private function prepareDatabase(): void

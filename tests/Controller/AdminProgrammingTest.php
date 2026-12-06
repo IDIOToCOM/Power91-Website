@@ -71,7 +71,7 @@ final class AdminProgrammingTest extends WebTestCase
         );
         $client->click($card->link());
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.host-bio', 'On the board for this test only.');
+        self::assertSelectorTextContains('.host-detail__bio', 'On the board for this test only.');
 
         $crawler = $client->request('GET', '/admin-panel/schedule/new');
         self::assertSelectorExists('select[name="program_slot[hostName]"] option[value="Board Tester"]');

@@ -3,6 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="turbo-cache-control" content="no-preview">
         <title>{% block title %}Power 91 — Your Music Variety Station{% endblock %}</title>
         <meta name="description" content="{% block description %}Power 91 is Dumaguete's music variety station, broadcasting from {{ stationCity }} with hits from every decade.{% endblock %}">
         {% include '_favicon.html.twig' %}
@@ -14,6 +15,7 @@
             <link rel="stylesheet" href="{{ asset('styles/layout.css') }}?v=1.0">
             <link rel="stylesheet" href="{{ asset('styles/components.css') }}?v=1.0">
             <link rel="stylesheet" href="{{ asset('styles/responsive.css') }}?v=1.0">
+            <link rel="stylesheet" href="{{ asset('styles/motion.css') }}?v=1.0">
         {% endblock %}
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
