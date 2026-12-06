@@ -59,10 +59,10 @@ final class LostFoundItemType extends AbstractType
                 'label' => 'Status',
                 'choices' => [
                     'LOST' => LostFoundItem::STATUS_ACTIVE,
-                    'FOUND' => LostFoundItem::STATUS_RESOLVED,
+                    'TO BE PICKED UP' => LostFoundItem::STATUS_PICKUP,
                     'Archived' => LostFoundItem::STATUS_ARCHIVED,
                 ],
-                'help' => 'New listings go live when status is active. Use resolved or archived to remove them from the public page.',
+                'help' => 'Lost and To be picked up appear on the public page. Archived removes the listing from the site.',
             ])
         ;
     }

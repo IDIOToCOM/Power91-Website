@@ -13,6 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 class LostFoundItem
 {
     public const STATUS_ACTIVE = 'active';
+    public const STATUS_PICKUP = 'pickup';
     public const STATUS_RESOLVED = 'resolved';
     public const STATUS_ARCHIVED = 'archived';
 
@@ -45,7 +46,7 @@ class LostFoundItem
     private ?string $imagePath = null;
 
     #[ORM\Column(length: 16)]
-    #[Assert\Choice(choices: [self::STATUS_ACTIVE, self::STATUS_RESOLVED, self::STATUS_ARCHIVED])]
+    #[Assert\Choice(choices: [self::STATUS_ACTIVE, self::STATUS_PICKUP, self::STATUS_RESOLVED, self::STATUS_ARCHIVED])]
     private string $status = self::STATUS_ACTIVE;
 
     #[ORM\Column]
@@ -148,7 +149,12 @@ class LostFoundItem
 
     public function isOnPublicBoard(): bool
     {
-        return self::STATUS_ACTIVE === $this->status;
+        return \in_array($this->status, [self::STATUS_ACTIVE, self::STATUS_PICKUP], true);
+    }
+
+    public function showsPickupStatus(): bool
+    {
+        return self::STATUS_PICKUP === $this->status || 'found' === $this->kind;
     }
 
     public function adminTitle(): string
@@ -170,5 +176,30 @@ class LostFoundItem
     public function categoryLabels(): array
     {
         return LostFoundCatalog::CATEGORIES[$this->category];
+    }
+
+    /**
+     * Short status line for the public board.
+     *
+     * @return array{en: string, local: string}
+     */
+    public function publicStatusLabels(): array
+    {
+        if ($this->showsPickupStatus()) {
+            return ['en' => 'To pick up', 'local' => 'Kuhaon sa estasyon'];
+        }
+
+        return ['en' => 'Still missing', 'local' => 'Nawala pa'];
+    }
+
+    public function adminStatusLabel(): string
+    {
+        return match ($this->status) {
+            self::STATUS_PICKUP => 'To be picked up',
+            self::STATUS_ACTIVE => 'Lost',
+            self::STATUS_RESOLVED => 'Resolved',
+            self::STATUS_ARCHIVED => 'Archived',
+            default => ucfirst($this->status),
+        };
     }
 }

@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=1.0">
+    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=1.4">
 {% endblock %}
 
 {% block title %}{% if query %}Search “{{ query }}”{% else %}Search news{% endif %} — Power 91{% endblock %}
@@ -26,7 +26,7 @@
                         </a>
                         <div class="news-preview__body">
                             <h2><a href="{{ path('news_show', {slug: story.slug}) }}">{{ story.title }}</a></h2>
-                            <time datetime="{{ story.publishedAt|date('c') }}">{{ story.publishedAt|date('F j, Y') }}</time>
+                            <time datetime="{{ story.publishedAt|date('c') }}">Published on: {{ story.publishedAt|date('F j, Y', 'Asia/Manila') }}</time>
                             <p>{{ story.teaser }}</p>
                             <a class="news-read" href="{{ path('news_show', {slug: story.slug}) }}">Read more</a>
                         </div>

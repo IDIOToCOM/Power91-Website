@@ -6,24 +6,42 @@
     <header class="admin-top">
         <div>
             <h1>{{ heading }}</h1>
-            <p>Type title, description, and area in English or Bisaya. Saving with status “Active” puts the listing on the public page right away.</p>
+            <p>Type title, description, and area in English or Bisaya. Use status Lost or To be picked up to show the listing on the public page.</p>
         </div>
     </header>
-    {% if item.imagePath %}
-        <p class="admin-kicker">Current photo: <a href="{{ asset(item.imagePath) }}" target="_blank" rel="noopener">open image</a></p>
-    {% endif %}
-    {{ form_start(form, {attr: {class: 'contact-form admin-form'}}) }}
-        {{ form_row(form.kind) }}
-        {{ form_row(form.category) }}
-        {{ form_row(form.title) }}
-        {{ form_row(form.description) }}
-        {{ form_row(form.area) }}
-        {{ form_row(form.imageFile) }}
-        {{ form_row(form.reportedAt) }}
-        {{ form_row(form.status) }}
-        <div class="admin-row-actions">
-            <button class="play-btn" type="submit">Save</button>
-            <a href="{{ cancelPath }}">Cancel</a>
-        </div>
-    {{ form_end(form) }}
+    {% form_theme form 'form/admin_layout.html.twig' %}
+    <article class="admin-panel admin-form-panel">
+        {% if item.imagePath %}
+            <div class="admin-form-preview">
+                <img class="admin-host-photo" src="{{ asset(item.imagePath) }}" alt="">
+                <div>
+                    <p class="admin-form-preview__label">Current photo</p>
+                    <p><a href="{{ asset(item.imagePath) }}" target="_blank" rel="noopener">Open full image</a></p>
+                </div>
+            </div>
+        {% endif %}
+        {{ form_start(form, {attr: {class: 'admin-form'}}) }}
+            <fieldset class="admin-form-section">
+                <legend>Listing</legend>
+                {{ form_row(form.kind) }}
+                {{ form_row(form.category) }}
+                {{ form_row(form.title) }}
+                {{ form_row(form.description) }}
+                {{ form_row(form.area) }}
+            </fieldset>
+            <fieldset class="admin-form-section">
+                <legend>Photo &amp; date</legend>
+                {{ form_row(form.imageFile) }}
+                {{ form_row(form.reportedAt) }}
+            </fieldset>
+            <fieldset class="admin-form-section">
+                <legend>Visibility</legend>
+                {{ form_row(form.status) }}
+            </fieldset>
+            <div class="admin-row-actions admin-row-actions--form">
+                <button class="admin-btn admin-btn--primary" type="submit">Save</button>
+                <a class="admin-btn admin-btn--ghost" href="{{ cancelPath }}">Cancel</a>
+            </div>
+        {{ form_end(form) }}
+    </article>
 {% endblock %}

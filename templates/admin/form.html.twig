@@ -9,11 +9,14 @@
             <p>This saves straight to the public site.</p>
         </div>
     </header>
-    {{ form_start(form, {attr: {class: 'contact-form admin-form'}}) }}
-        {{ form_widget(form) }}
-        <div class="admin-row-actions">
-            <button class="play-btn" type="submit">Save</button>
-            <a href="{{ cancelPath }}">Cancel</a>
-        </div>
-    {{ form_end(form) }}
+    {% form_theme form 'form/admin_layout.html.twig' %}
+    <article class="admin-panel admin-form-panel">
+        {{ form_start(form, {attr: {class: 'admin-form'}}) }}
+            {{ form_widget(form) }}
+            <div class="admin-row-actions admin-row-actions--form">
+                <button class="admin-btn admin-btn--primary" type="submit">Save</button>
+                <a class="admin-btn admin-btn--ghost" href="{{ cancelPath }}">Cancel</a>
+            </div>
+        {{ form_end(form) }}
+    </article>
 {% endblock %}

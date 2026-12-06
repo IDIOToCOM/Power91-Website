@@ -8,7 +8,7 @@
             <h1>On-air team</h1>
             <p>Changes here update the public team page.</p>
         </div>
-        <a class="play-btn" href="{{ path('admin_team_new') }}">Add a host</a>
+        <a class="play-btn admin-action-btn" href="{{ path('admin_team_new') }}">Add a host</a>
     </header>
     <nav class="admin-tabs" aria-label="Board sections">
         <a href="{{ path('admin_dashboard') }}">Overview</a>
@@ -31,11 +31,11 @@
                     <h2>{{ host.name }}</h2>
                     <p>{{ host.showName }}</p>
                     <p>{{ host.bio }}</p>
-                    <div class="admin-row-actions">
-                        <a href="{{ path('admin_team_edit', {id: host.id}) }}">Edit</a>
+                    <div class="admin-row-actions admin-row-actions--card">
+                        <a class="admin-btn admin-btn--edit" href="{{ path('admin_team_edit', {id: host.id}) }}">Edit</a>
                         <form method="post" action="{{ path('admin_team_delete', {id: host.id}) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('delete-host-' ~ host.id) }}">
-                            <button class="admin-danger" type="submit">Remove</button>
+                            <button class="admin-btn admin-btn--danger" type="submit">Remove</button>
                         </form>
                     </div>
                 </article>

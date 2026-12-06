@@ -9,18 +9,24 @@
             <p>This is the account you use to sign in to the studio board.</p>
         </div>
     </header>
-    <article class="admin-panel" style="margin-bottom: 1rem;">
-        <p class="admin-kicker">Signed in as</p>
+    <article class="admin-panel admin-form-panel admin-form-panel--summary">
+        <p class="admin-form-preview__label">Signed in as</p>
         <strong>{{ adminUsername }}</strong>
-        <p>Studio admin</p>
+        <p class="admin-kicker">Studio admin</p>
     </article>
-    {{ form_start(profileForm, {attr: {class: 'contact-form admin-form'}}) }}
-        {{ form_row(profileForm.username) }}
-        {{ form_row(profileForm.currentPassword) }}
-        {{ form_row(profileForm.newPassword) }}
-        {{ form_row(profileForm.confirmPassword) }}
-        <div class="admin-row-actions">
-            <button class="play-btn" type="submit">Save profile</button>
-        </div>
-    {{ form_end(profileForm) }}
+    {% form_theme profileForm 'form/admin_layout.html.twig' %}
+    <article class="admin-panel admin-form-panel">
+        {{ form_start(profileForm, {attr: {class: 'admin-form'}}) }}
+            <fieldset class="admin-form-section">
+                <legend>Sign-in details</legend>
+                {{ form_row(profileForm.username) }}
+                {{ form_row(profileForm.currentPassword) }}
+                {{ form_row(profileForm.newPassword) }}
+                {{ form_row(profileForm.confirmPassword) }}
+            </fieldset>
+            <div class="admin-row-actions admin-row-actions--form">
+                <button class="admin-btn admin-btn--primary" type="submit">Save profile</button>
+            </div>
+        {{ form_end(profileForm) }}
+    </article>
 {% endblock %}

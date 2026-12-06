@@ -1,0 +1,218 @@
+.admin-news-editor {
+    display: grid;
+    gap: 1rem;
+    max-width: 68rem;
+}
+
+.admin-news-layout {
+    display: grid;
+    grid-template-columns: minmax(18rem, 24rem) minmax(18rem, 1fr);
+    grid-template-areas:
+        "main story"
+        "extra .";
+    gap: 1rem;
+    align-items: stretch;
+}
+
+.admin-news-card--main {
+    grid-area: main;
+}
+
+.admin-news-card--story {
+    grid-area: story;
+}
+
+.admin-news-card--extra {
+    grid-area: extra;
+}
+
+.admin-news-card {
+    background: #fff;
+    color: var(--ink);
+    border: 2px solid #1a1a1a;
+    border-radius: 1.5rem;
+    padding: 1rem 1.05rem 1.05rem;
+    min-width: 0;
+}
+
+.admin-news-card .admin-field {
+    border-bottom: 0;
+    padding: 0.45rem 0;
+}
+
+.admin-news-card .admin-field__label {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+}
+
+.admin-news-card .admin-field__input,
+.admin-news-card .admin-field__textarea {
+    border-radius: 0.85rem;
+    border: 2px solid #1a1a1a;
+}
+
+.admin-news-cover {
+    display: grid;
+    justify-items: start;
+    gap: 0.7rem;
+    margin-bottom: 0.35rem;
+}
+
+.admin-news-cover__frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border: 2px solid #1a1a1a;
+    border-radius: 1.15rem;
+    overflow: hidden;
+    background: #f6f3ec;
+}
+
+.admin-news-cover__frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.admin-news-cover__empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a8478;
+}
+
+.admin-news-cover__empty[hidden],
+.admin-news-cover__frame img[hidden] {
+    display: none;
+}
+
+.admin-news-cover .admin-field__file,
+.admin-news-cover__file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.admin-news-cover__choose {
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.admin-field--headline .admin-field__input {
+    font-family: var(--display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--navy);
+}
+
+.admin-news-card--story {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.admin-news-card--story .admin-field {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 100%;
+    padding: 0;
+}
+
+.admin-news-card--story .admin-field__label {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    pointer-events: none;
+    font-size: 0.95rem;
+    letter-spacing: 0.16em;
+    color: #1a1a1a;
+}
+
+.admin-news-card--story .admin-field:focus-within .admin-field__label,
+.admin-news-card--story .admin-field:has(textarea:not(:placeholder-shown)) .admin-field__label {
+    display: none;
+}
+
+.admin-news-card--story .admin-field__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 100%;
+    gap: 0;
+}
+
+.admin-news-card--story .admin-field__help {
+    display: none;
+}
+
+.admin-news-card--story .admin-field__textarea {
+    flex: 1;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 1.25rem 1.2rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    resize: none;
+    background: transparent;
+    box-sizing: border-box;
+}
+
+.admin-news-card--story .admin-field__textarea:focus-visible {
+    border: 0;
+    box-shadow: none;
+}
+
+.admin-news-card--extra .admin-field--checkbox {
+    padding-top: 0.2rem;
+}
+
+.admin-news-editor .admin-row-actions--form {
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
+}
+
+@media (max-width: 860px) {
+    .admin-news-layout {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "main"
+            "story"
+            "extra";
+    }
+
+    .admin-news-card--story .admin-field__textarea {
+        min-height: 18rem;
+    }
+}

@@ -133,6 +133,47 @@
     padding: 0.95rem 1.05rem 1.1rem;
 }
 
+.lf-card__status {
+    display: grid;
+    gap: 0.1rem;
+    margin: 0 0 0.65rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--line);
+    background: #f7f4ee;
+}
+
+.lf-card__status strong {
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--navy);
+}
+
+.lf-card__status span {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.lf-card__status--found {
+    border-color: rgba(26, 35, 126, 0.18);
+    background: rgba(201, 162, 39, 0.14);
+}
+
+.lf-card__status--found strong {
+    color: var(--royal);
+}
+
+.lf-card__status--lost {
+    background: rgba(211, 32, 39, 0.07);
+    border-color: rgba(211, 32, 39, 0.2);
+}
+
+.lf-card__status--lost strong {
+    color: var(--red);
+}
+
 .lf-card__meta {
     display: flex;
     flex-wrap: wrap;

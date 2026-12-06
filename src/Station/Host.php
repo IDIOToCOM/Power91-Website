@@ -12,6 +12,7 @@ final readonly class Host
         public string $initials,
         public string $accent,
         public ?string $photoPath = null,
+        public ?int $id = null,
     ) {
     }
 }

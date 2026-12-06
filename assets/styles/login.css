@@ -31,7 +31,7 @@
     font-size: clamp(2rem, 4vw, 2.6rem);
 }
 
-.admin-card .play-btn {
+.admin-card .admin-btn--block {
     margin-top: 0.5rem;
 }
 

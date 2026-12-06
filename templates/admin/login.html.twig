@@ -14,13 +14,14 @@
             <link rel="stylesheet" href="{{ asset('styles/components.css') }}?v=1.0">
             <link rel="stylesheet" href="{{ asset('styles/contact.css') }}?v=1.0">
             <link rel="stylesheet" href="{{ asset('styles/login.css') }}?v=1.0">
+            <link rel="stylesheet" href="{{ asset('styles/adminpanel.css') }}?v=1.1">
             <link rel="stylesheet" href="{{ asset('styles/responsive.css') }}?v=1.0">
         {% endblock %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}
     </head>
     <body class="admin-body">
         <main class="admin-card">
-            <img class="admin-login-logo" src="{{ asset(station_logo()) }}" alt="Power 91">
+            <img class="admin-login-logo" src="{{ asset('images/power91-logo.png') }}" alt="Power 91">
             <p class="eyebrow">91.7 DYGB-FM · Dumaguete</p>
             <h1>Studio board</h1>
             <p class="lede">Sign in with your username.</p>
@@ -40,7 +41,7 @@
                     </span>
                 </label>
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-                <button class="play-btn" type="submit">Sign in</button>
+                <button class="admin-btn admin-btn--primary admin-btn--block" type="submit">Sign in</button>
             </form>
         </main>
     </body>

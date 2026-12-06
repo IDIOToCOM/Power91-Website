@@ -32,7 +32,6 @@ class StationNews
   private string $slug = '';
 
   #[ORM\Column(length: 320)]
-  #[Assert\NotBlank]
   #[Assert\Length(max: 320)]
   private string $teaser = '';
 
@@ -93,7 +92,9 @@ class StationNews
 
   public function getTeaser(): string
   {
-    return $this->teaser;
+    $excerpt = $this->excerptFromBody();
+
+    return '' !== $excerpt ? $excerpt : $this->teaser;
   }
 
   public function setTeaser(string $teaser): void
@@ -109,6 +110,30 @@ class StationNews
   public function setBody(string $body): void
   {
     $this->body = trim($body);
+    $excerpt = $this->excerptFromBody();
+    if ('' !== $excerpt) {
+      $this->teaser = $excerpt;
+    }
+  }
+
+  private function excerptFromBody(int $limit = 280): string
+  {
+    $text = trim((string) preg_replace('/\s+/u', ' ', $this->body));
+    if ('' === $text) {
+      return '';
+    }
+
+    if (mb_strlen($text) <= $limit) {
+      return $text;
+    }
+
+    $cut = mb_substr($text, 0, $limit);
+    $space = mb_strrpos($cut, ' ');
+    if (false !== $space && $space > 160) {
+      $cut = mb_substr($cut, 0, $space);
+    }
+
+    return rtrim($cut, " \t.,;:").'…';
   }
 
   public function getImagePath(): ?string
@@ -186,7 +211,7 @@ class StationNews
 
   public function isPublic(\DateTimeImmutable $now): bool
   {
-    return $this->isPublished && $this->publishedAt <= $now;
+    return $this->isPublished;
   }
 
   public function visibleOnHomepage(\DateTimeImmutable $now): bool

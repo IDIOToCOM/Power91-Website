@@ -55,6 +55,8 @@ final class LostFoundTest extends WebTestCase
         self::assertSelectorTextContains('.lf-local-line', 'Nawala ug Nakit-an');
         self::assertSelectorTextContains('#lost-found', 'Red iPhone near the boulevard');
         self::assertSelectorTextContains('#lost-found', 'Yawi nga naa sa estasyon');
+        self::assertSelectorTextContains('#lost-found .lf-card__status--found', 'To pick up');
+        self::assertSelectorTextContains('#lost-found .lf-card__status--lost', 'Still missing');
         $client->request('GET', '/lost-and-found?kind=lost');
         self::assertSelectorTextContains('#lost-found', 'Red iPhone near the boulevard');
         self::assertSelectorTextNotContains('#lost-found .lf-list', 'Yawi nga naa sa estasyon');

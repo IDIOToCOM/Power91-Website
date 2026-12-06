@@ -8,7 +8,7 @@
             <h1>Manage Users</h1>
             <p>Create studio accounts, change their passwords, or suspend and delete them. Only an admin can open this page.</p>
         </div>
-        <a class="play-btn" href="{{ path('admin_account_new') }}">New account</a>
+        <a class="play-btn admin-action-btn" href="{{ path('admin_account_new') }}">New account</a>
     </header>
     <article class="admin-panel">
         <table class="admin-table">
@@ -28,15 +28,15 @@
                         <td>{{ account.suspended ? 'Suspended' : 'Active' }}</td>
                         <td>
                             <div class="admin-row-actions">
-                                <a href="{{ path('admin_account_edit', {id: account.id}) }}">Edit</a>
+                                <a class="admin-btn admin-btn--edit" href="{{ path('admin_account_edit', {id: account.id}) }}">Edit</a>
                                 {% if account.id != app.user.id %}
                                     <form method="post" action="{{ path('admin_account_suspend', {id: account.id}) }}">
                                         <input type="hidden" name="_token" value="{{ csrf_token('suspend-account-' ~ account.id) }}">
-                                        <button class="admin-danger" type="submit">{{ account.suspended ? 'Restore' : 'Suspend' }}</button>
+                                        <button class="admin-btn {{ account.suspended ? 'admin-btn--success' : 'admin-btn--warn' }}" type="submit">{{ account.suspended ? 'Restore' : 'Suspend' }}</button>
                                     </form>
                                     <form method="post" action="{{ path('admin_account_delete', {id: account.id}) }}">
                                         <input type="hidden" name="_token" value="{{ csrf_token('delete-account-' ~ account.id) }}">
-                                        <button class="admin-danger" type="submit">Delete</button>
+                                        <button class="admin-btn admin-btn--danger" type="submit">Delete</button>
                                     </form>
                                 {% endif %}
                             </div>

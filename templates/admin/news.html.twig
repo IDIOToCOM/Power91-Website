@@ -8,7 +8,7 @@
             <h1>Station news</h1>
             <p>Flashcards on the homepage and full stories on each detail page.</p>
         </div>
-        <a class="play-btn" href="{{ path('admin_news_new') }}">Add news</a>
+        <a class="play-btn admin-action-btn" href="{{ path('admin_news_new') }}">Add news</a>
     </header>
     <article class="admin-panel">
         <table class="admin-table">
@@ -30,16 +30,16 @@
                         </td>
                         <td>{{ item.isPublished ? 'Live' : 'Draft' }}</td>
                         <td>{{ item.homepageHideLabel }}</td>
-                        <td>{{ item.publishedAt|date('M j, Y g:i A') }}</td>
+                        <td>{{ item.publishedAt|date('M j, Y g:i A', 'Asia/Manila') }}</td>
                         <td>
                             <div class="admin-row-actions">
                                 {% if item.isPublished %}
-                                    <a href="{{ path('news_show', {slug: item.slug}) }}">View</a>
+                                    <a class="admin-btn admin-btn--view" href="{{ path('news_show', {slug: item.slug}) }}">View</a>
                                 {% endif %}
-                                <a href="{{ path('admin_news_edit', {id: item.id}) }}">Edit</a>
+                                <a class="admin-btn admin-btn--edit" href="{{ path('admin_news_edit', {id: item.id}) }}">Edit</a>
                                 <form method="post" action="{{ path('admin_news_delete', {id: item.id}) }}">
                                     <input type="hidden" name="_token" value="{{ csrf_token('delete-news-' ~ item.id) }}">
-                                    <button class="admin-danger" type="submit">Remove</button>
+                                    <button class="admin-btn admin-btn--danger" type="submit">Remove</button>
                                 </form>
                             </div>
                         </td>

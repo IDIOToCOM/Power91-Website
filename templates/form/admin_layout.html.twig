@@ -1,0 +1,75 @@
+{% use 'form_div_layout.html.twig' %}
+
+{%- block form_row -%}
+    {%- set row_attr = row_attr|merge({class: (row_attr.class|default('') ~ ' admin-field')|trim}) -%}
+    {%- if errors|length > 0 -%}
+        {%- set row_attr = row_attr|merge({class: row_attr.class ~ ' admin-field--invalid'}) -%}
+    {%- endif -%}
+    {%- if 'checkbox' in form.vars.block_prefixes -%}
+        {%- set row_attr = row_attr|merge({class: row_attr.class ~ ' admin-field--checkbox'}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock form_row -%}
+
+{%- block form_row_render -%}
+    <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+        {{- form_label(form) -}}
+        <div class="admin-field__body">
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_help(form) -}}
+            {{- form_errors(form) -}}
+        </div>
+    </div>
+{%- endblock form_row_render -%}
+
+{%- block form_label -%}
+    {%- if label is not same as(false) -%}
+        {%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' admin-field__label')|trim}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock form_label -%}
+
+{%- block form_widget_simple -%}
+    {%- set type = type|default('text') -%}
+    {%- if type == 'file' -%}
+        <div class="admin-field__file">
+            {%- set attr = attr|merge({class: (attr.class|default('') ~ ' admin-field__file-input')|trim}) -%}
+            {{- parent() -}}
+        </div>
+    {%- else -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' admin-field__input')|trim}) -%}
+        {{- parent() -}}
+    {%- endif -%}
+{%- endblock form_widget_simple -%}
+
+{%- block textarea_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' admin-field__input admin-field__textarea')|trim}) -%}
+    {{- parent() -}}
+{%- endblock textarea_widget -%}
+
+{%- block choice_widget_collapsed -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' admin-field__input')|trim}) -%}
+    {{- parent() -}}
+{%- endblock choice_widget_collapsed -%}
+
+{%- block checkbox_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' admin-field__check')|trim}) -%}
+    {{- parent() -}}
+{%- endblock checkbox_widget -%}
+
+{%- block form_help -%}
+    {%- if help -%}
+        {%- set help_attr = help_attr|merge({class: (help_attr.class|default('') ~ ' admin-field__help')|trim}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock form_help -%}
+
+{%- block form_errors -%}
+    {%- if errors|length > 0 -%}
+        <ul class="admin-field__errors">
+            {%- for error in errors -%}
+                <li id="{{ id ~ '_error' ~ loop.index }}">{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{%- endblock form_errors -%}

@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=1.0">
+    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=1.4">
 {% endblock %}
 
 {% block title %}{{ story.title }} — Power 91{% endblock %}
@@ -25,14 +25,13 @@
                 </figure>
             {% endif %}
             <div class="news-article__meta">
-                <time datetime="{{ story.publishedAt|date('c') }}">{{ story.publishedAt|date('F j, Y') }}</time>
+                <time datetime="{{ story.publishedAt|date('c') }}">Published on: {{ story.publishedAt|date('F j, Y', 'Asia/Manila') }}</time>
                 <div class="news-share">
                     {% set shareUrl = url('news_show', {slug: story.slug}) %}
                     <a href="https://www.facebook.com/sharer/sharer.php?u={{ shareUrl|url_encode }}" rel="noopener" target="_blank">Share on Facebook</a>
                     <a href="https://twitter.com/intent/tweet?url={{ shareUrl|url_encode }}&text={{ story.title|url_encode }}" rel="noopener" target="_blank">Share on X</a>
                 </div>
             </div>
-            <p class="news-article__teaser">{{ story.teaser }}</p>
             <div class="news-article__body">
                 {{ story.body|nl2br }}
             </div>

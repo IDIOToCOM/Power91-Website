@@ -1238,6 +1238,59 @@ body.admin-shell p {
     margin-bottom: 1.15rem;
 }
 
+.admin-action-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    margin: 0.05rem 0 0;
+    padding: 0.72rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--red-bright), var(--red));
+    box-shadow: 0 0.55rem 1.2rem rgba(211, 32, 39, 0.22);
+    color: #fff;
+    font-size: 0.86rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.admin-action-btn::before {
+    content: "+";
+    display: inline-grid;
+    width: 1.25rem;
+    height: 1.25rem;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.admin-action-btn:hover {
+    box-shadow: 0 0.7rem 1.35rem rgba(211, 32, 39, 0.3);
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
+.admin-action-btn:focus-visible {
+    outline: 3px solid rgba(244, 193, 77, 0.55);
+    outline-offset: 3px;
+}
+
+.admin-action-btn:active {
+    box-shadow: 0 0.35rem 0.75rem rgba(211, 32, 39, 0.18);
+    transform: translateY(0);
+}
+
 .admin-hello {
     color: #f4c14d;
     margin-right: 0.25rem;

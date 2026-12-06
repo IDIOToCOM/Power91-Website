@@ -19,7 +19,7 @@ final class StationNewsTest extends WebTestCase
 
     public static function setUpBeforeClass(): void
     {
-        self::$fixtureImage = dirname(__DIR__, 2).'/assets/images/power91-logo.webp';
+        self::$fixtureImage = dirname(__DIR__, 2).'/assets/images/power91-logo.png';
     }
 
     public function testAdminCanPublishStationNews(): void
@@ -34,30 +34,48 @@ final class StationNewsTest extends WebTestCase
         ]));
 
         $crawler = $client->request('GET', '/admin-panel/news/new');
+        self::assertSelectorNotExists('[name="station_news[teaser]"]');
         $form = $crawler->selectButton('Save')->form([
             'station_news[title]' => 'Boulevard remote this Sunday',
             'station_news[slug]' => 'boulevard-remote-sunday',
-            'station_news[teaser]' => 'Power 91 takes the board to Rizal Boulevard.',
             'station_news[body]' => "The studio rolls out with requests, shout-outs, and a sunset mix.",
             'station_news[tagsText]' => 'STUDIO, COMMUNITY',
-            'station_news[publishedAt]' => (new \DateTimeImmutable('-2 hours'))->format('Y-m-d\TH:i'),
+            'station_news[publishedAt]' => (new \DateTimeImmutable('today 16:00', new \DateTimeZone('Asia/Manila')))->format('Y-m-d\TH:i'),
             'station_news[homepageHideDays]' => (string) StationNews::HOMEPAGE_HIDE_WEEK,
             'station_news[featured]' => '1',
             'station_news[published]' => '1',
         ]);
 
         $form['station_news[imageFile]']->upload(
-            new UploadedFile(self::$fixtureImage, 'cover.webp', 'image/webp', null, true),
+            new UploadedFile(self::$fixtureImage, 'cover.png', 'image/png', null, true),
         );
         $client->submit($form);
 
         self::assertResponseRedirects('/admin-panel/news');
         $client->followRedirect();
 
+        $crawler = $client->request('GET', '/admin-panel/news/new');
+        $form = $crawler->selectButton('Save')->form([
+            'station_news[title]' => 'Night show notes',
+            'station_news[slug]' => 'night-show-notes',
+            'station_news[body]' => 'Charlie keeps the late records long and the talk quiet.',
+            'station_news[publishedAt]' => (new \DateTimeImmutable('today 09:00', new \DateTimeZone('Asia/Manila')))->format('Y-m-d\TH:i'),
+            'station_news[homepageHideDays]' => (string) StationNews::HOMEPAGE_HIDE_NONE,
+            'station_news[published]' => '1',
+        ]);
+        $form['station_news[imageFile]']->upload(
+            new UploadedFile(self::$fixtureImage, 'cover.png', 'image/png', null, true),
+        );
+        $client->submit($form);
+        self::assertResponseRedirects('/admin-panel/news');
+
         $crawler = $client->request('GET', '/');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('#station-news', 'Boulevard remote this Sunday');
+        self::assertSelectorTextContains('#station-news .news-article__teaser', 'The studio rolls out with requests');
         self::assertSelectorTextContains('#station-news .news-aside h2', 'Other news');
+        self::assertSelectorTextContains('#station-news .news-aside', 'Night show notes');
+        self::assertSelectorTextContains('#station-news .news-aside', 'Published on:');
 
         $client->request('GET', '/news/boulevard-remote-sunday');
         self::assertResponseIsSuccessful();

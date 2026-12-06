@@ -66,6 +66,19 @@ final class StationController extends AbstractController
         ]);
     }
 
+    #[Route('/team/{id}', name: 'team_show', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function host(int $id): Response
+    {
+        $host = $this->board->host($id);
+        if (!$host instanceof \App\Station\Host) {
+            throw $this->createNotFoundException('Host not found.');
+        }
+
+        return $this->render('station/host_show.html.twig', $this->playerContext() + [
+            'host' => $host,
+        ]);
+    }
+
     #[Route('/about', name: 'about', methods: ['GET'])]
     public function about(): Response
     {

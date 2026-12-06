@@ -46,15 +46,15 @@ final class StationBoard
     public function schedule(): array
     {
         if (!$this->storageReady()) {
-            return $this->catalog->schedule();
+            return $this->withHostColors($this->catalog->schedule());
         }
 
         $this->seedSchedule();
 
-        return array_map(
+        return $this->withHostColors(array_map(
             static fn (ProgramSlot $slot): ScheduleSlot => $slot->toScheduleSlot(),
             $this->slots->findOrdered(),
-        );
+        ));
     }
 
     /**
@@ -102,6 +102,17 @@ final class StationBoard
         return $this->hosts->findOrdered();
     }
 
+    public function host(int $id): ?Host
+    {
+        if (!$this->storageReady()) {
+            return null;
+        }
+
+        $record = $this->hosts->find($id);
+
+        return $record instanceof AirHost ? $record->toHost() : null;
+    }
+
     public function onAir(?\DateTimeImmutable $at = null): ScheduleSlot
     {
         return $this->catalog->onAir($at, $this->schedule());
@@ -121,6 +132,52 @@ final class StationBoard
     public function weeklyGrid(): array
     {
         return $this->catalog->weeklyGrid($this->schedule());
+    }
+
+    /**
+     * @param list<ScheduleSlot> $slots
+     *
+     * @return list<ScheduleSlot>
+     */
+    private function withHostColors(array $slots): array
+    {
+        $hosts = $this->hosts();
+
+        return array_map(
+            fn (ScheduleSlot $slot): ScheduleSlot => $slot->withAccent($this->accentFor($slot->host, $hosts)),
+            $slots,
+        );
+    }
+
+    /**
+     * @param list<Host> $hosts
+     */
+    private function accentFor(string $label, array $hosts): ?string
+    {
+        $label = $this->normalizeHost($label);
+        if ('' === $label) {
+            return null;
+        }
+
+        foreach ($hosts as $host) {
+            if ($this->normalizeHost($host->name) === $label) {
+                return $host->accent;
+            }
+        }
+
+        foreach ($hosts as $host) {
+            $name = $this->normalizeHost($host->name);
+            if ('' !== $name && str_contains($label, $name)) {
+                return $host->accent;
+            }
+        }
+
+        return null;
+    }
+
+    private function normalizeHost(string $name): string
+    {
+        return mb_strtolower(trim($name));
     }
 
     private function seedSchedule(): void

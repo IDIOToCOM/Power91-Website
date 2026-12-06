@@ -1,13 +1,61 @@
 .host-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    align-items: stretch;
 }
 
+.host-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1.75rem;
+    border-radius: 1.35rem;
+    padding: 0;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    min-height: 100%;
+}
+
+a.host-card:hover {
+    text-decoration: none;
+    border-color: var(--host-accent, var(--navy));
+    box-shadow: 0 14px 32px rgba(16, 24, 51, 0.1);
+}
+
+.host-card__main {
+    padding: 1.2rem 1.1rem 1.25rem;
+    min-width: 0;
+}
+
+.host-card__accent {
+    display: block;
+    background: var(--host-accent, var(--gold));
+}
+
+.host-card h2 {
+    font-size: clamp(1.35rem, 2vw, 1.7rem);
+    margin-bottom: 0.35rem;
+}
+
+.host-card__initials {
+    margin: 0 0 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--navy);
+}
+
+.host-card__main .avatar--lg {
+    width: 6.5rem;
+    height: 6.5rem;
+    font-size: 1.65rem;
+    margin-bottom: 1.1rem;
+}
 
 .host-photo {
-    width: 100%;
-    max-width: 11.5rem;
+    width: min(100%, 12.5rem);
+    max-width: 12.5rem;
     aspect-ratio: 4 / 5;
-    border-radius: 1rem;
+    border-radius: 1.65rem;
     overflow: hidden;
     margin-bottom: 1rem;
     border: 1px solid var(--line);
@@ -21,4 +69,30 @@
     object-fit: cover;
     object-position: center top;
     display: block;
+}
+
+.host-detail {
+    display: grid;
+    gap: 1.15rem;
+    max-width: 40rem;
+}
+
+.host-card--detail {
+    max-width: 28rem;
+}
+
+.host-bio {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 1.35rem;
+    padding: 1.35rem 1.4rem 1.5rem;
+}
+
+.host-bio h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+}
+
+.section--host-detail {
+    padding-top: 1.25rem;
 }

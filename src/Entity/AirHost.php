@@ -140,7 +140,7 @@ class AirHost
 
     public function toHost(): Host
     {
-        return new Host($this->name, $this->role, $this->showName, $this->bio, $this->initials, $this->accent, $this->imagePath);
+        return new Host($this->name, $this->role, $this->showName, $this->bio, $this->initials, $this->accent, $this->imagePath, $this->id);
     }
 
     public static function fromHost(Host $host, int $position): self

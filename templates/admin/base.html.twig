@@ -14,7 +14,7 @@
             <link rel="stylesheet" href="{{ asset('styles/components.css') }}?v=1.0">
             <link rel="stylesheet" href="{{ asset('styles/contact.css') }}?v=1.0">
             <link rel="stylesheet" href="{{ asset('styles/admin_sidebar.css') }}?v=1.0">
-            <link rel="stylesheet" href="{{ asset('styles/adminpanel.css') }}?v=1.0">
+            <link rel="stylesheet" href="{{ asset('styles/adminpanel.css') }}?v=1.3">
             <link rel="stylesheet" href="{{ asset('styles/responsive.css') }}?v=1.0">
         {% endblock %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}
@@ -24,7 +24,7 @@
             <aside class="admin-side">
                 <div class="admin-side-head">
                     <a class="admin-side-brand" href="{{ path('admin_dashboard') }}">
-                        <img class="admin-side-logo" src="{{ asset(station_logo()) }}" alt="">
+                        <img class="admin-side-logo" src="{{ asset('images/power91-logo.png') }}" alt="">
                         <span>
                             <strong>Power 91</strong>
                             <span>Studio board</span>
@@ -40,7 +40,6 @@
                         <a href="{{ path('admin_schedule') }}" class="{{ section == 'schedule' ? 'is-active' }}" data-action="nav#close">Schedule</a>
                         <a href="{{ path('admin_live') }}" class="{{ section == 'live' ? 'is-active' }}" data-action="nav#close">Facebook Live</a>
                         <a href="{{ path('admin_team') }}" class="{{ section == 'team' ? 'is-active' }}" data-action="nav#close">On-air team</a>
-                        <a href="{{ path('admin_logo') }}" class="{{ section == 'logo' ? 'is-active' }}" data-action="nav#close">Logo</a>
                         <a href="{{ path('admin_news') }}" class="{{ section == 'news' ? 'is-active' }}" data-action="nav#close">Station news</a>
                         <a href="{{ path('admin_lost_found') }}" class="{{ section == 'lost_found' ? 'is-active' }}" data-action="nav#close">Lost and found</a>
                         {% if isAdmin %}

@@ -14,7 +14,13 @@ final readonly class ScheduleSlot
         public int $startHour,
         public int $endHour,
         public array $weekdays,
+        public ?string $accent = null,
     ) {
+    }
+
+    public function withAccent(?string $accent): self
+    {
+        return new self($this->title, $this->host, $this->genre, $this->startHour, $this->endHour, $this->weekdays, $accent);
     }
 
     public function airsOn(int $weekday): bool

@@ -2,7 +2,7 @@
 
 namespace App\Controller;
 
-use App\Station\StationLogo;
+use App\Station\StationCatalog;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,7 +12,6 @@ use Symfony\Component\Routing\Attribute\Route;
 final class StationFaviconController extends AbstractController
 {
     public function __construct(
-        private readonly StationLogo $logo,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
     ) {
@@ -21,7 +20,7 @@ final class StationFaviconController extends AbstractController
     #[Route('/favicon.svg', name: 'station_favicon', methods: ['GET'])]
     public function favicon(): Response
     {
-        $relativePath = $this->logo->path();
+        $relativePath = StationCatalog::LOGO_ASSET;
         $fullPath = $this->projectDir.'/public/'.$relativePath;
         if (!is_file($fullPath)) {
             throw new NotFoundHttpException('Logo file missing.');

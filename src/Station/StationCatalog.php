@@ -12,6 +12,8 @@ final class StationCatalog
     public const TIMEZONE = 'Asia/Manila';
     public const TIMEZONE_LABEL = 'Philippine time';
     public const NAME = 'Power 91';
+    /** Public path for the station mark (change the file under public/images to rebrand). */
+    public const LOGO_ASSET = 'images/power91-logo.png';
     public const FREQUENCY = '91';
     public const CITY = 'Dumaguete City, Philippines';
     public const TAGLINE = 'Sibya anang balanse og kadangpanan sa tanan';

@@ -2,31 +2,63 @@
 
 {% block title %}{{ heading }}{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/admin_host_form.css') }}?v=1.1">
+{% endblock %}
+
 {% block admin %}
     <header class="admin-top">
         <div>
             <h1>{{ heading }}</h1>
-            <p>The photo replaces the initials circle on the public team page.</p>
+            <p>This layout matches the public host card. The side bar is the color listeners see.</p>
         </div>
     </header>
-    {% if host.imagePath %}
-        <p class="admin-kicker">Current photo</p>
-        <img class="admin-host-photo" src="{{ asset(host.imagePath) }}" alt="{{ host.name }}">
-    {% endif %}
-    {{ form_start(form, {attr: {class: 'contact-form admin-form'}}) }}
-        {{ form_row(form.name) }}
-        {{ form_row(form.role) }}
-        {{ form_row(form.showName) }}
-        {{ form_row(form.initials) }}
-        {{ form_row(form.accent) }}
-        {{ form_row(form.imageFile) }}
-        {% if form.removePhoto is defined %}
-            {{ form_row(form.removePhoto) }}
-        {% endif %}
-        {{ form_row(form.bio) }}
-        <div class="admin-row-actions">
-            <button class="play-btn" type="submit">Save</button>
-            <a href="{{ cancelPath }}">Cancel</a>
+    {% form_theme form 'form/admin_layout.html.twig' %}
+    {{ form_start(form, {attr: {class: 'admin-host-editor'}}) }}
+        <div class="admin-host-sheet" data-controller="host-photo">
+            <div class="admin-host-sheet__main">
+                <div class="admin-host-sheet__photo">
+                    <div class="admin-host-sheet__frame">
+                        <img
+                            data-host-photo-target="preview"
+                            alt=""
+                            {% if host.imagePath %}src="{{ asset(host.imagePath) }}"{% else %}hidden{% endif %}
+                        >
+                        <p class="admin-host-sheet__empty" data-host-photo-target="empty"{% if host.imagePath %} hidden{% endif %}>
+                            Photo shows here
+                        </p>
+                    </div>
+                    {{ form_widget(form.imageFile, {attr: {
+                        class: 'admin-host-sheet__file',
+                        accept: 'image/jpeg,image/png,image/webp,image/gif',
+                        'data-host-photo-target': 'input',
+                        'data-action': 'change->host-photo#preview',
+                    }}) }}
+                    <label class="admin-btn admin-btn--primary admin-host-sheet__choose" for="{{ form.imageFile.vars.id }}">
+                        <span data-host-photo-target="label">{{ host.imagePath ? 'Change photo' : 'Choose photo' }}</span>
+                    </label>
+                    <p class="admin-host-sheet__hint">JPG, PNG, WebP, or GIF. The picture appears here right away, and on the team page after you save.</p>
+                    {{ form_errors(form.imageFile) }}
+                    {% if form.removePhoto is defined %}
+                        {{ form_row(form.removePhoto) }}
+                    {% endif %}
+                </div>
+                {{ form_row(form.role) }}
+                {{ form_row(form.name, {row_attr: {class: 'admin-field admin-field--name'}}) }}
+                {{ form_row(form.initials) }}
+                {{ form_row(form.showName) }}
+            </div>
+            <div class="admin-host-sheet__color">
+                {{ form_row(form.accent) }}
+            </div>
+        </div>
+        <div class="admin-host-bio">
+            {{ form_row(form.bio) }}
+        </div>
+        <div class="admin-row-actions admin-row-actions--form">
+            <button class="admin-btn admin-btn--primary" type="submit">Save</button>
+            <a class="admin-btn admin-btn--ghost" href="{{ cancelPath }}">Cancel</a>
         </div>
         {{ form_rest(form) }}
     {{ form_end(form) }}

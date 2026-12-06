@@ -45,6 +45,9 @@ final class AdminProgrammingTest extends WebTestCase
         self::assertResponseRedirects('/admin-panel/dashboard');
 
         $crawler = $client->request('GET', '/admin-panel/team/new');
+        self::assertSelectorExists('[data-controller="host-photo"]');
+        self::assertSelectorExists('[data-host-photo-target="preview"][hidden]');
+        self::assertSelectorExists('label[for="air_host_imageFile"]');
         $form = $crawler->selectButton('Save')->form([
             'air_host[name]' => 'Board Tester',
             'air_host[role]' => 'Fill-in',
@@ -54,27 +57,24 @@ final class AdminProgrammingTest extends WebTestCase
             'air_host[bio]' => 'On the board for this test only.',
         ]);
         $form['air_host[imageFile]']->upload(
-            new UploadedFile(dirname(__DIR__, 2).'/assets/images/power91-logo.webp', 'host.webp', 'image/webp', null, true),
+            new UploadedFile(dirname(__DIR__, 2).'/assets/images/power91-logo.png', 'host.png', 'image/png', null, true),
         );
         $client->submit($form);
         self::assertResponseRedirects('/admin-panel/team');
 
-        $client->request('GET', '/team');
+        $crawler = $client->request('GET', '/team');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.host-grid', 'Board Tester');
         self::assertSelectorExists('.host-card img[src*="media/hosts/"]');
-
-        $crawler = $client->request('GET', '/admin-panel/team');
-        $card = $crawler->filter('.admin-panel')->reduce(
+        $card = $crawler->filter('.host-card')->reduce(
             static fn ($node): bool => str_contains($node->text(), 'Board Tester'),
         );
-        $client->submit($card->selectButton('Remove')->form());
-        self::assertResponseRedirects('/admin-panel/team');
-
-        $client->request('GET', '/team');
-        self::assertSelectorTextNotContains('.host-grid', 'Board Tester');
+        $client->click($card->link());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.host-bio', 'On the board for this test only.');
 
         $crawler = $client->request('GET', '/admin-panel/schedule/new');
+        self::assertSelectorExists('select[name="program_slot[hostName]"] option[value="Board Tester"]');
         $form = $crawler->selectButton('Save')->form([
             'program_slot[title]' => 'Board Test Show',
             'program_slot[hostName]' => 'Board Tester',
@@ -89,6 +89,7 @@ final class AdminProgrammingTest extends WebTestCase
 
         $client->request('GET', '/schedule');
         self::assertSelectorTextContains('.schedule-grid', 'Board Test Show');
+        self::assertSelectorExists('.schedule-swatch[style*="#d32027"]');
 
         $crawler = $client->request('GET', '/admin-panel/schedule');
         $row = $crawler->filter('tr')->reduce(
@@ -99,6 +100,16 @@ final class AdminProgrammingTest extends WebTestCase
 
         $client->request('GET', '/schedule');
         self::assertSelectorTextNotContains('.schedule-grid', 'Board Test Show');
+
+        $crawler = $client->request('GET', '/admin-panel/team');
+        $card = $crawler->filter('.admin-panel')->reduce(
+            static fn ($node): bool => str_contains($node->text(), 'Board Tester'),
+        );
+        $client->submit($card->selectButton('Remove')->form());
+        self::assertResponseRedirects('/admin-panel/team');
+
+        $client->request('GET', '/team');
+        self::assertSelectorTextNotContains('.host-grid', 'Board Tester');
     }
 
     private function prepareDatabase(): void

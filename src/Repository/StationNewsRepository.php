@@ -23,8 +23,6 @@ class StationNewsRepository extends ServiceEntityRepository
   {
     $items = $this->createQueryBuilder('n')
       ->andWhere('n.isPublished = true')
-      ->andWhere('n.publishedAt <= :now')
-      ->setParameter('now', $now)
       ->orderBy('n.isFeatured', 'DESC')
       ->addOrderBy('n.publishedAt', 'DESC')
       ->getQuery()
@@ -55,9 +53,7 @@ class StationNewsRepository extends ServiceEntityRepository
   {
     $items = $this->createQueryBuilder('n')
       ->andWhere('n.isPublished = true')
-      ->andWhere('n.publishedAt <= :now')
       ->andWhere('n.id != :id')
-      ->setParameter('now', $now)
       ->setParameter('id', $current->getId())
       ->orderBy('n.publishedAt', 'DESC')
       ->setMaxResults($limit + 5)
@@ -83,9 +79,7 @@ class StationNewsRepository extends ServiceEntityRepository
 
     return $this->createQueryBuilder('n')
       ->andWhere('n.isPublished = true')
-      ->andWhere('n.publishedAt <= :now')
       ->andWhere('LOWER(n.title) LIKE :q OR LOWER(n.teaser) LIKE :q OR LOWER(n.body) LIKE :q')
-      ->setParameter('now', $now)
       ->setParameter('q', $like)
       ->orderBy('n.publishedAt', 'DESC')
       ->setMaxResults($limit)

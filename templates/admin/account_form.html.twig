@@ -9,13 +9,19 @@
             <p>Usernames are stored in lowercase. A password needs at least 8 characters.</p>
         </div>
     </header>
-    {{ form_start(accountForm, {attr: {class: 'contact-form admin-form'}}) }}
-        {{ form_row(accountForm.username) }}
-        {{ form_row(accountForm.password) }}
-        {{ form_row(accountForm.confirmPassword) }}
-        <div class="admin-row-actions">
-            <button class="play-btn" type="submit">Save account</button>
-            <a href="{{ cancelPath }}">Cancel</a>
-        </div>
-    {{ form_end(accountForm) }}
+    {% form_theme accountForm 'form/admin_layout.html.twig' %}
+    <article class="admin-panel admin-form-panel">
+        {{ form_start(accountForm, {attr: {class: 'admin-form'}}) }}
+            <fieldset class="admin-form-section">
+                <legend>Account</legend>
+                {{ form_row(accountForm.username) }}
+                {{ form_row(accountForm.password) }}
+                {{ form_row(accountForm.confirmPassword) }}
+            </fieldset>
+            <div class="admin-row-actions admin-row-actions--form">
+                <button class="admin-btn admin-btn--primary" type="submit">Save account</button>
+                <a class="admin-btn admin-btn--ghost" href="{{ cancelPath }}">Cancel</a>
+            </div>
+        {{ form_end(accountForm) }}
+    </article>
 {% endblock %}
