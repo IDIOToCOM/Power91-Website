@@ -178,10 +178,8 @@
     top: 0;
     z-index: 8;
     background: var(--bg-2);
-    border-bottom: 3px solid var(--royal);
-    box-shadow:
-        0 8px 24px rgba(15, 24, 66, 0.08),
-        inset 0 -4px 0 var(--red);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 var(--red);
 }
 
 .header-bar {
@@ -236,6 +234,7 @@
     display: grid;
     place-items: center;
     width: 2.75rem;
+    min-height: 2.75rem;
     border: 0;
     background: var(--royal);
     color: #fff;
@@ -320,17 +319,22 @@
 }
 
 .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     color: var(--navy);
     font-weight: 600;
     font-size: 0.86rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    padding: 0.45rem 0.7rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 999px;
 }
 
 .site-nav a.is-active,
 .site-nav a:hover {
     color: var(--red);
+    background: rgba(211, 32, 39, 0.08);
     text-decoration: none;
 }
 
@@ -347,14 +351,15 @@
     background: transparent;
     color: var(--navy);
     border: 1px solid var(--line);
-    padding: 0.4rem 0.7rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.9rem;
     border-radius: 999px;
 }
 
 .live-player {
     background: var(--royal-deep);
     color: #f6f1e8;
-    border-bottom: 3px solid var(--red);
+    border-bottom: 1px solid rgba(255, 231, 163, 0.35);
 }
 
 .player-bar {
@@ -428,10 +433,12 @@
     background: var(--red);
     color: #fff;
     font-weight: 700;
-    padding: 0.7rem 1.15rem;
-    border-radius: 2px;
+    padding: 0.7rem 1.25rem;
+    border-radius: 999px;
+    min-height: 2.75rem;
     cursor: pointer;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     text-decoration: none;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -455,7 +462,8 @@
 .site-footer {
     background: var(--navy);
     color: #c5c0b3;
-    padding: 3rem 0 2.6rem;
+    padding: 3.2rem 0 2.6rem;
+    border-top: 4px solid var(--red);
 }
 
 .site-footer p {
@@ -483,5 +491,6 @@
 }
 
 .site-footer a {
-    color: var(--gold-2);
+    color: #ffe7a3;
+    font-weight: 700;
 }

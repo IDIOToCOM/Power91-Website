@@ -104,8 +104,8 @@
 }
 
 .page-hero {
-    padding: 3.2rem 0 1.5rem;
-    background: linear-gradient(180deg, #fff 0%, var(--bg) 100%);
+    padding: 2.6rem 0 0.4rem;
+    background: transparent;
 }
 
 .page-hero h1 {
@@ -146,7 +146,7 @@
 .contact-aside {
     background: var(--bg-2);
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: 1.15rem;
     padding: 1.35rem 1.4rem;
     box-shadow: 0 10px 28px rgba(16, 24, 51, 0.05);
 }

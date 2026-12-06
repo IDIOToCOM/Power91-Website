@@ -32,22 +32,35 @@ body {
     font-family: var(--font);
     color: var(--ink);
     background: var(--bg);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    background: #f3d56a;
+    color: var(--navy);
 }
 
 a {
-    color: #8a6a0d;
-    text-decoration: none;
+    color: var(--navy-2);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
 }
 
 a:hover {
-    text-decoration: underline;
+    color: var(--red);
+}
+
+:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
 }
 
 h1,
 h2,
 h3 {
     font-family: var(--display);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
     margin: 0 0 0.4em;
     color: var(--navy);
     font-weight: 600;
