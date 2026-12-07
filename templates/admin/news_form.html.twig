@@ -15,7 +15,7 @@
         </div>
     </header>
     {% form_theme form 'form/admin_layout.html.twig' %}
-    {{ form_start(form, {attr: {class: 'admin-news-editor'}}) }}
+    {{ form_start(form, {attr: {class: 'admin-news-editor', 'data-controller': 'news-slug'}}) }}
         <div class="admin-news-layout">
             <div class="admin-news-card admin-news-card--main">
                 <div class="admin-news-cover" data-controller="host-photo">
@@ -39,14 +39,20 @@
                     {{ form_errors(form.imageFile) }}
                 </div>
                 {{ form_row(form.publishedAt) }}
-                {{ form_row(form.title, {row_attr: {class: 'admin-field admin-field--headline'}}) }}
+                {{ form_row(form.title, {row_attr: {class: 'admin-field admin-field--headline'}, attr: {
+                    'data-news-slug-target': 'title',
+                    'data-action': 'input->news-slug#fromTitle',
+                }}) }}
                 {{ form_row(form.tagsText) }}
             </div>
             <div class="admin-news-card admin-news-card--story">
                 {{ form_row(form.body) }}
             </div>
             <div class="admin-news-card admin-news-card--extra">
-                {{ form_row(form.slug) }}
+                {{ form_row(form.slug, {attr: {
+                    'data-news-slug-target': 'slug',
+                    'data-action': 'input->news-slug#markEdited',
+                }}) }}
                 {{ form_row(form.homepageHideDays) }}
                 {{ form_row(form.featured) }}
                 {{ form_row(form.published) }}

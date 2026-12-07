@@ -286,6 +286,47 @@
     margin-top: 0.85rem;
 }
 
+.admin-table-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-bottom: 0.9rem;
+}
+
+.admin-table-search,
+.admin-table-filter {
+    margin: 0;
+}
+
+.admin-table-search input,
+.admin-table-filter select {
+    min-height: 2.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0.7rem;
+    background: rgba(255, 255, 255, 0.04);
+    color: #fff;
+    padding: 0.4rem 0.75rem;
+    font: inherit;
+}
+
+.admin-table-search input {
+    min-width: min(100%, 18rem);
+}
+
+.admin-table-filter select {
+    min-width: 10.5rem;
+}
+
+.admin-table-filter select option {
+    color: #111;
+    background: #fff;
+}
+
+.admin-table-empty {
+    margin: 0 0 0.75rem;
+    color: #9a97aa;
+}
+
 .admin-table {
     width: 100%;
     border-collapse: collapse;

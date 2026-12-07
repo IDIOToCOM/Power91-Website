@@ -10,7 +10,31 @@
         </div>
         <a class="play-btn admin-action-btn" href="{{ path('admin_lost_found_new') }}">Add listing</a>
     </header>
-    <article class="admin-panel">
+    <article class="admin-panel" data-controller="admin-table">
+        <div class="admin-table-tools">
+            <label class="admin-table-search">
+                <input type="search" placeholder="Search listings" data-admin-table-target="query" data-action="input->admin-table#filter">
+            </label>
+            <label class="admin-table-filter">
+                <span class="visually-hidden">Type</span>
+                <select data-admin-table-target="select" data-admin-table-filter="kind" data-action="change->admin-table#filter">
+                    <option value="">Lost and found</option>
+                    <option value="lost">Lost</option>
+                    <option value="found">Found</option>
+                </select>
+            </label>
+            <label class="admin-table-filter">
+                <span class="visually-hidden">Status</span>
+                <select data-admin-table-target="select" data-admin-table-filter="status" data-action="change->admin-table#filter">
+                    <option value="">All statuses</option>
+                    <option value="active">Lost</option>
+                    <option value="pickup">To be picked up</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="archived">Archived</option>
+                </select>
+            </label>
+        </div>
+        <p class="admin-table-empty" data-admin-table-target="empty" hidden>No listings match that search.</p>
         <table class="admin-table">
             <thead>
                 <tr>
@@ -24,7 +48,7 @@
             </thead>
             <tbody>
                 {% for item in items %}
-                    <tr>
+                    <tr data-admin-table-target="row" data-search="{{ item.reference }} {{ item.adminTitle }} {{ item.categoryLabels.en }} {{ item.area }} {{ item.description }}" data-kind="{{ item.kind }}" data-status="{{ item.status }}">
                         <td>{{ item.reference }}</td>
                         <td>
                             <strong>{{ item.adminTitle }}</strong>

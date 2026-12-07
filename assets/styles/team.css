@@ -4,14 +4,36 @@
 }
 
 .host-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 1.75rem;
+    position: relative;
+    display: block;
     border-radius: 1.35rem;
     padding: 0;
-    overflow: hidden;
+    overflow: visible;
     color: inherit;
     text-decoration: none;
     min-height: 100%;
+}
+
+.host-card__frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1.75rem;
+    border-radius: inherit;
+    overflow: hidden;
+    min-height: 100%;
+}
+
+.host-card__number {
+    position: absolute;
+    z-index: 2;
+    right: 3.15rem;
+    bottom: 2.85rem;
+    margin: 0;
+    font-family: var(--display);
+    font-size: 7rem;
+    font-weight: 700;
+    line-height: 0.78;
+    letter-spacing: -0.05em;
+    pointer-events: none;
 }
 
 a.host-card:hover {

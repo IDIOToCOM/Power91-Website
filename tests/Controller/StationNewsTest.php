@@ -55,9 +55,10 @@ final class StationNewsTest extends WebTestCase
         $client->followRedirect();
 
         $crawler = $client->request('GET', '/admin-panel/news/new');
+        self::assertSelectorExists('[data-controller="news-slug"]');
         $form = $crawler->selectButton('Save')->form([
             'station_news[title]' => 'Night show notes',
-            'station_news[slug]' => 'night-show-notes',
+            'station_news[slug]' => '',
             'station_news[body]' => 'Charlie keeps the late records long and the talk quiet.',
             'station_news[publishedAt]' => (new \DateTimeImmutable('today 09:00', new \DateTimeZone('Asia/Manila')))->format('Y-m-d\TH:i'),
             'station_news[homepageHideDays]' => (string) StationNews::HOMEPAGE_HIDE_NONE,
@@ -69,13 +70,32 @@ final class StationNewsTest extends WebTestCase
         $client->submit($form);
         self::assertResponseRedirects('/admin-panel/news');
 
+        $crawler = $client->request('GET', '/admin-panel/news/new');
+        $form = $crawler->selectButton('Save')->form([
+            'station_news[title]' => 'Later unpinned bulletin',
+            'station_news[slug]' => 'later-unpinned-bulletin',
+            'station_news[body]' => 'This went up later and stays under the pinned story.',
+            'station_news[publishedAt]' => (new \DateTimeImmutable('today 20:00', new \DateTimeZone('Asia/Manila')))->format('Y-m-d\TH:i'),
+            'station_news[homepageHideDays]' => (string) StationNews::HOMEPAGE_HIDE_NONE,
+            'station_news[published]' => '1',
+        ]);
+        $form['station_news[imageFile]']->upload(
+            new UploadedFile(self::$fixtureImage, 'cover.png', 'image/png', null, true),
+        );
+        $client->submit($form);
+        self::assertResponseRedirects('/admin-panel/news');
+
         $crawler = $client->request('GET', '/');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('#station-news', 'Boulevard remote this Sunday');
+        self::assertSelectorTextContains('#station-news .news-article--preview', 'Boulevard remote this Sunday');
+        self::assertSelectorTextContains('#station-news .news-aside', 'Later unpinned bulletin');
         self::assertSelectorTextContains('#station-news .news-article__teaser', 'The studio rolls out with requests');
         self::assertSelectorTextContains('#station-news .news-aside h2', 'Other news');
         self::assertSelectorTextContains('#station-news .news-aside', 'Night show notes');
         self::assertSelectorTextContains('#station-news .news-aside', 'Published on:');
+
+        $client->request('GET', '/news/night-show-notes');
+        self::assertResponseIsSuccessful();
 
         $client->request('GET', '/news/boulevard-remote-sunday');
         self::assertResponseIsSuccessful();

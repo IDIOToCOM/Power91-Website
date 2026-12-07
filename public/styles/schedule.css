@@ -52,3 +52,12 @@
 .schedule-day.is-today {
     outline: 2px solid var(--gold);
 }
+
+.schedule-day li.is-live strong::after {
+    content: "On now";
+    margin-left: 0.55rem;
+    color: var(--red);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}

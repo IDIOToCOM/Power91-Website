@@ -55,6 +55,8 @@ final class StationControllerTest extends WebTestCase
         $payload = json_decode($client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
         self::assertArrayHasKey('title', $payload);
         self::assertArrayHasKey('host', $payload);
+        self::assertArrayHasKey('window', $payload);
+        self::assertArrayHasKey('endsAt', $payload);
         self::assertArrayHasKey('facebookLive', $payload);
         self::assertNotSame('', $payload['title']);
         self::assertIsArray($payload['facebookLive']);

@@ -4,18 +4,60 @@
     data-turbo-permanent
     data-controller="player"
     data-player-now-playing-url-value="{{ path('now_playing') }}"
+    data-player-facebook-url-value="{{ facebookPageUrl }}"
 >
-    <div class="shell player-bar">
-        <div class="on-air">
-            <span class="pulse" aria-hidden="true"></span>
-            <span class="on-air-copy">
+    <div class="player-broadcast" role="region" aria-label="Live player">
+        <div class="player-badge">
+            <span class="player-badge__text">Now playing</span>
+        </div>
+
+        <div class="player-main">
+            <p class="player-title">
                 <strong data-player-target="title">{{ onAir.title }}</strong>
-                <span data-player-target="host">{{ onAir.host }} · {{ onAir.windowLabel() }}</span>
-            </span>
+                <span class="player-slot" data-player-target="host">{{ onAir.windowLabel() }} · {{ onAir.host }}</span>
+            </p>
+            <button
+                type="button"
+                class="player-play"
+                data-player-target="button"
+                data-action="player#toggle"
+                aria-label="Play live stream"
+                aria-pressed="false"
+            >
+                <svg class="player-play__icon player-play__icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l12-7L8 5z" fill="currentColor"/></svg>
+                <svg class="player-play__icon player-play__icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7V5zm6 0h4v14h-4V5z" fill="currentColor"/></svg>
+            </button>
+            <div class="player-volume">
+                <button type="button" class="player-mute" data-action="player#mute" data-player-target="mute" aria-label="Mute" aria-pressed="false">
+                    <svg class="player-volume__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <input
+                    type="range"
+                    class="player-volume__range"
+                    min="0"
+                    max="100"
+                    value="72"
+                    aria-label="Volume"
+                    data-player-target="volume"
+                    data-action="input->player#volumeInput"
+                >
+            </div>
+            <p class="visually-hidden">
+                {% include 'station/_clock.html.twig' with {class: 'player-clock', with_zone: true} %}
+                <span class="player-status" data-player-target="status">{{ facebookLive and facebookLive.detectedLive ? 'Live on Facebook' : (streamUrl ? 'On air' : 'Tap play to listen') }}</span>
+            </p>
         </div>
-        <div class="player-actions">
-            {% include 'station/_clock.html.twig' with {class: 'player-clock', with_zone: true} %}
-            <span class="player-status" data-player-target="status">{{ facebookLive and facebookLive.detectedLive ? 'Live on Facebook' : (streamUrl ? 'On air' : 'Studio clock') }}</span>
-        </div>
+
+        <a class="player-brand" href="{{ path('home') }}">
+            <img src="{{ asset('images/power91-logo.png') }}" alt="Power 91 FM">
+        </a>
     </div>
+    {% if streamUrl %}
+        <audio
+            data-player-target="audio"
+            src="{{ streamUrl }}"
+            preload="none"
+            data-action="ended->player#ended error->player#error"
+        ></audio>
+    {% endif %}
 </div>

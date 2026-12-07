@@ -75,9 +75,9 @@ final class AdminNewsController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $slug = trim((string) $form->get('slug')->getData());
             if ('' === $slug) {
-                $slug = (string) $this->slugger->slug($item->getTitle())->lower();
+                $slug = strtolower((string) $this->slugger->slug($item->getTitle()));
             }
-            $item->setSlug($slug);
+            $item->setSlug($this->uniqueSlug($slug, $item));
 
             $tagsText = trim((string) $form->get('tagsText')->getData());
             $tags = '' === $tagsText
@@ -123,5 +123,22 @@ final class AdminNewsController extends AbstractController
         }
 
         return $response;
+    }
+
+    private function uniqueSlug(string $slug, StationNews $item): string
+    {
+        $base = '' === $slug ? 'story' : $slug;
+        $candidate = $base;
+        $suffix = 2;
+
+        while (true) {
+            $existing = $this->news->findOneBy(['slug' => $candidate]);
+            if (!$existing instanceof StationNews || $existing->getId() === $item->getId()) {
+                return $candidate;
+            }
+
+            $candidate = $base.'-'.$suffix;
+            ++$suffix;
+        }
     }
 }

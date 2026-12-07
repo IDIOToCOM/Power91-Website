@@ -10,7 +10,29 @@
         </div>
         <a class="play-btn admin-action-btn" href="{{ path('admin_news_new') }}">Add news</a>
     </header>
-    <article class="admin-panel">
+    <article class="admin-panel" data-controller="admin-table">
+        <div class="admin-table-tools">
+            <label class="admin-table-search">
+                <input type="search" placeholder="Search headlines" data-admin-table-target="query" data-action="input->admin-table#filter">
+            </label>
+            <label class="admin-table-filter">
+                <span class="visually-hidden">Status</span>
+                <select data-admin-table-target="select" data-admin-table-filter="status" data-action="change->admin-table#filter">
+                    <option value="">All statuses</option>
+                    <option value="live">Live</option>
+                    <option value="draft">Draft</option>
+                </select>
+            </label>
+            <label class="admin-table-filter">
+                <span class="visually-hidden">Pin</span>
+                <select data-admin-table-target="select" data-admin-table-filter="pin" data-action="change->admin-table#filter">
+                    <option value="">Pinned and unpinned</option>
+                    <option value="pinned">Pinned</option>
+                    <option value="open">Not pinned</option>
+                </select>
+            </label>
+        </div>
+        <p class="admin-table-empty" data-admin-table-target="empty" hidden>No stories match that search.</p>
         <table class="admin-table">
             <thead>
                 <tr>
@@ -23,7 +45,7 @@
             </thead>
             <tbody>
                 {% for item in items %}
-                    <tr>
+                    <tr data-admin-table-target="row" data-search="{{ item.title }} {{ item.slug }}" data-status="{{ item.isPublished ? 'live' : 'draft' }}" data-pin="{{ item.isFeatured ? 'pinned' : 'open' }}">
                         <td>
                             <strong>{{ item.title }}</strong>
                             {% if item.isFeatured %}<span class="admin-kicker">Pinned</span>{% endif %}

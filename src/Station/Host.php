@@ -11,6 +11,7 @@ final readonly class Host
         public string $bio,
         public string $initials,
         public string $accent,
+        public ?int $number = null,
         public ?string $photoPath = null,
         public ?int $id = null,
     ) {

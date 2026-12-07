@@ -53,6 +53,7 @@ final class AdminProgrammingTest extends WebTestCase
             'air_host[role]' => 'Fill-in',
             'air_host[showName]' => 'Test Hour',
             'air_host[initials]' => 'BT',
+            'air_host[cardNumber]' => '7',
             'air_host[accent]' => '#d32027',
             'air_host[bio]' => 'On the board for this test only.',
         ]);
@@ -69,6 +70,10 @@ final class AdminProgrammingTest extends WebTestCase
         $card = $crawler->filter('.host-card')->reduce(
             static fn ($node): bool => str_contains($node->text(), 'Board Tester'),
         );
+        $numbered = $crawler->filter('.host-card__number')->reduce(
+            static fn ($node): bool => '7' === trim($node->text()) && str_contains((string) $node->attr('style'), '#d32027'),
+        );
+        self::assertGreaterThan(0, $numbered->count());
         $client->click($card->link());
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.host-detail__bio', 'On the board for this test only.');

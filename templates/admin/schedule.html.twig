@@ -21,7 +21,35 @@
             <p>The schedule tables are not in the database yet. Run <code>php bin/console doctrine:migrations:migrate</code>, then reload this page.</p>
         </article>
     {% else %}
-        <article class="admin-panel" style="margin-bottom: 0.85rem;">
+        <article class="admin-panel" style="margin-bottom: 0.85rem;" data-controller="admin-table">
+            <div class="admin-table-tools">
+                <label class="admin-table-search">
+                    <input type="search" placeholder="Search shows or hosts" data-admin-table-target="query" data-action="input->admin-table#filter">
+                </label>
+                <label class="admin-table-filter">
+                    <span class="visually-hidden">Host</span>
+                    <select data-admin-table-target="select" data-admin-table-filter="host" data-action="change->admin-table#filter">
+                        <option value="">All hosts</option>
+                        {% for name in slots|reduce((names, slot) => slot.hostName in names ? names : names|merge([slot.hostName]), []) %}
+                            <option value="{{ name }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="admin-table-filter">
+                    <span class="visually-hidden">Day</span>
+                    <select data-admin-table-target="select" data-admin-table-filter="day" data-action="change->admin-table#filter">
+                        <option value="">All days</option>
+                        <option value="1">Monday</option>
+                        <option value="2">Tuesday</option>
+                        <option value="3">Wednesday</option>
+                        <option value="4">Thursday</option>
+                        <option value="5">Friday</option>
+                        <option value="6">Saturday</option>
+                        <option value="7">Sunday</option>
+                    </select>
+                </label>
+            </div>
+            <p class="admin-table-empty" data-admin-table-target="empty" hidden>No shows match that search.</p>
             <table class="admin-table">
                 <thead>
                     <tr>
@@ -34,7 +62,7 @@
                 </thead>
                 <tbody>
                     {% for slot in slots %}
-                        <tr>
+                        <tr data-admin-table-target="row" data-search="{{ slot.title }} {{ slot.hostName }} {{ slot.genre }} {{ slot.weekdayLabel }}" data-host="{{ slot.hostName }}" data-day="{{ slot.weekdays|join(',') }}">
                             <td>{{ slot.title }}</td>
                             <td>{{ slot.hostName }}</td>
                             <td>{{ slot.weekdayLabel }}</td>

@@ -7,6 +7,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ColorType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -23,6 +24,11 @@ final class AirHostType extends AbstractType
             ->add('showName', TextType::class, ['label' => 'Show'])
             ->add('initials', TextType::class, [
                 'label' => 'Call signs',
+            ])
+            ->add('cardNumber', IntegerType::class, [
+                'label' => 'Number',
+                'attr' => ['min' => 0, 'max' => 99, 'inputmode' => 'numeric'],
+                'help' => 'Shown large on the public team card, in the color you pick.',
             ])
             ->add('accent', ColorType::class, ['label' => 'Color'])
             ->add('imageFile', FileType::class, [

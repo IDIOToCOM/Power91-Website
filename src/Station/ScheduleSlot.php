@@ -48,6 +48,17 @@ final readonly class ScheduleSlot
         return sprintf('%s – %s', self::formatHour($this->startHour), self::formatHour($this->endHour));
     }
 
+    public function endsAt(\DateTimeImmutable $time): \DateTimeImmutable
+    {
+        if (24 === $this->endHour) {
+            return $time->setTime(0, 0, 0)->modify('+1 day');
+        }
+
+        $end = $time->setTime($this->endHour, 0, 0);
+
+        return $end <= $time ? $end->modify('+1 day') : $end;
+    }
+
     public static function formatHour(int $hour): string
     {
         $normalized = $hour % 24;

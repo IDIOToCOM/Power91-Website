@@ -141,6 +141,7 @@ final class StationCatalog
                 'John opens Dumaguete mornings with local notes, no-skip records, and a clock that respects your first cup of coffee.',
                 'JN',
                 '#f5c518',
+                number: 1,
             ),
             new Host(
                 'Dions Manaban',
@@ -149,6 +150,7 @@ final class StationCatalog
                 'If it earned a chorus between 1972 and this week, Dions has a reason it belongs on Power 91.',
                 'DM',
                 '#e10600',
+                number: 2,
             ),
             new Host(
                 'Ms. Jo',
@@ -157,6 +159,7 @@ final class StationCatalog
                 'Ms. Jo runs the phones, the requests, and the kind of energy that makes Hibbard feel shorter.',
                 'MJ',
                 '#ff7a18',
+                number: 3,
             ),
             new Host(
                 'Anthony',
@@ -165,6 +168,7 @@ final class StationCatalog
                 'Anthony brings the deep cuts and the sports desk, then gets out of the way when the record is hot.',
                 'AN',
                 '#7ad7ff',
+                number: 4,
             ),
             new Host(
                 'Charlie',
@@ -173,6 +177,7 @@ final class StationCatalog
                 'Charlie treats late night like a club with the lights down: longer mixes, quieter talk, bigger records.',
                 'CH',
                 '#c084fc',
+                number: 5,
             ),
         ];
     }

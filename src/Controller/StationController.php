@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Entity\StationNews;
 use App\Repository\StationNewsRepository;
 use App\Station\FacebookLiveLookup;
 use App\Station\StationBoard;
@@ -34,7 +33,6 @@ final class StationController extends AbstractController
     {
         $now = $this->catalog->now();
         $stories = $this->news->findForHomepage($now);
-        usort($stories, static fn (StationNews $a, StationNews $b): int => $b->getPublishedAt() <=> $a->getPublishedAt());
 
         return $this->render('station/home.html.twig', $this->playerContext() + [
             'shows' => $this->catalog->featuredShows(),
@@ -97,6 +95,7 @@ final class StationController extends AbstractController
             'host' => $slot->host,
             'genre' => $slot->genre,
             'window' => $slot->windowLabel(),
+            'endsAt' => $slot->endsAt($now)->format(\DateTimeInterface::ATOM),
             'clock' => $now->format('g:i:s A T'),
             'facebookLive' => $facebookLive?->toArray(),
             'facebookPageUrl' => $this->facebookLive->pageUrl(),

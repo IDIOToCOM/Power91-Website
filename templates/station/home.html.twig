@@ -22,9 +22,9 @@
         </div>
         <aside class="home-now" style="--slot-accent: {{ onAir.accent|default('#d32027') }}" aria-label="On the air">
             <p class="home-now__label"><span class="pulse" aria-hidden="true"></span> On now</p>
-            <h2>{{ onAir.title }}</h2>
-            <p class="home-now__host">{{ onAir.host }}</p>
-            <p class="home-now__meta">{{ onAir.windowLabel() }}{% if onAir.genre %} · {{ onAir.genre }}{% endif %}</p>
+            <h2 data-on-air-title>{{ onAir.title }}</h2>
+            <p class="home-now__host" data-on-air-host>{{ onAir.host }}</p>
+            <p class="home-now__meta" data-on-air-meta>{{ onAir.windowLabel() }}{% if onAir.genre %} · {{ onAir.genre }}{% endif %}</p>
         </aside>
     </div>
 </section>

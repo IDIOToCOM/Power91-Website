@@ -47,6 +47,11 @@ class AirHost
     #[Assert\Regex(pattern: '/^#[0-9A-Fa-f]{6}$/', message: 'Use a color like #1a237e.')]
     private string $accent = '#1a237e';
 
+    #[ORM\Column(nullable: true)]
+    #[Assert\NotNull(message: 'Add the number that shows on the card.')]
+    #[Assert\Range(min: 0, max: 99)]
+    private ?int $cardNumber = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imagePath = null;
 
@@ -118,6 +123,16 @@ class AirHost
         $this->accent = strtolower(trim($accent));
     }
 
+    public function getCardNumber(): ?int
+    {
+        return $this->cardNumber;
+    }
+
+    public function setCardNumber(?int $cardNumber): void
+    {
+        $this->cardNumber = $cardNumber;
+    }
+
     public function getImagePath(): ?string
     {
         return $this->imagePath;
@@ -140,7 +155,7 @@ class AirHost
 
     public function toHost(): Host
     {
-        return new Host($this->name, $this->role, $this->showName, $this->bio, $this->initials, $this->accent, $this->imagePath, $this->id);
+        return new Host($this->name, $this->role, $this->showName, $this->bio, $this->initials, $this->accent, $this->cardNumber, $this->imagePath, $this->id);
     }
 
     public static function fromHost(Host $host, int $position): self
@@ -152,6 +167,7 @@ class AirHost
         $entity->setBio($host->bio);
         $entity->setInitials($host->initials);
         $entity->setAccent($host->accent);
+        $entity->setCardNumber($host->number);
         $entity->setPosition($position);
 
         return $entity;

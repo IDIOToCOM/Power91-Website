@@ -208,15 +208,40 @@
         max-width: min(180px, 52vw);
     }
 
-    .live-player .player-bar {
-        padding: 0.65rem 0;
-        gap: 0.5rem;
+    body {
+        padding-bottom: 4.6rem;
     }
 
-    .on-air-copy span,
-    .player-status,
-    .player-clock {
-        font-size: 0.84rem;
+    .live-player {
+        width: 100%;
+        max-width: none;
+    }
+
+    .player-badge {
+        padding-left: 0.7rem;
+        padding-right: 1.25rem;
+    }
+
+    .player-badge__text {
+        font-size: 0.72rem;
+        letter-spacing: 0.05em;
+    }
+
+    .player-volume__range {
+        width: 3.2rem;
+    }
+
+    .player-brand {
+        width: 5.4rem;
+        padding: 0 0.4rem;
+    }
+
+    .player-brand img {
+        height: 1.55rem;
+    }
+
+    .player-title strong {
+        font-size: 0.88rem;
     }
 
     .home-live {

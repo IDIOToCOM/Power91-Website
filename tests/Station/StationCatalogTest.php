@@ -14,6 +14,10 @@ final class StationCatalogTest extends TestCase
 
         self::assertSame('Morning Power', $slot->title);
         self::assertSame('John Navarro', $slot->host);
+        self::assertSame(
+            '2026-10-20 10:00:00',
+            $slot->endsAt(new \DateTimeImmutable('2026-10-20 07:15:00', new \DateTimeZone(StationCatalog::TIMEZONE)))->format('Y-m-d H:i:s'),
+        );
     }
 
     public function testSaturdayNightClubShowIsOnAir(): void

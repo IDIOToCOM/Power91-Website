@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/schedule.css') }}?v=1.1">
+    <link rel="stylesheet" href="{{ asset('styles/schedule.css') }}?v=1.2">
 {% endblock %}
 
 {% block title %}Program Schedule — Power 91{% endblock %}
@@ -23,7 +23,7 @@
                 <h2>{{ day.name }}{% if day.weekday == today %} <span>Today</span>{% endif %}</h2>
                 <ul>
                     {% for slot in day.slots %}
-                        <li>
+                        <li class="{{ day.weekday == today and slot.title == onAir.title and slot.windowLabel() == onAir.windowLabel() ? 'is-live' : '' }}">
                             <span class="schedule-time">{{ slot.windowLabel() }}</span>
                             <span class="schedule-swatch" style="--slot-accent: {{ slot.accent|default('#d5d0c6') }}" aria-hidden="true"></span>
                             <strong>{{ slot.title }}</strong>
