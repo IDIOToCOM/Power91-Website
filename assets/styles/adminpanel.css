@@ -775,6 +775,10 @@ body.admin-shell .admin-form-panel strong {
     gap: 0.45rem;
 }
 
+.admin-panel-footer {
+    margin: 0.85rem 0 0;
+}
+
 .admin-flash {
     background: rgba(212, 160, 23, 0.16);
     color: #ffe7a3;

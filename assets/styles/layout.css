@@ -461,6 +461,40 @@ body {
     transform: none;
 }
 
+.player-play__spinner {
+    position: absolute;
+    inset: 0.28rem;
+    border: 2.5px solid rgba(245, 196, 0, 0.28);
+    border-top-color: #f5c400;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.live-player.is-loading .player-play__icon--play,
+.live-player.is-loading .player-play__icon--pause {
+    opacity: 0;
+    transform: scale(0.72);
+}
+
+.live-player.is-loading .player-play__spinner {
+    opacity: 1;
+    animation: player-spin 0.7s linear infinite;
+}
+
+@keyframes player-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .live-player.is-loading .player-play__spinner {
+        animation: none;
+        border-color: #f5c400;
+    }
+}
+
 .player-play:hover {
     color: #ffe14a;
 }

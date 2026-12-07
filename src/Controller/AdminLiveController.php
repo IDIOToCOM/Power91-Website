@@ -52,7 +52,8 @@ final class AdminLiveController extends AbstractController
 
         $response = $this->adminView->render('admin/live.html.twig', 'live', [
             'watchForm' => $form->createView(),
-            'watchSettings' => $config,
+            'watchSettings' => $this->watchSettings->read(),
+            'canClearManualLive' => $this->watchSettings->hasActiveManualEmbed(),
         ]);
 
         if ($form->isSubmitted() && !$form->isValid()) {

@@ -8,7 +8,7 @@
 >
     <div class="player-broadcast" role="region" aria-label="Live player">
         <div class="player-badge">
-            <span class="player-badge__text">Now playing</span>
+            <span class="player-badge__text" data-player-target="badge">Now playing</span>
         </div>
 
         <div class="player-main">
@@ -26,6 +26,7 @@
             >
                 <svg class="player-play__icon player-play__icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l12-7L8 5z" fill="currentColor"/></svg>
                 <svg class="player-play__icon player-play__icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7V5zm6 0h4v14h-4V5z" fill="currentColor"/></svg>
+                <span class="player-play__spinner" aria-hidden="true"></span>
             </button>
             <div class="player-volume">
                 <button type="button" class="player-mute" data-action="player#mute" data-player-target="mute" aria-label="Mute" aria-pressed="false">
@@ -57,7 +58,7 @@
             data-player-target="audio"
             src="{{ streamUrl }}"
             preload="none"
-            data-action="ended->player#ended error->player#error"
+            data-action="playing->player#started ended->player#ended error->player#error"
         ></audio>
     {% endif %}
 </div>

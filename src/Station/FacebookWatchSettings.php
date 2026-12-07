@@ -74,6 +74,25 @@ class FacebookWatchSettings
         return $this->embeddablePermalink(trim($url));
     }
 
+    public function hasActiveManualEmbed(): bool
+    {
+        return $this->embedBroadcast() instanceof FacebookLiveBroadcast;
+    }
+
+    /**
+     * Staff chose Remove from homepage — skip .env fallback video embeds too.
+     */
+    public function homepageEmbedSuppressed(): bool
+    {
+        if (!$this->storageReady()) {
+            return false;
+        }
+
+        $enabled = $this->settings->getValue(self::KEY_ENABLED);
+
+        return null !== $enabled && !$this->toBool((string) $enabled);
+    }
+
     public function embedBroadcast(): ?FacebookLiveBroadcast
     {
         $config = $this->read();
@@ -129,8 +148,8 @@ class FacebookWatchSettings
     private function defaults(): array
     {
         return [
-            'enabled' => true,
-            'url' => $this->defaultUrl(),
+            'enabled' => false,
+            'url' => '',
             'label' => self::DEFAULT_LABEL,
         ];
     }

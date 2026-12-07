@@ -43,6 +43,7 @@ final class AdminLiveTest extends WebTestCase
         $client->request('GET', '/');
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('#facebook-live iframe[src*="1665201065092770"]');
+        self::assertSelectorNotExists('#facebook-live iframe[src]');
     }
 
     private function prepareDatabase(): void

@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['audio', 'button', 'status', 'title', 'host', 'volume', 'mute'];
+    static targets = ['audio', 'button', 'status', 'title', 'host', 'volume', 'mute', 'badge'];
     static values = {
         nowPlayingUrl: String,
         facebookUrl: { type: String, default: '' },
@@ -13,10 +13,14 @@ export default class extends Controller {
         }
         this.idleStatus = this.element.dataset.idleStatus || '';
         this.savedVolume = Number(this.element.dataset.savedVolume || (this.hasVolumeTarget ? this.volumeTarget.value : 72)) || 72;
-        this.playing = this.hasAudioTarget && !this.audioTarget.paused && !this.audioTarget.ended;
+        const audio = this.hasAudioTarget ? this.audioTarget : null;
+        this.playing = Boolean(audio && !audio.paused && !audio.ended);
+        this.loading = Boolean(this.playing && audio.readyState < 3);
         this.muted = this.hasVolumeTarget && Number(this.volumeTarget.value) === 0;
         this.syncUi();
-        if (this.playing) {
+        if (this.loading) {
+            this.setStatus('Loading');
+        } else if (this.playing) {
             this.setStatus('Streaming');
         }
         this.refreshNowPlaying();
@@ -36,7 +40,7 @@ export default class extends Controller {
     }
 
     toggle() {
-        if (this.playing) {
+        if (this.playing || this.loading) {
             this.pause();
             return;
         }
@@ -45,30 +49,44 @@ export default class extends Controller {
 
     play() {
         if (!this.hasAudioTarget) {
+            this.loading = false;
             this.playing = true;
             this.syncUi();
             this.setStatus('Listening');
             return;
         }
 
+        this.loading = true;
+        this.playing = false;
+        this.syncUi();
+        this.setStatus('Loading');
         this.applyVolume();
-        this.audioTarget.play()
-            .then(() => {
-                this.playing = true;
-                this.syncUi();
-                this.setStatus('Streaming');
-            })
-            .catch(() => {
-                this.playing = false;
-                this.syncUi();
-                this.flashStatus('Could not start the stream');
-            });
+        this.audioTarget.play().catch((error) => {
+            if (!this.loading || (error && error.name === 'AbortError')) {
+                return;
+            }
+            this.loading = false;
+            this.playing = false;
+            this.syncUi();
+            this.flashStatus('Could not start the stream');
+        });
+    }
+
+    started() {
+        if (!this.hasAudioTarget || this.audioTarget.paused) {
+            return;
+        }
+        this.loading = false;
+        this.playing = true;
+        this.syncUi();
+        this.setStatus('Streaming');
     }
 
     pause() {
         if (this.hasAudioTarget) {
             this.audioTarget.pause();
         }
+        this.loading = false;
         this.playing = false;
         this.syncUi();
         this.setStatus(this.idleStatus || 'Tap play to listen');
@@ -95,12 +113,14 @@ export default class extends Controller {
     }
 
     ended() {
+        this.loading = false;
         this.playing = false;
         this.syncUi();
         this.flashStatus('Stream ended');
     }
 
     error() {
+        this.loading = false;
         this.playing = false;
         this.syncUi();
         this.flashStatus('Stream unavailable');
@@ -158,12 +178,17 @@ export default class extends Controller {
     }
 
     syncUi() {
-        this.element.classList.toggle('is-playing', this.playing);
+        this.element.classList.toggle('is-loading', this.loading);
+        this.element.classList.toggle('is-playing', this.playing && !this.loading);
+        if (this.hasBadgeTarget) {
+            this.badgeTarget.textContent = this.loading ? 'Loading' : 'Now playing';
+        }
         if (this.hasButtonTarget) {
-            this.buttonTarget.setAttribute('aria-pressed', this.playing ? 'true' : 'false');
+            this.buttonTarget.setAttribute('aria-busy', this.loading ? 'true' : 'false');
+            this.buttonTarget.setAttribute('aria-pressed', this.playing || this.loading ? 'true' : 'false');
             this.buttonTarget.setAttribute(
                 'aria-label',
-                this.playing ? 'Pause live stream' : 'Play live stream',
+                this.loading ? 'Loading live stream' : (this.playing ? 'Pause live stream' : 'Play live stream'),
             );
         }
     }

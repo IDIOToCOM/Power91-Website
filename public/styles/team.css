@@ -97,6 +97,32 @@ a.host-card:hover {
     margin: 0 0 1rem;
 }
 
+.host-detail__back a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: 999px;
+    border: 2px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 0.92rem;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(15, 24, 66, 0.08);
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.host-detail__back a:hover,
+.host-detail__back a:focus-visible {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
 .host-detail {
     display: grid;
     grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);

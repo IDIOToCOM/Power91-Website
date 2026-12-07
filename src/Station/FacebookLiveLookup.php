@@ -119,6 +119,9 @@ final class FacebookLiveLookup
                 if ($manual instanceof FacebookLiveBroadcast) {
                     return $manual;
                 }
+                if ($this->watchSettings->homepageEmbedSuppressed()) {
+                    return null;
+                }
             }
 
             if ($this->isDemoLive()) {

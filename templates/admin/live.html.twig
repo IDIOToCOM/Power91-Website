@@ -26,20 +26,19 @@
             </fieldset>
             <div class="admin-row-actions admin-row-actions--form">
                 <button class="admin-btn admin-btn--primary" type="submit">Save</button>
-                {% if watchSettings.enabled and watchSettings.url %}
+            </div>
+        {{ form_end(watchForm) }}
+        {% if canClearManualLive %}
+            <div class="admin-row-actions admin-row-actions--form">
+                <form method="post" action="{{ path('admin_live_clear') }}" data-turbo="false">
+                    <input type="hidden" name="_token" value="{{ csrf_token('clear-facebook-live') }}">
                     <button
                         class="admin-btn admin-btn--danger"
                         type="submit"
-                        form="admin-live-clear"
                         onclick="return confirm('Remove this video from the homepage?');"
                     >Remove from homepage</button>
-                {% endif %}
+                </form>
             </div>
-        {{ form_end(watchForm) }}
-        {% if watchSettings.enabled and watchSettings.url %}
-            <form id="admin-live-clear" method="post" action="{{ path('admin_live_clear') }}" hidden>
-                <input type="hidden" name="_token" value="{{ csrf_token('clear-facebook-live') }}">
-            </form>
         {% endif %}
     </article>
 {% endblock %}
