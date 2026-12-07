@@ -61,3 +61,20 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
 }
+
+@media (max-width: 900px) {
+    .schedule-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .schedule-day li {
+        grid-template-columns: 6.5rem 0.55rem minmax(0, 1fr);
+        column-gap: 0.65rem;
+        align-items: start;
+    }
+
+    .schedule-day strong,
+    .schedule-day em {
+        overflow-wrap: anywhere;
+    }
+}

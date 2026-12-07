@@ -227,13 +227,18 @@
         letter-spacing: 0.05em;
     }
 
+    .player-volume {
+        flex: 1 1 5.5rem;
+    }
+
     .player-volume__range {
-        width: 3.2rem;
+        width: auto;
+        min-width: 4.75rem;
+        flex: 1 1 5.5rem;
     }
 
     .player-brand {
-        width: 5.4rem;
-        padding: 0 0.4rem;
+        display: none;
     }
 
     .player-brand img {
@@ -289,5 +294,9 @@
 
     .footer-grid {
         gap: 1.25rem;
+    }
+
+    .shell {
+        width: min(1140px, calc(100% - 1.25rem));
     }
 }

@@ -779,6 +779,58 @@ body.admin-shell .admin-form-panel strong {
     margin: 0.85rem 0 0;
 }
 
+@media (max-width: 980px) {
+    .admin-app,
+    .admin-main,
+    .admin-panel,
+    .admin-board,
+    .admin-stats,
+    .admin-host-grid {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .admin-top,
+    .admin-tools,
+    .admin-table-tools,
+    .admin-row-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-tabs {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .admin-table-search,
+    .admin-table-filter,
+    .admin-table-search input,
+    .admin-table-filter select,
+    .admin-top .play-btn,
+    .admin-top .admin-action-btn {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .admin-panel {
+        overflow-x: auto;
+    }
+
+    .admin-table {
+        min-width: 32rem;
+    }
+
+    .admin-stats,
+    .admin-host-grid,
+    .admin-board,
+    .admin-split {
+        grid-template-columns: 1fr;
+    }
+}
+
 .admin-flash {
     background: rgba(212, 160, 23, 0.16);
     color: #ffe7a3;

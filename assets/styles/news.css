@@ -433,6 +433,35 @@
     gap: 0.85rem;
 }
 
+@media (max-width: 900px) {
+    .news-home,
+    .news-board,
+    .news-detail-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .news-board .news-card:first-child {
+        grid-row: auto;
+    }
+
+    .news-article,
+    .news-aside,
+    .news-card {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .news-article__title,
+    .news-article__title a,
+    .news-card__overlay h2 {
+        overflow-wrap: anywhere;
+    }
+
+    .news-article__title {
+        font-size: clamp(1.35rem, 7vw, 2rem);
+    }
+}
+
 .page-hero--tight {
     padding-bottom: 1rem;
 }
