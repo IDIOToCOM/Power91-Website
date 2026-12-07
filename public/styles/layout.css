@@ -143,20 +143,6 @@
     border-radius: 6px;
 }
 
-.skip-link {
-    position: absolute;
-    left: 1rem;
-    top: -4rem;
-    background: var(--gold);
-    color: var(--navy);
-    padding: 0.5rem 0.8rem;
-    z-index: 20;
-}
-
-.skip-link:focus {
-    top: 1rem;
-}
-
 .site-header {
     position: sticky;
     top: 0;
