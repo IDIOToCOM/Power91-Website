@@ -8,16 +8,23 @@ export default class extends Controller {
     };
 
     connect() {
-        this.playing = false;
-        this.muted = false;
-        this.savedVolume = this.hasVolumeTarget ? Number(this.volumeTarget.value) : 72;
-        this.idleStatus = this.hasStatusTarget ? this.statusTarget.textContent.trim() : '';
+        if (this.element.dataset.idleStatus == null) {
+            this.element.dataset.idleStatus = this.hasStatusTarget ? this.statusTarget.textContent.trim() : '';
+        }
+        this.idleStatus = this.element.dataset.idleStatus || '';
+        this.savedVolume = Number(this.element.dataset.savedVolume || (this.hasVolumeTarget ? this.volumeTarget.value : 72)) || 72;
+        this.playing = this.hasAudioTarget && !this.audioTarget.paused && !this.audioTarget.ended;
+        this.muted = this.hasVolumeTarget && Number(this.volumeTarget.value) === 0;
         this.syncUi();
+        if (this.playing) {
+            this.setStatus('Streaming');
+        }
         this.refreshNowPlaying();
         this.timer = setInterval(() => this.refreshNowPlaying(), 30000);
         if (this.hasVolumeTarget) {
             this.paintVolume(this.volumeTarget.value);
         }
+        this.applyVolume();
     }
 
     disconnect() {
@@ -37,12 +44,31 @@ export default class extends Controller {
     }
 
     play() {
-        this.playing = true;
-        this.syncUi();
-        this.setStatus('Listening');
+        if (!this.hasAudioTarget) {
+            this.playing = true;
+            this.syncUi();
+            this.setStatus('Listening');
+            return;
+        }
+
+        this.applyVolume();
+        this.audioTarget.play()
+            .then(() => {
+                this.playing = true;
+                this.syncUi();
+                this.setStatus('Streaming');
+            })
+            .catch(() => {
+                this.playing = false;
+                this.syncUi();
+                this.flashStatus('Could not start the stream');
+            });
     }
 
     pause() {
+        if (this.hasAudioTarget) {
+            this.audioTarget.pause();
+        }
         this.playing = false;
         this.syncUi();
         this.setStatus(this.idleStatus || 'Tap play to listen');
@@ -57,6 +83,7 @@ export default class extends Controller {
             this.volumeTarget.value = String(this.savedVolume || 72);
         } else {
             this.savedVolume = Number(this.volumeTarget.value) || 72;
+            this.element.dataset.savedVolume = String(this.savedVolume);
             this.muted = true;
             this.volumeTarget.value = '0';
         }
@@ -113,11 +140,21 @@ export default class extends Controller {
         this.volumeTarget.style.background = `linear-gradient(90deg, #f5c400 ${amount}%, rgba(255, 255, 255, 0.28) ${amount}%) center / 100% 0.42rem no-repeat`;
         if (amount > 0) {
             this.savedVolume = amount;
+            this.element.dataset.savedVolume = String(amount);
         }
         if (this.hasMuteTarget) {
             this.muteTarget.setAttribute('aria-pressed', this.muted ? 'true' : 'false');
             this.muteTarget.setAttribute('aria-label', this.muted ? 'Unmute' : 'Mute');
         }
+        this.applyVolume();
+    }
+
+    applyVolume() {
+        if (!this.hasAudioTarget || !this.hasVolumeTarget) {
+            return;
+        }
+        const amount = Math.max(0, Math.min(100, Number(this.volumeTarget.value)));
+        this.audioTarget.volume = amount / 100;
     }
 
     syncUi() {
