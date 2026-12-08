@@ -91,6 +91,14 @@ final class StationControllerTest extends WebTestCase
         $client->submit($form);
 
         self::assertResponseRedirects('/contact');
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'reply-to', 'ads@example.com');
+        self::assertEmailTextBodyContains($email, 'Name: Local shop owner');
+        self::assertEmailTextBodyContains($email, 'Email: ads@example.com');
+        self::assertEmailTextBodyContains($email, 'Message:');
+        self::assertEmailTextBodyContains($email, 'We want to place a weekday spot for our Dumaguete store opening.');
         $client->followRedirect();
         self::assertSelectorTextContains('.flash', 'Got it');
     }

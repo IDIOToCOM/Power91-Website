@@ -37,12 +37,31 @@ final class ContactController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $name = (string) $message->name;
+            $submitterEmail = (string) $message->email;
+            $inquiry = (string) $message->message;
+
+            $textBody = implode("\n", [
+                'Name: '.$name,
+                'Email: '.$submitterEmail,
+                '',
+                'Message:',
+                $inquiry,
+            ]);
+            $htmlBody = sprintf(
+                '<p><strong>Name:</strong> %s</p><p><strong>Email:</strong> %s</p><p><strong>Message:</strong></p><p>%s</p>',
+                htmlspecialchars($name, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
+                htmlspecialchars($submitterEmail, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
+                nl2br(htmlspecialchars($inquiry, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'), false),
+            );
+
             $email = (new Email())
                 ->from(new Address('studio@power91.local', StationCatalog::NAME))
-                ->replyTo(new Address((string) $message->email, (string) $message->name))
+                ->replyTo(new Address($submitterEmail, $name))
                 ->to($this->inbox)
-                ->subject(sprintf('[Power 91] Advertising inquiry from %s', $message->name))
-                ->text((string) $message->message)
+                ->subject(sprintf('[Power 91] Advertising inquiry from %s', $name))
+                ->text($textBody)
+                ->html($htmlBody)
             ;
 
             $this->mailer->send($email);
