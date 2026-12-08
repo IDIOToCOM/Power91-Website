@@ -68,7 +68,7 @@ final class StationControllerTest extends WebTestCase
     {
         $client = static::createClient();
         $crawler = $client->request('GET', '/contact');
-        $form = $crawler->selectButton('Send to the studio')->form([
+        $form = $crawler->selectButton('Send advertising inquiry')->form([
             'contact[name]' => '',
             'contact[email]' => 'not-an-email',
             'contact[message]' => 'short',
@@ -82,11 +82,11 @@ final class StationControllerTest extends WebTestCase
     {
         $client = static::createClient();
         $crawler = $client->request('GET', '/contact');
-        $form = $crawler->selectButton('Send to the studio')->form([
-            'contact[name]' => 'Listener from Dumaguete',
-            'contact[email]' => 'listener@example.com',
-            'contact[subject]' => 'request',
-            'contact[message]' => 'Please play September and say hi to the boat crew.',
+        self::assertSelectorNotExists('select[name="contact[subject]"]');
+        $form = $crawler->selectButton('Send advertising inquiry')->form([
+            'contact[name]' => 'Local shop owner',
+            'contact[email]' => 'ads@example.com',
+            'contact[message]' => 'We want to place a weekday spot for our Dumaguete store opening.',
         ]);
         $client->submit($form);
 

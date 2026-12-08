@@ -24,7 +24,7 @@ final class ContactController extends AbstractController
         private readonly MailerInterface $mailer,
         #[Autowire('%env(RADIO_STREAM_URL)%')]
         private readonly string $streamUrl,
-        #[Autowire('%env(RADIO_REQUEST_INBOX)%')]
+        #[Autowire('%env(CONTACT_ADS_INBOX)%')]
         private readonly string $inbox,
     ) {
     }
@@ -41,12 +41,12 @@ final class ContactController extends AbstractController
                 ->from(new Address('studio@power91.local', StationCatalog::NAME))
                 ->replyTo(new Address((string) $message->email, (string) $message->name))
                 ->to($this->inbox)
-                ->subject(sprintf('[Power 91] %s from %s', $message->subjectLabel(), $message->name))
+                ->subject(sprintf('[Power 91] Advertising inquiry from %s', $message->name))
                 ->text((string) $message->message)
             ;
 
             $this->mailer->send($email);
-            $this->addFlash('success', 'Got it. The studio will take it from here.');
+            $this->addFlash('success', 'Got it. We will follow up about your advertising inquiry.');
 
             return $this->redirectToRoute('contact');
         }

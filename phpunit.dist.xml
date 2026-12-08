@@ -18,7 +18,7 @@
         <server name="SHELL_VERBOSITY" value="-1" />
         <server name="APP_SECRET" value="test" force="true" />
         <server name="RADIO_STREAM_URL" value="" force="true" />
-        <server name="RADIO_REQUEST_INBOX" value="requests@localhost" force="true" />
+        <server name="CONTACT_ADS_INBOX" value="ads-test@localhost" force="true" />
         <server name="FACEBOOK_ACCESS_TOKEN" value="" force="true" />
         <server name="FACEBOOK_LIVE_SOURCE" value="page" force="true" />
         <server name="FACEBOOK_LIVE_VIDEO_ID" value="" force="true" />

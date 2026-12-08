@@ -5,14 +5,14 @@
     <link rel="stylesheet" href="{{ asset('styles/contact.css') }}?v=1.0">
 {% endblock %}
 
-{% block title %}Contact — Power 91{% endblock %}
+{% block title %}Advertise — Power 91{% endblock %}
 
 {% block body %}
 <section class="page-hero">
     <div class="shell">
-        <p class="eyebrow">Studio line</p>
-        <h1>Request a song, or talk to the station</h1>
-        <p class="lede">If you have a concern, a dedication, or want to ask about advertising with Power 91, use the form. The right desk will pick it up.</p>
+        <p class="eyebrow">Advertising</p>
+        <h1>Advertise on Power 91</h1>
+        <p class="lede">This form is for businesses that want to place an ad on 91.7 DYGB-FM. Tell us about your product or service and we will follow up with rates and options.</p>
     </div>
 </section>
 
@@ -22,9 +22,8 @@
             {{ form_start(form, {attr: {class: 'contact-form', novalidate: 'novalidate'}}) }}
                 {{ form_row(form.name) }}
                 {{ form_row(form.email) }}
-                {{ form_row(form.subject) }}
                 {{ form_row(form.message) }}
-                <button class="play-btn" type="submit">Send to the studio</button>
+                <button class="play-btn" type="submit">Send advertising inquiry</button>
             {{ form_end(form) }}
         </div>
         <aside class="card contact-aside">

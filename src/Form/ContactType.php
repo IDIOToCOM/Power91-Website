@@ -4,7 +4,6 @@ namespace App\Form;
 
 use App\Dto\ContactMessage;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -24,17 +23,8 @@ final class ContactType extends AbstractType
                 'label' => 'Email',
                 'attr' => ['autocomplete' => 'email'],
             ])
-            ->add('subject', ChoiceType::class, [
-                'label' => 'What is this about?',
-                'choices' => [
-                    'Song request' => 'request',
-                    'On-air shout-out' => 'shoutout',
-                    'Advertising' => 'ads',
-                    'General message' => 'general',
-                ],
-            ])
             ->add('message', TextareaType::class, [
-                'label' => 'Message',
+                'label' => 'Tell us about your ad',
                 'attr' => ['rows' => 6],
             ])
         ;

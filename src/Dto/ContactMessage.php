@@ -15,20 +15,6 @@ final class ContactMessage
     public ?string $email = null;
 
     #[Assert\NotBlank]
-    #[Assert\Choice(choices: ['request', 'shoutout', 'ads', 'general'])]
-    public string $subject = 'request';
-
-    #[Assert\NotBlank]
     #[Assert\Length(min: 10, max: 2000)]
     public ?string $message = null;
-
-    public function subjectLabel(): string
-    {
-        return match ($this->subject) {
-            'request' => 'Song request',
-            'shoutout' => 'On-air shout-out',
-            'ads' => 'Advertising',
-            default => 'Studio message',
-        };
-    }
 }
