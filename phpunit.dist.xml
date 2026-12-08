@@ -29,6 +29,11 @@
         <server name="ADMIN_USERNAME" value="studio@power91.local" force="true" />
         <server name="ADMIN_PASSWORD" value="ChangeMeAdmin91" force="true" />
         <server name="DATABASE_URL" value="sqlite:///%kernel.project_dir%/var/data_test.db" force="true" />
+
+        <!-- ###+ symfony/google-mailer ### -->
+        <!-- Gmail SHOULD NOT be used on production, use it in development only. -->
+        <!-- MAILER_DSN=gmail://USERNAME:PASSWORD@default -->
+        <!-- ###- symfony/google-mailer ### -->
     </php>
 
     <testsuites>
