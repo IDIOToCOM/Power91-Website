@@ -94,11 +94,16 @@ final class StationControllerTest extends WebTestCase
         self::assertEmailCount(1);
         $email = self::getMailerMessage();
         self::assertNotNull($email);
+        self::assertEmailHeaderSame($email, 'Subject', 'New Advertising Inquiry – Local shop owner');
         self::assertEmailAddressContains($email, 'reply-to', 'ads@example.com');
-        self::assertEmailTextBodyContains($email, 'Name: Local shop owner');
-        self::assertEmailTextBodyContains($email, 'Email: ads@example.com');
-        self::assertEmailTextBodyContains($email, 'Message:');
+        self::assertEmailTextBodyContains($email, 'NEW ADVERTISING INQUIRY');
+        self::assertEmailTextBodyContains($email, 'Full Name: Local shop owner');
+        self::assertEmailTextBodyContains($email, 'Email Address: ads@example.com');
         self::assertEmailTextBodyContains($email, 'We want to place a weekday spot for our Dumaguete store opening.');
+        self::assertEmailHtmlBodyContains($email, 'NEW ADVERTISING INQUIRY');
+        self::assertEmailHtmlBodyContains($email, 'Local shop owner');
+        self::assertEmailHtmlBodyContains($email, 'ads@example.com');
+        self::assertEmailHtmlBodyContains($email, 'Website Advertising Inquiry System');
         $client->followRedirect();
         self::assertSelectorTextContains('.flash', 'Got it');
     }

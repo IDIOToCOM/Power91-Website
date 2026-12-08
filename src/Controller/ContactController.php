@@ -40,28 +40,19 @@ final class ContactController extends AbstractController
             $name = (string) $message->name;
             $submitterEmail = (string) $message->email;
             $inquiry = (string) $message->message;
-
-            $textBody = implode("\n", [
-                'Name: '.$name,
-                'Email: '.$submitterEmail,
-                '',
-                'Message:',
-                $inquiry,
-            ]);
-            $htmlBody = sprintf(
-                '<p><strong>Name:</strong> %s</p><p><strong>Email:</strong> %s</p><p><strong>Message:</strong></p><p>%s</p>',
-                htmlspecialchars($name, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
-                htmlspecialchars($submitterEmail, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
-                nl2br(htmlspecialchars($inquiry, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'), false),
-            );
+            $emailContext = [
+                'name' => $name,
+                'email' => $submitterEmail,
+                'message' => $inquiry,
+            ];
 
             $email = (new Email())
                 ->from(new Address('studio@power91.local', StationCatalog::NAME))
                 ->replyTo(new Address($submitterEmail, $name))
                 ->to($this->inbox)
-                ->subject(sprintf('[Power 91] Advertising inquiry from %s', $name))
-                ->text($textBody)
-                ->html($htmlBody)
+                ->subject(sprintf('New Advertising Inquiry – %s', $name))
+                ->text($this->renderView('emails/advertising_inquiry.txt.twig', $emailContext))
+                ->html($this->renderView('emails/advertising_inquiry.html.twig', $emailContext))
             ;
 
             $this->mailer->send($email);
