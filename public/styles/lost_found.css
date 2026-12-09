@@ -109,12 +109,14 @@
     flex: 0 0 auto;
     width: 100%;
     aspect-ratio: 4 / 3;
-    background: #ece6d8;
+    max-height: 280px;
+    background: #1a2136;
     overflow: hidden;
 }
 
 .lf-card__photo,
-.lf-card__placeholder {
+.lf-card__placeholder,
+.lf-card__photo-btn {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -123,15 +125,11 @@
 
 .lf-card__photo-btn {
     appearance: none;
-    position: absolute;
-    inset: 0;
     display: block;
-    width: 100%;
-    height: 100%;
     margin: 0;
     padding: 0;
     border: 0;
-    background: transparent;
+    background: #1a2136;
     cursor: zoom-in;
 }
 
@@ -142,8 +140,6 @@
 
 .lf-card__photo {
     display: block;
-    width: 100%;
-    height: 100%;
     object-fit: cover;
     object-position: center;
 }
@@ -153,14 +149,8 @@
     align-items: flex-end;
     padding: 0.85rem 1rem;
     background:
-        linear-gradient(160deg, rgba(15, 24, 66, 0.22), rgba(15, 24, 66, 0.78)),
-        repeating-linear-gradient(
-            -32deg,
-            var(--gold) 0 10px,
-            var(--navy) 10px 20px,
-            var(--red) 20px 30px,
-            var(--navy) 30px 40px
-        );
+        linear-gradient(160deg, rgba(15, 24, 66, 0.35), rgba(15, 24, 66, 0.85)),
+        var(--navy);
 }
 
 .lf-card__placeholder span {
@@ -379,6 +369,14 @@
     .lf-list {
         grid-template-columns: 1fr;
     }
+
+    .lf-card__media {
+        max-height: 220px;
+    }
+
+    .lf-dialog__media {
+        max-height: min(220px, 36vh);
+    }
 }
 
 html.lf-overlay-open,
@@ -460,20 +458,35 @@ html.lf-overlay-open body {
 
 .lf-dialog__media {
     position: relative;
-    aspect-ratio: 4 / 3;
-    background: #ece6d8;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    max-height: min(320px, 42vh);
+    background: #1a2136;
+    overflow: hidden;
+}
+
+.lf-dialog__photo-btn,
+.lf-dialog__placeholder,
+.lf-dialog__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
 }
 
 .lf-dialog__photo-btn {
     appearance: none;
     display: block;
-    width: 100%;
-    height: 100%;
     margin: 0;
     padding: 0;
     border: 0;
-    background: transparent;
+    background: #1a2136;
     cursor: zoom-in;
+}
+
+.lf-dialog__photo-btn[hidden],
+.lf-dialog__placeholder[hidden] {
+    display: none !important;
 }
 
 .lf-dialog__photo-btn:focus-visible {
@@ -483,8 +496,6 @@ html.lf-overlay-open body {
 
 .lf-dialog__photo {
     display: block;
-    width: 100%;
-    height: 100%;
     object-fit: cover;
     object-position: center;
 }
@@ -492,18 +503,10 @@ html.lf-overlay-open body {
 .lf-dialog__placeholder {
     display: flex;
     align-items: flex-end;
-    width: 100%;
-    height: 100%;
     padding: 0.9rem 1rem;
     background:
-        linear-gradient(160deg, rgba(15, 24, 66, 0.22), rgba(15, 24, 66, 0.78)),
-        repeating-linear-gradient(
-            -32deg,
-            var(--gold) 0 10px,
-            var(--navy) 10px 20px,
-            var(--red) 20px 30px,
-            var(--navy) 30px 40px
-        );
+        linear-gradient(160deg, rgba(15, 24, 66, 0.35), rgba(15, 24, 66, 0.85)),
+        var(--navy);
 }
 
 .lf-dialog__placeholder span {
