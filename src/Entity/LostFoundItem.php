@@ -186,7 +186,7 @@ class LostFoundItem
     public function publicStatusLabels(): array
     {
         if ($this->showsPickupStatus()) {
-            return ['en' => 'To pick up', 'local' => 'Kuhaon sa estasyon'];
+            return ['en' => 'AT THE STATION', 'local' => 'NAA SA ESTASYON'];
         }
 
         return ['en' => 'Still missing', 'local' => 'Nawala pa'];
@@ -195,8 +195,8 @@ class LostFoundItem
     public function adminStatusLabel(): string
     {
         return match ($this->status) {
-            self::STATUS_PICKUP => 'To be picked up',
-            self::STATUS_ACTIVE => 'Lost',
+            self::STATUS_PICKUP => 'TURNED IN AT THE STATION',
+            self::STATUS_ACTIVE => 'LOST',
             self::STATUS_RESOLVED => 'Resolved',
             self::STATUS_ARCHIVED => 'Archived',
             default => ucfirst($this->status),
