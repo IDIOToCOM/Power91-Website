@@ -5,6 +5,7 @@
     data-controller="player"
     data-player-now-playing-url-value="{{ path('now_playing') }}"
     data-player-facebook-url-value="{{ facebookPageUrl }}"
+    {% if streamUrl %}data-player-stream-url-value="{{ streamUrl }}"{% endif %}
 >
     <div class="player-broadcast" role="region" aria-label="Live player">
         <div class="player-badge">
@@ -56,7 +57,6 @@
     {% if streamUrl %}
         <audio
             data-player-target="audio"
-            src="{{ streamUrl }}"
             preload="none"
             data-action="playing->player#started ended->player#ended error->player#error"
         ></audio>

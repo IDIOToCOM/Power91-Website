@@ -5,6 +5,7 @@ export default class extends Controller {
     static values = {
         nowPlayingUrl: String,
         facebookUrl: { type: String, default: '' },
+        streamUrl: { type: String, default: '' },
     };
 
     connect() {
@@ -13,15 +14,35 @@ export default class extends Controller {
         }
         this.idleStatus = this.element.dataset.idleStatus || '';
         this.savedVolume = Number(this.element.dataset.savedVolume || (this.hasVolumeTarget ? this.volumeTarget.value : 72)) || 72;
+        this.playToken = 0;
+        this.wantPlaying = false;
+
         const audio = this.hasAudioTarget ? this.audioTarget : null;
-        this.playing = Boolean(audio && !audio.paused && !audio.ended);
+        if (audio && this.streamUrlValue) {
+            this.element.dataset.streamUrl = this.streamUrlValue;
+        }
+
+        const userPaused = this.isUserPaused();
+        this.playing = Boolean(!userPaused && audio && !audio.paused && !audio.ended && audio.getAttribute('src'));
         this.loading = Boolean(this.playing && audio.readyState < 3);
         this.muted = this.hasVolumeTarget && Number(this.volumeTarget.value) === 0;
+        this.wantPlaying = this.playing || this.loading;
+
+        // Live streams can keep sounding after a soft pause; enforce silence when the UI is paused.
+        if (userPaused && audio) {
+            this.hardStop(audio);
+            this.playing = false;
+            this.loading = false;
+            this.wantPlaying = false;
+        }
+
         this.syncUi();
         if (this.loading) {
             this.setStatus('Loading');
         } else if (this.playing) {
             this.setStatus('Streaming');
+        } else if (userPaused) {
+            this.setStatus(this.idleStatus || 'Tap play to listen');
         }
         this.refreshNowPlaying();
         this.timer = setInterval(() => this.refreshNowPlaying(), 30000);
@@ -40,7 +61,7 @@ export default class extends Controller {
     }
 
     toggle() {
-        if (this.playing || this.loading) {
+        if (this.playing || this.loading || this.wantPlaying) {
             this.pause();
             return;
         }
@@ -48,6 +69,10 @@ export default class extends Controller {
     }
 
     play() {
+        this.clearUserPaused();
+        this.wantPlaying = true;
+        const token = ++this.playToken;
+
         if (!this.hasAudioTarget) {
             this.loading = false;
             this.playing = true;
@@ -56,24 +81,35 @@ export default class extends Controller {
             return;
         }
 
+        const audio = this.audioTarget;
+        this.ensureStreamSource(audio);
         this.loading = true;
         this.playing = false;
         this.syncUi();
         this.setStatus('Loading');
         this.applyVolume();
-        this.audioTarget.play().catch((error) => {
-            if (!this.loading || (error && error.name === 'AbortError')) {
+
+        audio.play().then(() => {
+            if (token !== this.playToken || !this.wantPlaying) {
+                this.hardStop(audio);
+            }
+        }).catch((error) => {
+            if (token !== this.playToken || !this.wantPlaying) {
+                return;
+            }
+            if (error && error.name === 'AbortError') {
                 return;
             }
             this.loading = false;
             this.playing = false;
+            this.wantPlaying = false;
             this.syncUi();
             this.flashStatus('Could not start the stream');
         });
     }
 
     started() {
-        if (!this.hasAudioTarget || this.audioTarget.paused) {
+        if (!this.wantPlaying || !this.hasAudioTarget || this.audioTarget.paused) {
             return;
         }
         this.loading = false;
@@ -83,13 +119,60 @@ export default class extends Controller {
     }
 
     pause() {
+        this.wantPlaying = false;
+        this.playToken += 1;
+        this.markUserPaused();
+
         if (this.hasAudioTarget) {
-            this.audioTarget.pause();
+            this.hardStop(this.audioTarget);
         }
+
         this.loading = false;
         this.playing = false;
         this.syncUi();
         this.setStatus(this.idleStatus || 'Tap play to listen');
+    }
+
+    hardStop(audio) {
+        try {
+            audio.pause();
+        } catch {
+            // Ignore pause errors from detached media elements.
+        }
+        this.rememberStreamUrl(audio);
+        // Drop the live mount so buffered ice/cast audio cannot keep playing.
+        audio.removeAttribute('src');
+        audio.load();
+    }
+
+    ensureStreamSource(audio) {
+        const url = this.streamUrlValue || this.element.dataset.streamUrl || '';
+        if (!url) {
+            return;
+        }
+        if (audio.getAttribute('src') !== url) {
+            audio.setAttribute('src', url);
+            audio.load();
+        }
+    }
+
+    rememberStreamUrl(audio) {
+        const current = audio.getAttribute('src') || audio.currentSrc || '';
+        if (current) {
+            this.element.dataset.streamUrl = current;
+        }
+    }
+
+    isUserPaused() {
+        return this.element.dataset.userPaused === '1';
+    }
+
+    markUserPaused() {
+        this.element.dataset.userPaused = '1';
+    }
+
+    clearUserPaused() {
+        delete this.element.dataset.userPaused;
     }
 
     mute() {
@@ -113,6 +196,7 @@ export default class extends Controller {
     }
 
     ended() {
+        this.wantPlaying = false;
         this.loading = false;
         this.playing = false;
         this.syncUi();
@@ -120,6 +204,10 @@ export default class extends Controller {
     }
 
     error() {
+        if (!this.wantPlaying) {
+            return;
+        }
+        this.wantPlaying = false;
         this.loading = false;
         this.playing = false;
         this.syncUi();
