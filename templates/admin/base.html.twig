@@ -14,8 +14,8 @@
             <link rel="stylesheet" href="{{ asset('styles/app.css') }}?v=1.0">
             <link rel="stylesheet" href="{{ asset('styles/components.css') }}?v=1.0">
             <link rel="stylesheet" href="{{ asset('styles/contact.css') }}?v=1.0">
-            <link rel="stylesheet" href="{{ asset('styles/admin_sidebar.css') }}?v=1.1">
-            <link rel="stylesheet" href="{{ asset('styles/adminpanel.css') }}?v=1.7">
+            <link rel="stylesheet" href="{{ asset('styles/admin_sidebar.css') }}?v=1.2">
+            <link rel="stylesheet" href="{{ asset('styles/adminpanel.css') }}?v=1.8">
             <link rel="stylesheet" href="{{ asset('styles/responsive.css') }}?v=1.4">
             <link rel="stylesheet" href="{{ asset('styles/motion.css') }}?v=1.0">
         {% endblock %}
@@ -57,7 +57,7 @@
                     </div>
                 </div>
             </aside>
-            <main class="admin-main">
+            <main class="admin-main" id="admin-main">
                 <div class="admin-main-bar">
                     <a class="admin-profile-link{{ section == 'profile' ? ' is-active' }}" href="{{ path('admin_profile') }}">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.2c1.4-3 3.8-4.4 7-4.4s5.6 1.4 7 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -65,10 +65,10 @@
                     </a>
                 </div>
                 {% for message in app.flashes('success') %}
-                    <p class="admin-flash">{{ message }}</p>
+                    <p class="admin-flash admin-flash--success" role="status">{{ message }}</p>
                 {% endfor %}
                 {% for message in app.flashes('error') %}
-                    <p class="admin-flash">{{ message }}</p>
+                    <p class="admin-flash admin-flash--error" role="alert">{{ message }}</p>
                 {% endfor %}
                 {% block admin %}{% endblock %}
             </main>
