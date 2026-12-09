@@ -13,6 +13,7 @@ final class FacebookLiveLookup
 {
     private const GRAPH_VERSION = 'v21.0';
     private const CACHE_TTL = 30;
+    private const BROWSER_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
     public function __construct(
         private readonly HttpClientInterface $httpClient,
@@ -114,16 +115,6 @@ final class FacebookLiveLookup
         return $this->cache->get($this->cacheKey(), function (ItemInterface $item) use ($graphTarget): ?FacebookLiveBroadcast {
             $item->expiresAfter(self::CACHE_TTL);
 
-            if (!$this->isDemoLive() && '' === $this->accessToken()) {
-                $manual = $this->watchSettings->embedBroadcast();
-                if ($manual instanceof FacebookLiveBroadcast) {
-                    return $manual;
-                }
-                if ($this->watchSettings->homepageEmbedSuppressed()) {
-                    return null;
-                }
-            }
-
             if ($this->isDemoLive()) {
                 $permalink = $this->fallbackVideoUrl();
                 if ('' === $permalink) {
@@ -133,12 +124,27 @@ final class FacebookLiveLookup
                 return new FacebookLiveBroadcast($permalink, 'Demo Facebook video', true);
             }
 
+            $needsHtmlFallback = '' === $this->accessToken();
+
+            if ($needsHtmlFallback) {
+                $manual = $this->watchSettings->embedBroadcast();
+                if ($manual instanceof FacebookLiveBroadcast) {
+                    return $manual;
+                }
+                if ($this->watchSettings->homepageEmbedSuppressed()) {
+                    return null;
+                }
+            }
+
             if ('' !== $this->accessToken()) {
                 $videoId = $this->liveVideoId();
                 if ('' !== $videoId) {
                     $fromId = $this->fromLiveVideoId($videoId);
                     if ($fromId instanceof FacebookLiveBroadcast) {
                         return $fromId;
+                    }
+                    if (false === $fromId) {
+                        return null;
                     }
 
                     $permalink = $this->fallbackVideoUrl();
@@ -149,11 +155,20 @@ final class FacebookLiveLookup
                     return new FacebookLiveBroadcast($permalink, 'Facebook Live', false);
                 }
 
-                $fromGraph = $this->fromGraph($graphTarget);
-                if ($fromGraph instanceof FacebookLiveBroadcast) {
-                    return $fromGraph;
-                }
                 if ($this->isProfileMode()) {
+                    $fromLiveVideos = $this->fromLiveVideos($graphTarget);
+                    if ($fromLiveVideos instanceof FacebookLiveBroadcast) {
+                        return $fromLiveVideos;
+                    }
+                    if (false === $fromLiveVideos) {
+                        $fromVideos = $this->fromUserVideos();
+                        if ($fromVideos instanceof FacebookLiveBroadcast) {
+                            return $fromVideos;
+                        }
+
+                        return false === $fromVideos ? null : $this->fromPublicPage();
+                    }
+
                     $fromVideos = $this->fromUserVideos();
                     if ($fromVideos instanceof FacebookLiveBroadcast) {
                         return $fromVideos;
@@ -161,23 +176,238 @@ final class FacebookLiveLookup
                     if (false === $fromVideos) {
                         return null;
                     }
-                }
-                if (false === $fromGraph) {
+
                     return null;
                 }
+
+                $fromPageVideos = $this->fromPageVideos($graphTarget);
+                if ($fromPageVideos instanceof FacebookLiveBroadcast) {
+                    return $fromPageVideos;
+                }
+                if (false === $fromPageVideos) {
+                    return null;
+                }
+
+                $fromLiveVideos = $this->fromLiveVideos($graphTarget);
+                if ($fromLiveVideos instanceof FacebookLiveBroadcast) {
+                    return $fromLiveVideos;
+                }
+                if (false === $fromLiveVideos) {
+                    return null;
+                }
+
+                $needsHtmlFallback = true;
             }
 
-            $fallback = $this->fallbackVideoUrl();
-            if ('' === $fallback) {
+            if (!$this->isProfileMode() && $needsHtmlFallback) {
+                return $this->fromPublicPage();
+            }
+
+            return null;
+        });
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function publicFetchUrls(): array
+    {
+        if ($this->isProfileMode()) {
+            return [];
+        }
+
+        $id = rawurlencode($this->pageId());
+
+        return [
+            $this->pageUrl(),
+            'https://www.facebook.com/'.$id.'/live/',
+            'https://mbasic.facebook.com/'.$id.'/live/',
+        ];
+    }
+
+    private function fromPublicPage(): ?FacebookLiveBroadcast
+    {
+        foreach ($this->publicFetchUrls() as $url) {
+            $broadcast = $this->broadcastFromPublicUrl($url);
+            if ($broadcast instanceof FacebookLiveBroadcast) {
+                return $broadcast;
+            }
+        }
+
+        return null;
+    }
+
+    private function broadcastFromPublicUrl(string $url): ?FacebookLiveBroadcast
+    {
+        $requestedLivePath = str_contains(strtolower($url), '/live');
+
+        try {
+            $response = $this->httpClient->request('GET', $url, [
+                'headers' => [
+                    'User-Agent' => self::BROWSER_USER_AGENT,
+                    'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                    'Accept-Language' => 'en-US,en;q=0.9',
+                ],
+                'max_redirects' => 5,
+                'timeout' => 5,
+                'max_duration' => 6,
+            ]);
+            $finalUrl = (string) $response->getInfo('url');
+            if ($this->isLoginWall($finalUrl)) {
                 return null;
+            }
+            $html = $response->getContent(false);
+        } catch (ExceptionInterface $exception) {
+            $this->logger->warning('Facebook Page live HTML lookup errored.', [
+                'url' => $url,
+                'exception' => $exception,
+            ]);
+
+            return null;
+        }
+
+        $candidates = array_merge([$finalUrl], $this->metadataUrls($html));
+        foreach ($candidates as $candidate) {
+            if ($this->isLoginWall($candidate)) {
+                return null;
+            }
+        }
+
+        $liveContext = $requestedLivePath
+            || $this->urlSuggestsLive($finalUrl)
+            || $this->htmlSuggestsLiveBroadcast($html);
+
+        foreach ($candidates as $candidate) {
+            if ($this->isVideosTab($candidate) && !$liveContext) {
+                continue;
+            }
+            $videoId = $this->videoIdFromUrl($candidate);
+            if (null === $videoId || $this->isOfflineFallbackVideo($videoId)) {
+                continue;
+            }
+
+            $candidateLive = $liveContext || $this->urlSuggestsLive($candidate);
+            if (!$candidateLive) {
+                continue;
             }
 
             return new FacebookLiveBroadcast(
-                $fallback,
-                'Power 91 on Facebook Live',
-                false,
+                'https://www.facebook.com/watch/?v='.$videoId,
+                'Live on Facebook',
+                true,
             );
-        });
+        }
+
+        return null;
+    }
+
+    private function isLoginWall(string $url): bool
+    {
+        $path = strtolower((string) (parse_url(html_entity_decode(trim($url), \ENT_QUOTES), \PHP_URL_PATH) ?? ''));
+
+        return str_contains($path, '/login') || str_ends_with($path, 'login.php');
+    }
+
+    private function isVideosTab(string $url): bool
+    {
+        $path = strtolower(rtrim((string) (parse_url(html_entity_decode(trim($url), \ENT_QUOTES), \PHP_URL_PATH) ?? ''), '/'));
+
+        return str_ends_with($path, '/videos') && !preg_match('#/videos/\d+#', $path);
+    }
+
+    private function urlSuggestsLive(string $url): bool
+    {
+        $decoded = html_entity_decode(trim($url), \ENT_QUOTES);
+        $lower = strtolower($decoded);
+
+        if (str_contains($lower, 'live_videos')) {
+            return true;
+        }
+
+        if (preg_match('#/live(?:/|$|\?)#', $lower)) {
+            return true;
+        }
+
+        if (1 === preg_match('~[?&]v=(\d+)~', $decoded) && str_contains($lower, '/watch')) {
+            return true;
+        }
+
+        return false;
+    }
+
+    private function htmlSuggestsLiveBroadcast(string $html): bool
+    {
+        if (preg_match('/\b(?:LIVE NOW|>LIVE<|"LIVE"|is live now|watching live)\b/i', $html)) {
+            return true;
+        }
+
+        return str_contains(strtolower($html), 'live_videos');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function metadataUrls(string $html): array
+    {
+        $urls = [];
+        if (preg_match_all('#<meta\b[^>]*>#i', $html, $tags)) {
+            foreach ($tags[0] as $tag) {
+                if (1 !== preg_match('#\bproperty\s*=\s*["\']og:url["\']#i', $tag)) {
+                    continue;
+                }
+                if (1 === preg_match('#\bcontent\s*=\s*["\']([^"\']+)["\']#i', $tag, $content)) {
+                    $urls[] = html_entity_decode($content[1], \ENT_QUOTES);
+                }
+            }
+        }
+        if (preg_match_all('#<link\b[^>]*>#i', $html, $tags)) {
+            foreach ($tags[0] as $tag) {
+                if (1 !== preg_match('#\brel\s*=\s*["\']canonical["\']#i', $tag)) {
+                    continue;
+                }
+                if (1 === preg_match('#\bhref\s*=\s*["\']([^"\']+)["\']#i', $tag, $href)) {
+                    $urls[] = html_entity_decode($href[1], \ENT_QUOTES);
+                }
+            }
+        }
+
+        return $urls;
+    }
+
+    public static function isGraphLiveStatus(string $status): bool
+    {
+        return \in_array(strtoupper(trim($status)), ['LIVE', 'LIVE_NOW'], true);
+    }
+
+    public static function videoIdFromUrl(string $url): ?string
+    {
+        $url = trim(html_entity_decode($url, \ENT_QUOTES));
+        if ('' === $url) {
+            return null;
+        }
+
+        if (1 === preg_match('#/videos/(\d+)#', $url, $match)) {
+            return $match[1];
+        }
+        if (1 === preg_match('~video\.php\?[^#\s]*\bv=(\d+)~', $url, $match)) {
+            return $match[1];
+        }
+        if (1 === preg_match('~(?:watch/?\?|[?&])v=(\d+)~', $url, $match)) {
+            return $match[1];
+        }
+
+        return null;
+    }
+
+    private function isOfflineFallbackVideo(string $videoId): bool
+    {
+        foreach ([$this->fallbackVideoUrl(), StationCatalog::FACEBOOK_VIDEO_URL] as $url) {
+            if ('' !== $url && $videoId === self::videoIdFromUrl($url)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -188,13 +418,13 @@ final class FacebookLiveLookup
         try {
             $response = $this->httpClient->request('GET', sprintf('https://graph.facebook.com/%s/%s', self::GRAPH_VERSION, rawurlencode($videoId)), [
                 'query' => [
-                    'fields' => 'id,title,permalink_url,status',
+                    'fields' => 'id,title,permalink_url,status,live_status',
                     'access_token' => $this->accessToken(),
                 ],
                 'timeout' => 4,
             ]);
 
-            /** @var array{error?: array{message?: string, code?: int}, id?: string, title?: string, permalink_url?: string, status?: string} $payload */
+            /** @var array{error?: array{message?: string, code?: int}, id?: string, title?: string, permalink_url?: string, status?: string, live_status?: string} $payload */
             $payload = $response->toArray(false);
 
             if ($response->getStatusCode() >= 400) {
@@ -207,8 +437,8 @@ final class FacebookLiveLookup
                 return null;
             }
 
-            $status = strtoupper(trim((string) ($payload['status'] ?? '')));
-            if (!\in_array($status, ['LIVE', 'LIVE_NOW'], true)) {
+            $status = (string) ($payload['live_status'] ?? $payload['status'] ?? '');
+            if (!self::isGraphLiveStatus($status)) {
                 return false;
             }
 
@@ -232,20 +462,46 @@ final class FacebookLiveLookup
     }
 
     /**
+     * Page mode: /{page-id}/videos with live_status (no live-video-api review).
+     *
+     * @return FacebookLiveBroadcast|false|null
+     */
+    private function fromPageVideos(string $pageId): FacebookLiveBroadcast|false|null
+    {
+        return $this->fromGraphVideosList(
+            sprintf('https://graph.facebook.com/%s/%s/videos', self::GRAPH_VERSION, rawurlencode($pageId)),
+            'Facebook Page /videos lookup',
+        );
+    }
+
+    /**
      * Personal timeline lives often do not appear on /live_videos. /me/videos + live_status can.
      *
-     * @return FacebookLiveBroadcast|false|null False means Graph returned videos but none are LIVE.
+     * @return FacebookLiveBroadcast|false|null
      */
     private function fromUserVideos(): FacebookLiveBroadcast|false|null
     {
+        return $this->fromGraphVideosList(
+            sprintf('https://graph.facebook.com/%s/me/videos', self::GRAPH_VERSION),
+            'Facebook /me/videos lookup',
+            ['type' => 'uploaded'],
+        );
+    }
+
+    /**
+     * @param array<string, scalar> $extraQuery
+     *
+     * @return FacebookLiveBroadcast|false|null
+     */
+    private function fromGraphVideosList(string $url, string $logLabel, array $extraQuery = []): FacebookLiveBroadcast|false|null
+    {
         try {
-            $response = $this->httpClient->request('GET', sprintf('https://graph.facebook.com/%s/me/videos', self::GRAPH_VERSION), [
-                'query' => [
+            $response = $this->httpClient->request('GET', $url, [
+                'query' => array_merge([
                     'fields' => 'id,title,live_status,permalink_url',
-                    'type' => 'uploaded',
                     'limit' => 15,
                     'access_token' => $this->accessToken(),
-                ],
+                ], $extraQuery),
                 'timeout' => 4,
             ]);
 
@@ -253,7 +509,7 @@ final class FacebookLiveLookup
             $payload = $response->toArray(false);
 
             if ($response->getStatusCode() >= 400) {
-                $this->logger->warning('Facebook /me/videos lookup failed.', [
+                $this->logger->warning($logLabel.' failed.', [
                     'status' => $response->getStatusCode(),
                     'error' => $payload['error']['message'] ?? 'unknown',
                     'code' => $payload['error']['code'] ?? null,
@@ -262,42 +518,20 @@ final class FacebookLiveLookup
                 return null;
             }
 
-            foreach ($payload['data'] ?? [] as $video) {
-                $status = strtoupper(trim((string) ($video['live_status'] ?? '')));
-                if (!\in_array($status, ['LIVE', 'LIVE_NOW'], true)) {
-                    continue;
-                }
-
-                $permalink = $this->absoluteFacebookUrl((string) ($video['permalink_url'] ?? ''));
-                $id = trim((string) ($video['id'] ?? ''));
-                if (null === $permalink && '' !== $id) {
-                    $permalink = 'https://www.facebook.com/watch/?v='.$id;
-                }
-                if (null === $permalink) {
-                    continue;
-                }
-
-                $title = trim((string) ($video['title'] ?? ''));
-
-                return new FacebookLiveBroadcast(
-                    $permalink,
-                    '' !== $title ? $title : 'Live on Facebook',
-                    true,
-                );
-            }
-
-            return false;
+            return $this->broadcastFromGraphVideoRows($payload['data'] ?? []);
         } catch (ExceptionInterface|\JsonException|\InvalidArgumentException $exception) {
-            $this->logger->warning('Facebook /me/videos lookup errored.', ['exception' => $exception]);
+            $this->logger->warning($logLabel.' errored.', ['exception' => $exception]);
 
             return null;
         }
     }
 
     /**
-     * @return FacebookLiveBroadcast|false|null False means Graph confirmed nothing is live.
+     * Optional fallback when /videos is unavailable; may require live-video-api review.
+     *
+     * @return FacebookLiveBroadcast|false|null
      */
-    private function fromGraph(string $target): FacebookLiveBroadcast|false|null
+    private function fromLiveVideos(string $target): FacebookLiveBroadcast|false|null
     {
         try {
             $response = $this->httpClient->request('GET', sprintf('https://graph.facebook.com/%s/%s/live_videos', self::GRAPH_VERSION, rawurlencode($target)), [
@@ -313,7 +547,7 @@ final class FacebookLiveLookup
             $payload = $response->toArray(false);
 
             if ($response->getStatusCode() >= 400) {
-                $this->logger->warning('Facebook Live Graph lookup failed.', [
+                $this->logger->warning('Facebook Live /live_videos lookup failed.', [
                     'status' => $response->getStatusCode(),
                     'error' => $payload['error']['message'] ?? 'unknown',
                     'code' => $payload['error']['code'] ?? null,
@@ -321,28 +555,67 @@ final class FacebookLiveLookup
 
                 return null;
             }
-            $video = $payload['data'][0] ?? null;
-            if (!\is_array($video)) {
-                return false;
+
+            foreach ($payload['data'] ?? [] as $video) {
+                if (!\is_array($video)) {
+                    continue;
+                }
+                $status = strtoupper(trim((string) ($video['status'] ?? 'LIVE')));
+                if (!self::isGraphLiveStatus($status)) {
+                    continue;
+                }
+
+                $permalink = $this->absoluteFacebookUrl((string) ($video['permalink_url'] ?? ''));
+                if (null === $permalink) {
+                    continue;
+                }
+
+                $title = trim((string) ($video['title'] ?? ''));
+
+                return new FacebookLiveBroadcast(
+                    $permalink,
+                    '' !== $title ? $title : 'Power 91 on Facebook Live',
+                    true,
+                );
+            }
+
+            return false;
+        } catch (ExceptionInterface|\JsonException|\InvalidArgumentException $exception) {
+            $this->logger->warning('Facebook Live /live_videos lookup errored.', ['exception' => $exception]);
+
+            return null;
+        }
+    }
+
+    /**
+     * @param list<array{id?: string, title?: string, live_status?: string, permalink_url?: string}> $rows
+     */
+    private function broadcastFromGraphVideoRows(array $rows): FacebookLiveBroadcast|false
+    {
+        foreach ($rows as $video) {
+            if (!self::isGraphLiveStatus((string) ($video['live_status'] ?? ''))) {
+                continue;
             }
 
             $permalink = $this->absoluteFacebookUrl((string) ($video['permalink_url'] ?? ''));
+            $id = trim((string) ($video['id'] ?? ''));
+            if (null === $permalink && '' !== $id) {
+                $permalink = 'https://www.facebook.com/watch/?v='.$id;
+            }
             if (null === $permalink) {
-                return false;
+                continue;
             }
 
             $title = trim((string) ($video['title'] ?? ''));
 
             return new FacebookLiveBroadcast(
                 $permalink,
-                '' !== $title ? $title : 'Power 91 on Facebook Live',
+                '' !== $title ? $title : 'Live on Facebook',
                 true,
             );
-        } catch (ExceptionInterface|\JsonException|\InvalidArgumentException $exception) {
-            $this->logger->warning('Facebook Live Graph lookup errored.', ['exception' => $exception]);
-
-            return null;
         }
+
+        return false;
     }
 
     private function absoluteFacebookUrl(string $url): ?string
@@ -358,7 +631,7 @@ final class FacebookLiveLookup
 
         $parts = parse_url($url);
         $host = strtolower((string) ($parts['host'] ?? ''));
-        if (!\in_array($host, ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'web.facebook.com'], true)) {
+        if (!\in_array($host, ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'mbasic.facebook.com', 'web.facebook.com'], true)) {
             return null;
         }
 

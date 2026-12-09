@@ -40,6 +40,9 @@ final class FacebookLiveCheckCommand extends Command
         ));
         $io->text(sprintf('Target: %s', $this->lookup->pageId()));
         $io->text(sprintf('Link: %s', $this->lookup->pageUrl()));
+        if (!$this->lookup->isProfileMode()) {
+            $io->text(sprintf('Live check: https://www.facebook.com/%s/live/', $this->lookup->pageId()));
+        }
         if ('' !== $this->lookup->liveVideoId()) {
             $io->text(sprintf('Producer video: %s', $this->lookup->liveVideoId()));
         }
@@ -47,22 +50,13 @@ final class FacebookLiveCheckCommand extends Command
         if ($this->lookup->isDemoLive()) {
             $io->success('Demo mode is on. The homepage embeds a public Facebook video without a live broadcast.');
         } elseif ('' === $token) {
-            if (!$this->lookup->usesManualVideoEmbed() && '' === trim((string) $this->lookup->liveVideoId())) {
-                $io->warning('FACEBOOK_ACCESS_TOKEN is missing.');
-                $io->text([
-                    '1. Paste a Facebook access token into FACEBOOK_ACCESS_TOKEN in .env.local (auto-detect), or',
-                    '2. Set FACEBOOK_VIDEO_URL to the public video link for manual embed (update each broadcast).',
-                ]);
-                $io->note($this->lookup->isProfileMode()
-                    ? 'Profile trial: User Token (not Page). Permissions: user_videos and publish_video. Do not use the access_token inside /me/accounts.'
-                    : 'Page mode: use the Page access_token from /me/accounts for the station Page.');
-
-                return Command::FAILURE;
-            }
-
-            $io->note('No API token: using FACEBOOK_VIDEO_URL (or FACEBOOK_LIVE_VIDEO_ID with a token) for a manual homepage embed. Update the URL when each live ends.');
+            $io->note([
+                'FACEBOOK_ACCESS_TOKEN is not set.',
+                'Page mode tries the public Facebook Page HTML (no token). For reliable auto-detect, set a Page access token with pages_read_engagement.',
+                'Admin “Watch on Facebook” URL in the studio dashboard still overrides when enabled.',
+            ]);
         } else {
-            $io->success('FACEBOOK_ACCESS_TOKEN is set (value not shown).');
+            $io->success('FACEBOOK_ACCESS_TOKEN is set (value not shown). Page mode uses Graph /{page-id}/videos (live_status), then /live_videos if needed, then public Page HTML.');
         }
 
         $this->cache->delete($this->lookup->cacheKey());
@@ -72,9 +66,8 @@ final class FacebookLiveCheckCommand extends Command
             $io->writeln('<info>No live broadcast right now.</info> The homepage will hide the Facebook player until the studio goes live.');
             if ($this->lookup->isProfileMode()) {
                 $io->note([
-                    'Personal Go Live is not listed on /me/accounts (that list is Pages only, e.g. “Trial ra”).',
+                    'Personal Go Live is not listed on /me/accounts (that list is Pages only).',
                     'Use a User Token with user_videos, then GET /me/videos?fields=id,live_status while you are live.',
-                    'If that JSON has no live_status=LIVE, Facebook is not exposing this personal live to apps — then only a Page live can auto-display.',
                 ]);
             }
 
@@ -84,7 +77,7 @@ final class FacebookLiveCheckCommand extends Command
         if ($live->detectedLive) {
             $io->writeln('<info>Live on Facebook now.</info>');
         } else {
-            $io->warning('Facebook did not report LIVE. Showing the fallback video embed (check token permissions or wait for the next broadcast).');
+            $io->warning('Facebook did not report LIVE. Showing a saved producer/fallback embed (not treated as a confirmed live broadcast).');
         }
 
         $io->definitionList(
