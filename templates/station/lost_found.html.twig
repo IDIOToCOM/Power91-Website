@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/lost_found.css') }}?v=1.3">
+    <link rel="stylesheet" href="{{ asset('styles/lost_found.css') }}?v=1.5">
 {% endblock %}
 
 {% block title %}Lost &amp; Found — Nawala ug Nakit-an — Power 91{% endblock %}
@@ -20,7 +20,7 @@
     </div>
 </section>
 
-<section class="section section--lost-found" id="lost-found">
+<section class="section section--lost-found" id="lost-found" data-controller="lost-found">
     <div class="shell">
         <form class="lf-filters" method="get" action="{{ path('lost_found') }}" role="search">
             <label>
@@ -50,10 +50,37 @@
 
         <div class="lf-list">
             {% for item in items %}
-                <article class="lf-card">
+                {% set status = item.publicStatusLabels %}
+                {% set photoUrl = item.imagePath ? asset(item.imagePath) : '' %}
+                <article
+                    class="lf-card"
+                    tabindex="0"
+                    aria-label="View listing {{ item.reference }}: {{ item.title }}"
+                    data-action="click->lost-found#openDetail keydown->lost-found#openDetail"
+                    data-status-en="{{ status.en|e('html_attr') }}"
+                    data-status-local="{{ status.local|e('html_attr') }}"
+                    data-status-kind="{{ item.showsPickupStatus ? 'found' : 'lost' }}"
+                    data-reference="{{ item.reference|e('html_attr') }}"
+                    data-kind="{{ (item.kindLabels.en ~ ' / ' ~ item.kindLabels.local)|e('html_attr') }}"
+                    data-category="{{ (item.categoryLabels.en ~ ' / ' ~ item.categoryLabels.local)|e('html_attr') }}"
+                    data-title="{{ item.title|e('html_attr') }}"
+                    data-date="{{ item.reportedAt|date('F j, Y')|e('html_attr') }}"
+                    data-date-iso="{{ item.reportedAt|date('c')|e('html_attr') }}"
+                    data-description="{{ item.description|e('html_attr') }}"
+                    data-area="{{ item.area|e('html_attr') }}"
+                    data-photo="{{ photoUrl|e('html_attr') }}"
+                >
                     <div class="lf-card__media">
                         {% if item.imagePath %}
-                            <img class="lf-card__photo" src="{{ asset(item.imagePath) }}" alt="">
+                            <button
+                                class="lf-card__photo-btn"
+                                type="button"
+                                data-action="click->lost-found#openLightbox"
+                                data-photo-src="{{ photoUrl|e('html_attr') }}"
+                                aria-label="View photo full screen / Tan-awa ang litrato"
+                            >
+                                <img class="lf-card__photo" src="{{ photoUrl }}" alt="" loading="lazy" decoding="async">
+                            </button>
                         {% else %}
                             <div class="lf-card__placeholder" aria-hidden="true">
                                 <span>{{ item.reference }}</span>
@@ -61,27 +88,24 @@
                         {% endif %}
                     </div>
                     <div class="lf-card__body">
-                        {% set status = item.publicStatusLabels %}
                         <p class="lf-card__status lf-card__status--{{ item.showsPickupStatus ? 'found' : 'lost' }}" role="status">
                             <strong>{{ status.en }}</strong>
                             <span>{{ status.local }}</span>
                         </p>
-                        <p class="lf-card__meta">
-                            <span class="news-pill">{{ item.reference }}</span>
-                            <span class="news-pill {{ item.kind == 'found' ? 'news-pill--featured' }}">{{ item.kindLabels.en }} / {{ item.kindLabels.local }}</span>
+                        <div class="lf-card__meta">
+                            <span class="lf-chip lf-chip--ref">{{ item.reference }}</span>
+                            <span class="lf-chip {{ item.kind == 'found' ? 'lf-chip--found' : 'lf-chip--lost' }}">{{ item.kindLabels.en }} / {{ item.kindLabels.local }}</span>
                             <span class="lf-chip">{{ item.categoryLabels.en }} / {{ item.categoryLabels.local }}</span>
-                        </p>
-                        <h2>{{ item.title }}</h2>
-                        <time datetime="{{ item.reportedAt|date('c') }}">{{ item.reportedAt|date('F j, Y') }}</time>
-                        {% if item.description %}
-                            <p>{{ item.description }}</p>
-                        {% endif %}
-                        {% if item.area %}
-                            <p class="lf-area">
+                        </div>
+                        <h2 class="lf-card__title">{{ item.title }}</h2>
+                        <time class="lf-card__date" datetime="{{ item.reportedAt|date('c') }}">{{ item.reportedAt|date('F j, Y') }}</time>
+                        <p class="lf-card__desc{{ item.description ? '' : ' is-empty' }}">{{ item.description }}</p>
+                        <p class="lf-card__area{{ item.area ? '' : ' is-empty' }}">
+                            {% if item.area %}
                                 <strong>Area / Dapit</strong>
                                 <span>{{ item.area }}</span>
-                            </p>
-                        {% endif %}
+                            {% endif %}
+                        </p>
                     </div>
                 </article>
             {% else %}
@@ -97,5 +121,58 @@
             <p><a href="{{ path('contact') }}">Contact the station / Kontaka ang estasyon</a></p>
         </aside>
     </div>
+
+    <dialog class="lf-dialog" data-lost-found-target="dialog" aria-labelledby="lf-dialog-title" data-action="click->lost-found#backdropClose close->lost-found#onDetailClose">
+        <div class="lf-dialog__panel" role="document">
+            <header class="lf-dialog__head">
+                <p class="lf-dialog__eyebrow">Listing details / Detalye sa lista</p>
+                <button class="lf-dialog__close" type="button" data-action="lost-found#closeDetail" aria-label="Close details / Sirado">
+                    Close / Sirado
+                </button>
+            </header>
+            <div class="lf-dialog__media">
+                <button
+                    class="lf-dialog__photo-btn"
+                    type="button"
+                    data-lost-found-target="photoButton"
+                    data-action="click->lost-found#openLightbox"
+                    aria-label="View photo full screen / Tan-awa ang litrato"
+                    hidden
+                >
+                    <img class="lf-dialog__photo" data-lost-found-target="photo" alt="">
+                </button>
+                <div class="lf-dialog__placeholder" data-lost-found-target="placeholder" aria-hidden="true" hidden>
+                    <span data-lf-placeholder-ref></span>
+                </div>
+            </div>
+            <div class="lf-dialog__body">
+                <p class="lf-card__status" role="status">
+                    <strong data-lost-found-target="status"></strong>
+                    <span data-lost-found-target="statusLocal"></span>
+                </p>
+                <div class="lf-card__meta lf-dialog__meta">
+                    <span class="lf-chip lf-chip--ref"><span class="visually-hidden">Reference / Numero </span><span data-lost-found-target="reference"></span></span>
+                    <span class="lf-chip"><span class="visually-hidden">Kind / Klase </span><span data-lost-found-target="kind"></span></span>
+                    <span class="lf-chip"><span class="visually-hidden">Category / Kategoriya </span><span data-lost-found-target="category"></span></span>
+                </div>
+                <h2 class="lf-dialog__title" id="lf-dialog-title" data-lost-found-target="title"></h2>
+                <p class="lf-dialog__label">Date reported / Petsa</p>
+                <time class="lf-dialog__date" data-lost-found-target="date"></time>
+                <p class="lf-dialog__label">Description / Deskripsyon</p>
+                <p class="lf-dialog__desc" data-lost-found-target="description"></p>
+                <div class="lf-dialog__area" data-lost-found-target="areaBlock" hidden>
+                    <p class="lf-dialog__label">Area / Dapit</p>
+                    <p data-lost-found-target="area"></p>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog class="lf-lightbox" data-lost-found-target="lightbox" aria-label="Full screen photo / Litrato" data-action="click->lost-found#backdropClose close->lost-found#onLightboxClose">
+        <button class="lf-lightbox__close" type="button" data-action="lost-found#closeLightbox" aria-label="Close photo / Sirado">
+            Close / Sirado
+        </button>
+        <img class="lf-lightbox__image" data-lost-found-target="lightboxImage" alt="">
+    </dialog>
 </section>
 {% endblock %}
