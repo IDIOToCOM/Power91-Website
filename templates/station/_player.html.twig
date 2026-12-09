@@ -1,3 +1,4 @@
+{% set firefox_browser = 'firefox' in app.request.headers.get('user-agent', '')|lower %}
 <div
     id="live-player"
     class="live-player"
@@ -5,6 +6,7 @@
     data-controller="player"
     data-player-now-playing-url-value="{{ path('now_playing') }}"
     data-player-facebook-url-value="{{ facebookPageUrl }}"
+    data-player-autoplay-on-enter-value="{{ firefox_browser and streamUrl ? 'true' : 'false' }}"
     {% if streamUrl %}data-player-stream-url-value="{{ streamUrl }}"{% endif %}
 >
     <div class="player-broadcast" role="region" aria-label="Live player">
@@ -57,7 +59,7 @@
     {% if streamUrl %}
         <audio
             data-player-target="audio"
-            preload="none"
+            {% if firefox_browser %}src="{{ streamUrl }}" autoplay preload="auto"{% else %}preload="none"{% endif %}
             data-action="playing->player#started ended->player#ended error->player#error"
         ></audio>
     {% endif %}

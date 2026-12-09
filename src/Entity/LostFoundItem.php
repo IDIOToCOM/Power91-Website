@@ -192,14 +192,25 @@ class LostFoundItem
         return ['en' => 'Still missing', 'local' => 'Nawala pa'];
     }
 
+    public function adminKindLabel(): string
+    {
+        return 'found' === $this->kind ? 'TURNED IN AT THE STATION' : 'LOST';
+    }
+
     public function adminStatusLabel(): string
     {
-        return match ($this->status) {
-            self::STATUS_PICKUP => 'TURNED IN AT THE STATION',
-            self::STATUS_ACTIVE => 'LOST',
-            self::STATUS_RESOLVED => 'Resolved',
-            self::STATUS_ARCHIVED => 'Archived',
-            default => ucfirst($this->status),
-        };
+        if (self::STATUS_ARCHIVED === $this->status) {
+            return 'Archived';
+        }
+
+        if (self::STATUS_RESOLVED === $this->status) {
+            return 'Resolved';
+        }
+
+        if ($this->showsPickupStatus()) {
+            return 'TURNED IN AT THE STATION';
+        }
+
+        return 'LOST';
     }
 }

@@ -21,8 +21,11 @@ final class LostFoundItemType extends AbstractType
         $builder
             ->add('kind', ChoiceType::class, [
                 'label' => 'Listing type',
-                'choices' => LostFoundCatalog::kindChoices(),
-                'help' => 'Reported lost: the station does not have the item. Found at the station: it is in your custody.',
+                'choices' => [
+                    'LOST' => 'lost',
+                    'TURNED IN AT THE STATION' => 'found',
+                ],
+                'help' => 'LOST means the station does not have the item. TURNED IN AT THE STATION means it is in your custody.',
             ])
             ->add('category', ChoiceType::class, [
                 'label' => 'Category',

@@ -15,10 +15,9 @@ final class EmployeeAccountType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $passwordRequired = (bool) $options['password_required'];
-        $passwordConstraints = [new Length(min: 8, minMessage: 'Use at least 8 characters.')];
-        if ($passwordRequired) {
-            array_unshift($passwordConstraints, new NotBlank());
-        }
+        $passwordConstraints = $passwordRequired
+            ? [new NotBlank(), new Length(min: 4, minMessage: 'Use at least 4 characters.')]
+            : [];
 
         $builder
             ->add('username', TextType::class, [

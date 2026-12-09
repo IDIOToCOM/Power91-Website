@@ -19,8 +19,8 @@
                 <span class="visually-hidden">Type</span>
                 <select data-admin-table-target="select" data-admin-table-filter="kind" data-action="change->admin-table#filter">
                     <option value="">Lost and found</option>
-                    <option value="lost">Lost</option>
-                    <option value="found">Found</option>
+                    <option value="lost">LOST</option>
+                    <option value="found">TURNED IN AT THE STATION</option>
                 </select>
             </label>
             <label class="admin-table-filter">
@@ -53,7 +53,7 @@
                             <strong>{{ item.adminTitle }}</strong>
                             <span class="admin-kicker">{{ item.categoryLabels.en }}</span>
                         </td>
-                        <td>{{ item.kindLabels.en }}</td>
+                        <td>{{ item.adminKindLabel }}</td>
                         <td>{{ item.adminStatusLabel }}</td>
                         <td>{{ item.reportedAt|date('M j, Y g:i A') }}</td>
                         <td>

@@ -3,30 +3,20 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Form\AdminProfileType;
-use App\Repository\UserRepository;
 use App\Station\StationBoard;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
+use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
-use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
 
 final class AdminController extends AbstractController
 {
     public function __construct(
         private readonly AdminView $adminView,
         private readonly StationBoard $board,
-        private readonly UserRepository $users,
-        private readonly EntityManagerInterface $entityManager,
-        private readonly UserPasswordHasherInterface $passwordHasher,
-        private readonly TokenStorageInterface $tokenStorage,
     ) {
     }
 
@@ -39,12 +29,17 @@ final class AdminController extends AbstractController
         }
 
         $authError = $authenticationUtils->getLastAuthenticationError();
+        if ($authError instanceof CustomUserMessageAccountStatusException) {
+            $errorMessage = $authError->getMessage();
+        } elseif ($authError instanceof InvalidCsrfTokenException) {
+            $errorMessage = 'The sign-in page expired. Refresh this page and try again.';
+        } else {
+            $errorMessage = 'Username or password is not correct.';
+        }
         $response = $this->render('admin/login.html.twig', [
             'last_username' => $authenticationUtils->getLastUsername(),
             'error' => null !== $authError,
-            'errorMessage' => $authError instanceof CustomUserMessageAccountStatusException
-                ? $authError->getMessage()
-                : 'Username or password is not correct.',
+            'errorMessage' => $errorMessage,
         ]);
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
@@ -76,50 +71,11 @@ final class AdminController extends AbstractController
         ]);
     }
 
-    #[Route('/admin-panel/profile', name: 'admin_profile', methods: ['GET', 'POST'])]
+    #[Route('/admin-panel/profile', name: 'admin_profile', methods: ['GET'])]
     #[IsGranted('ROLE_STAFF')]
-    public function profile(Request $request): Response
+    public function profile(): Response
     {
-        $user = $this->getUser();
-        if (!$user instanceof User) {
-            throw $this->createAccessDeniedException();
-        }
-
-        $form = $this->createForm(AdminProfileType::class, ['username' => $user->getUsername()]);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $currentPassword = (string) $form->get('currentPassword')->getData();
-            if (!$this->passwordHasher->isPasswordValid($user, $currentPassword)) {
-                $form->get('currentPassword')->addError(new \Symfony\Component\Form\FormError('Current password is not correct.'));
-            } else {
-                $username = strtolower(trim((string) $form->get('username')->getData()));
-                $existing = $this->users->findOneByUsername($username);
-                if ($existing instanceof User && $existing->getId() !== $user->getId()) {
-                    $form->get('username')->addError(new \Symfony\Component\Form\FormError('That username is already in use.'));
-                } else {
-                    $newPassword = (string) $form->get('newPassword')->getData();
-                    $confirmPassword = (string) $form->get('confirmPassword')->getData();
-                    if ('' !== $newPassword && $newPassword !== $confirmPassword) {
-                        $form->get('confirmPassword')->addError(new \Symfony\Component\Form\FormError('The new passwords do not match.'));
-                    } else {
-                        $user->setUsername($username);
-                        if ('' !== $newPassword) {
-                            $user->setPassword($this->passwordHasher->hashPassword($user, $newPassword));
-                        }
-                        $this->entityManager->flush();
-                        $this->tokenStorage->setToken(new PostAuthenticationToken($user, 'main', $user->getRoles()));
-                        $this->addFlash('success', 'Profile saved.');
-
-                        return $this->redirectToRoute('admin_profile');
-                    }
-                }
-            }
-        }
-
-        return $this->board('admin/profile.html.twig', 'profile', [
-            'profileForm' => $form->createView(),
-        ]);
+        return $this->board('admin/profile.html.twig', 'profile');
     }
 
     #[Route('/admin-panel/logout', name: 'admin_logout')]

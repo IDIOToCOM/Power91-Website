@@ -8,8 +8,8 @@ final class LostFoundCatalog
      * @var array<string, array{en: string, local: string}>
      */
     public const KINDS = [
-        'lost' => ['en' => 'Reported lost', 'local' => 'Gi-report nga nawala'],
-        'found' => ['en' => 'Found at the station', 'local' => 'Nakit-an sa estasyon'],
+        'lost' => ['en' => 'LOST', 'local' => 'Nawala pa'],
+        'found' => ['en' => 'AT THE STATION', 'local' => 'NAA SA ESTASYON'],
     ];
 
     /**

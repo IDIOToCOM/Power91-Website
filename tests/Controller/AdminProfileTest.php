@@ -13,7 +13,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class AdminProfileTest extends WebTestCase
 {
-    public function testAdminCanUpdateUsernameAndPassword(): void
+    public function testProfileShowsTheSignedInAccount(): void
     {
         $client = static::createClient();
         $this->prepareDatabase();
@@ -24,40 +24,12 @@ final class AdminProfileTest extends WebTestCase
             'password' => 'ChangeMeAdmin91',
         ]));
 
-        $crawler = $client->request('GET', '/admin-panel/profile');
+        $client->request('GET', '/admin-panel/profile');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Profile');
-        self::assertInputValueSame('admin_profile[username]', 'studio@power91.local');
-
-        $client->submit($crawler->selectButton('Save profile')->form([
-            'admin_profile[username]' => 'studio.editor',
-            'admin_profile[currentPassword]' => 'wrong',
-            'admin_profile[newPassword]' => 'NewSecret91',
-            'admin_profile[confirmPassword]' => 'NewSecret91',
-        ]));
-        self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.admin-form', 'Current password is not correct');
-
-        $crawler = $client->request('GET', '/admin-panel/profile');
-        $client->submit($crawler->selectButton('Save profile')->form([
-            'admin_profile[username]' => 'studio.editor',
-            'admin_profile[currentPassword]' => 'ChangeMeAdmin91',
-            'admin_profile[newPassword]' => 'NewSecret91',
-            'admin_profile[confirmPassword]' => 'NewSecret91',
-        ]));
-        self::assertResponseRedirects('/admin-panel/profile');
-        $client->followRedirect();
-        self::assertSelectorTextContains('.admin-flash', 'Profile saved');
-        self::assertInputValueSame('admin_profile[username]', 'studio.editor');
-
-        $crawler = $client->request('GET', '/admin-panel/profile');
-        $client->submit($crawler->selectButton('Log out')->form());
-        $crawler = $client->request('GET', '/admin-panel');
-        $client->submit($crawler->selectButton('Sign in')->form([
-            'username' => 'studio.editor',
-            'password' => 'NewSecret91',
-        ]));
-        self::assertResponseRedirects('/admin-panel/dashboard');
+        self::assertSelectorTextContains('.admin-form-panel--summary strong', 'studio@power91.local');
+        self::assertSelectorNotExists('form.admin-form');
+        self::assertSelectorNotExists('input[name="admin_profile[username]"]');
     }
 
     private function prepareDatabase(): void
