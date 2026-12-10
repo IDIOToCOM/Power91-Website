@@ -69,6 +69,7 @@ final class NewsController extends AbstractController
             'stationTagline' => StationCatalog::TAGLINE,
             'stationCity' => StationCatalog::CITY,
             'studioLine' => StationCatalog::STUDIO_LINE,
+            'textLine' => StationCatalog::TEXT_LINE,
             'studioAddress' => StationCatalog::STUDIO_ADDRESS,
             'studioHours' => StationCatalog::STUDIO_HOURS,
             'stationTimezone' => StationCatalog::TIMEZONE,
