@@ -63,7 +63,7 @@ final class NewsController extends AbstractController
         return [
             'onAir' => $this->board->onAir(),
             'streamUrl' => $this->streamUrl,
-            'facebookLive' => $this->facebookLive->current(),
+            'facebookLive' => null,
             'facebookPageUrl' => $this->facebookLive->pageUrl(),
             'stationName' => StationCatalog::NAME,
             'stationTagline' => StationCatalog::TAGLINE,

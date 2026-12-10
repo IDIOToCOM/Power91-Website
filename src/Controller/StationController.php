@@ -25,6 +25,8 @@ final class StationController extends AbstractController
         private readonly string $facebookLiveHome,
         #[Autowire('%env(default::SOCIABLEKIT_EMBED_ID)%')]
         private readonly string $sociablekitEmbedId = '',
+        #[Autowire('%env(default::EMBEDVID_WIDGET_ID)%')]
+        private readonly string $embedvidWidgetId = '',
     ) {
     }
 
@@ -42,6 +44,7 @@ final class StationController extends AbstractController
             'stationNews' => $stories,
             'useSociablekitLive' => 'sociablekit' === strtolower(trim($this->facebookLiveHome)),
             'sociablekitEmbedId' => trim($this->sociablekitEmbedId),
+            'embedvidWidgetId' => trim($this->embedvidWidgetId),
         ]);
     }
 
@@ -88,7 +91,7 @@ final class StationController extends AbstractController
     {
         $slot = $this->board->onAir();
         $now = $this->catalog->now();
-        $facebookLive = $this->facebookLive->current();
+        $facebookLive = $this->facebookLive->pluginNowPlayingPayload();
 
         return $this->json([
             'title' => $slot->title,
@@ -97,7 +100,7 @@ final class StationController extends AbstractController
             'window' => $slot->windowLabel(),
             'endsAt' => $slot->endsAt($now)->format(\DateTimeInterface::ATOM),
             'clock' => $now->format('g:i:s A T'),
-            'facebookLive' => $facebookLive?->toArray(),
+            'facebookLive' => $facebookLive,
             'facebookPageUrl' => $this->facebookLive->pageUrl(),
         ]);
     }
@@ -110,8 +113,11 @@ final class StationController extends AbstractController
         return [
             'onAir' => $this->board->onAir(),
             'streamUrl' => $this->streamUrl,
-            'facebookLive' => $this->facebookLive->current(),
+            'facebookLive' => null,
             'facebookPageUrl' => $this->facebookLive->pageUrl(),
+            'facebookLivePluginEmbedUrl' => $this->facebookLive->homepagePluginEmbedUrl(),
+            'facebookLiveManualEmbedUrl' => $this->facebookLive->manualPluginEmbedUrl(),
+            'facebookLiveHomepageHidden' => $this->facebookLive->homepageEmbedSuppressed(),
             'stationName' => StationCatalog::NAME,
             'stationTagline' => StationCatalog::TAGLINE,
             'stationCity' => StationCatalog::CITY,

@@ -210,6 +210,14 @@
     overflow: hidden;
 }
 
+.home-live .embedvidio-player {
+    width: 100%;
+    min-height: 22rem;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #070b18;
+}
+
 .home-live .sk-ww-facebook-live-video {
     width: 100%;
     min-height: 22rem;

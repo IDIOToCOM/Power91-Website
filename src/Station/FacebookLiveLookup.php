@@ -73,9 +73,9 @@ final class FacebookLiveLookup
         return FacebookLiveBroadcast::pluginEmbedUrl(rtrim($this->pageUrl(), '/').'/live/');
     }
 
-  /**
-   * Homepage iframe source: admin override, demo video, or always-on Page live plugin.
-   */
+    /**
+     * Homepage iframe source: admin override, demo video, or always-on Page live plugin.
+     */
     public function homepagePluginEmbedUrl(): ?string
     {
         if ($this->isDemoLive()) {
@@ -87,6 +87,10 @@ final class FacebookLiveLookup
         $manual = $this->watchSettings->embedBroadcast();
         if ($manual instanceof FacebookLiveBroadcast) {
             return $manual->embedUrl();
+        }
+
+        if ($this->homepageEmbedSuppressed()) {
+            return null;
         }
 
         return $this->pageLivePluginEmbedUrl();

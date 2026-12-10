@@ -734,17 +734,17 @@ body.admin-shell .admin-form-panel strong {
 }
 
 .admin-btn--danger {
-    color: #ffd4d4;
-    background: rgba(211, 32, 39, 0.14);
-    border-color: rgba(255, 141, 141, 0.55);
+    color: #ffffff;
+    background: rgba(241, 7, 7, 0.878);
+    border-color: rgba(239, 14, 14, 0.55);
 }
 
 .admin-btn--danger:hover {
     color: #fff;
-    background: linear-gradient(135deg, rgba(229, 57, 53, 0.95), rgba(211, 32, 39, 0.95));
+   
     border-color: #ff8d8d;
     box-shadow: 0 0.25rem 0.7rem rgba(211, 32, 39, 0.25);
-    transform: translateY(-1px);
+    transform: translateY(-3px);
 }
 
 .admin-btn:focus-visible {

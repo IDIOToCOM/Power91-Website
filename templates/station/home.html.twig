@@ -4,7 +4,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/home.css') }}?v=1.4">
+    <link rel="stylesheet" href="{{ asset('styles/home.css') }}?v=1.5">
     <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=1.5">
 {% endblock %}
 
@@ -13,7 +13,7 @@
     <div class="shell home-intro__grid">
         <div class="home-intro__copy">
             <p class="home-intro__kicker">91.7 DYGB-FM · {{ stationCity }}</p>
-            <h1>Music variety, on the air now</h1>
+            <h1>{{ onAir.title }}, on the air now</h1>
             <p class="lede">{{ stationTagline }}</p>
             <div class="home-intro__actions">
                 <a class="play-btn" href="{{ path('schedule') }}">Today’s schedule</a>

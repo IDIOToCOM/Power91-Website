@@ -24,6 +24,7 @@
         <server name="FACEBOOK_LIVE_VIDEO_ID" value="" force="true" />
         <server name="FACEBOOK_DEMO_LIVE" value="" force="true" />
         <server name="FACEBOOK_LIVE_HOME" value="native" force="true" />
+        <server name="EMBEDVID_WIDGET_ID" value="01a25d9e-9602-7937-87a7-cc9305a5ee9d" force="true" />
         <server name="FACEBOOK_PAGE_ID" value="100063770387140" force="true" />
         <server name="FACEBOOK_VIDEO_URL" value="https://www.facebook.com/100063770387140/videos/1113533604714347/" force="true" />
         <server name="ADMIN_USERNAME" value="studio@power91.local" force="true" />

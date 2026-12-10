@@ -13,8 +13,13 @@ final readonly class FacebookLiveBroadcast
 
     public function embedUrl(): string
     {
+        return self::pluginEmbedUrl($this->permalink);
+    }
+
+    public static function pluginEmbedUrl(string $href): string
+    {
         return 'https://www.facebook.com/plugins/video.php?'.http_build_query([
-            'href' => $this->permalink,
+            'href' => $href,
             'show_text' => 'false',
             'width' => 960,
             'autoplay' => 'true',

@@ -45,7 +45,7 @@ final class AdminView
             'isAdmin' => $user->isAdmin(),
             'now' => $now,
             'onAir' => $this->board->onAir($now),
-            'facebookLive' => $this->facebookLive->current(),
+            'facebookLive' => null,
             'facebookPageUrl' => $this->facebookLive->pageUrl(),
             'showCount' => \count($this->catalog->featuredShows()),
             'hostCount' => \count($this->board->hosts()),

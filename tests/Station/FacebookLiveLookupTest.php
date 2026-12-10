@@ -250,6 +250,26 @@ final class FacebookLiveLookupTest extends TestCase
         self::assertNull(FacebookLiveLookup::videoIdFromUrl('https://example.com/not-a-video'));
     }
 
+    public function testHomepagePluginEmbedUrlUsesPageLivePlugin(): void
+    {
+        $lookup = new FacebookLiveLookup(
+            new MockHttpClient(),
+            new ArrayAdapter(),
+            new NullLogger(),
+            $this->watchSettingsStub(),
+            '',
+            '110526740313462',
+            '',
+            'page',
+        );
+
+        $embed = $lookup->homepagePluginEmbedUrl();
+
+        self::assertNotNull($embed);
+        self::assertStringContainsString('facebook.com/plugins/video.php', $embed);
+        self::assertStringContainsString(rawurlencode('https://www.facebook.com/110526740313462/live/'), $embed);
+    }
+
     public function testDemoModeShowsPublicVideoWithoutGraph(): void
     {
         $http = new MockHttpClient(static function (): MockResponse {

@@ -65,7 +65,7 @@ final class ContactController extends AbstractController
             'form' => $form,
             'onAir' => $this->board->onAir(),
             'streamUrl' => $this->streamUrl,
-            'facebookLive' => $this->facebookLive->current(),
+            'facebookLive' => null,
             'facebookPageUrl' => $this->facebookLive->pageUrl(),
             'stationName' => StationCatalog::NAME,
             'stationTagline' => StationCatalog::TAGLINE,

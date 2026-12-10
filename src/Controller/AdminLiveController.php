@@ -44,7 +44,7 @@ final class AdminLiveController extends AbstractController
                     'label' => FacebookWatchSettings::DEFAULT_LABEL,
                 ]);
                 $this->cache->delete($this->facebookLive->cacheKey());
-                $this->addFlash('success', '' === $url ? 'Homepage player hidden.' : 'Live video saved. It is on the homepage.');
+                $this->addFlash('success', '' === $url ? 'Using the automatic Embedvid player.' : 'Live video saved. It replaces the automatic player on the homepage.');
 
                 return $this->redirectToRoute('admin_live');
             }
@@ -76,7 +76,7 @@ final class AdminLiveController extends AbstractController
             'label' => FacebookWatchSettings::DEFAULT_LABEL,
         ]);
         $this->cache->delete($this->facebookLive->cacheKey());
-        $this->addFlash('success', 'Live video removed from the homepage.');
+        $this->addFlash('success', 'Manual video removed. The homepage uses the Embedvid player again.');
 
         return $this->redirectToRoute('admin_live');
     }

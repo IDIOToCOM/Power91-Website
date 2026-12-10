@@ -38,7 +38,7 @@ final class LostFoundController extends AbstractController
         return $this->render('station/lost_found.html.twig', [
             'onAir' => $this->board->onAir(),
             'streamUrl' => $this->streamUrl,
-            'facebookLive' => $this->facebookLive->current(),
+            'facebookLive' => null,
             'facebookPageUrl' => $this->facebookLive->pageUrl(),
             'stationName' => StationCatalog::NAME,
             'stationTagline' => StationCatalog::TAGLINE,

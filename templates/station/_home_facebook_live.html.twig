@@ -1,4 +1,26 @@
-{% if useSociablekitLive and sociablekitEmbedId %}
+{% if facebookLiveManualEmbedUrl %}
+    <section id="facebook-live" class="home-live">
+        <div class="shell">
+            <div class="facebook-live-stage">
+                <p class="home-live__label">Live on Facebook</p>
+                <div class="facebook-live-frame" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;max-width:100%;">
+                    <iframe
+                        title="Power 91 Facebook Live"
+                        src="{{ facebookLiveManualEmbedUrl }}"
+                        style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;overflow:hidden;"
+                        scrolling="no"
+                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                        allowfullscreen
+                    ></iframe>
+                </div>
+                <p class="facebook-live-caption">
+                    <span>Live on Facebook</span>
+                    <a href="{{ facebookPageUrl }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
+                </p>
+            </div>
+        </div>
+    </section>
+{% elseif useSociablekitLive and sociablekitEmbedId %}
     <section id="facebook-live" class="home-live">
         <div class="shell">
             <div class="facebook-live-stage">
@@ -11,30 +33,44 @@
             </div>
         </div>
     </section>
-{% else %}
-    <section
-        id="facebook-live"
-        class="home-live"
-        data-controller="facebook-live"
-        data-facebook-live-now-playing-url-value="{{ path('now_playing') }}"
-        data-facebook-live-embed-url-value="{{ facebookLive and facebookLive.detectedLive ? facebookLive.embedUrl() : '' }}"
-        {% if not (facebookLive and facebookLive.detectedLive) %}hidden{% endif %}
-    >
+{% elseif embedvidWidgetId %}
+    <section id="facebook-live" class="home-live" hidden>
         <div class="shell">
             <div class="facebook-live-stage">
                 <p class="home-live__label">Live on Facebook</p>
-                <div class="facebook-live-frame" data-facebook-live-target="stage">
-                    <iframe
-                        data-facebook-live-target="frame"
-                        title="Power 91 Facebook Live"
-                        {% if facebookLive and facebookLive.detectedLive %}src="{{ facebookLive.embedUrl() }}"{% endif %}
-                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                        allowfullscreen
-                    ></iframe>
-                </div>
+                <script src="https://www.embedvid.io/embedjs/embedvidio.js" defer></script>
+                <div id="embedvidio-{{ embedvidWidgetId }}" class="embedvidio-player"></div>
+                <script>
+                    (() => {
+                        const section = document.getElementById('facebook-live');
+                        const widgetId = {{ embedvidWidgetId|json_encode|raw }};
+                        const widget = document.getElementById('embedvidio-' + widgetId);
+                        const sync = (live) => {
+                            if (typeof live === 'boolean') {
+                                section.hidden = !live;
+                                return;
+                            }
+                            const state = window.__embedvidio?.live?.[widgetId];
+                            if (state && typeof state.live === 'boolean') {
+                                section.hidden = !state.live;
+                                return;
+                            }
+                            section.hidden = !(widget && widget.querySelector('iframe, video'));
+                        };
+                        window.addEventListener('embedvidio:live', (event) => {
+                            if (!event.detail || event.detail.widgetId !== widgetId) {
+                                return;
+                            }
+                            sync(Boolean(event.detail.live));
+                        });
+                        if (widget) {
+                            new MutationObserver(() => sync()).observe(widget, {childList: true, subtree: true});
+                        }
+                        sync();
+                    })();
+                </script>
                 <p class="facebook-live-caption">
-                    <span data-facebook-live-target="badge">Live on Facebook</span>
-                    <a data-facebook-live-target="link" href="{{ facebookLive and facebookLive.detectedLive ? facebookLive.permalink : facebookPageUrl }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
+                    <a href="{{ facebookPageUrl ~ '/live/' }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
                 </p>
             </div>
         </div>
