@@ -34,7 +34,7 @@ final class AdminLiveTest extends WebTestCase
         $client->request('GET', '/');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('#facebook-live iframe[src*="1665201065092770"]');
-        self::assertSelectorNotExists('#embedvidio-01a25d9e-9602-7937-87a7-cc9305a5ee9d');
+        self::assertSelectorNotExists('#embedvidio-01a25f3a-ba2d-7933-9440-1196fa7299fd');
         self::assertSelectorNotExists('a.facebook-watch-link');
 
         $crawler = $client->request('GET', '/admin-panel/live');
@@ -45,7 +45,7 @@ final class AdminLiveTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('#facebook-live iframe[src*="1665201065092770"]');
         self::assertSelectorNotExists('#facebook-live iframe');
-        self::assertSelectorExists('#embedvidio-01a25d9e-9602-7937-87a7-cc9305a5ee9d');
+        self::assertSelectorExists('#embedvidio-01a25f3a-ba2d-7933-9440-1196fa7299fd');
         self::assertSelectorExists('script[src="https://www.embedvid.io/embedjs/embedvidio.js"]');
     }
 

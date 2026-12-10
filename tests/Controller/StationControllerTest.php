@@ -23,7 +23,7 @@ final class StationControllerTest extends WebTestCase
         self::assertSelectorExists('#live-player [data-controller="clock"]');
         self::assertSelectorExists('.site-header .site-nav');
         self::assertSelectorExists('#facebook-live');
-        self::assertSelectorExists('#embedvidio-01a25d9e-9602-7937-87a7-cc9305a5ee9d');
+        self::assertSelectorExists('#embedvidio-01a25f3a-ba2d-7933-9440-1196fa7299fd');
         self::assertSelectorExists('script[src="https://www.embedvid.io/embedjs/embedvidio.js"]');
         self::assertStringContainsString('embedvidio:live', $client->getResponse()->getContent());
         self::assertSelectorExists('#facebook-live[hidden]');
