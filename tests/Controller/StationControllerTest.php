@@ -2,6 +2,10 @@
 
 namespace App\Tests\Controller;
 
+use App\Entity\BoardSetting;
+use App\Repository\BoardSettingRepository;
+use App\Station\FacebookWatchSettings;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class StationControllerTest extends WebTestCase
@@ -9,6 +13,7 @@ final class StationControllerTest extends WebTestCase
     public function testHomePagePresentsTheStation(): void
     {
         $client = static::createClient();
+        $this->allowFacebookLiveOnHomepage();
         $crawler = $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
@@ -18,8 +23,10 @@ final class StationControllerTest extends WebTestCase
         self::assertSelectorExists('#live-player [data-controller="clock"]');
         self::assertSelectorExists('.site-header .site-nav');
         self::assertSelectorExists('#facebook-live');
-        self::assertSame('facebook-live', $crawler->filter('#facebook-live')->attr('data-controller'));
-        self::assertSelectorExists('#facebook-live iframe');
+        self::assertSelectorExists('#embedvidio-01a25d9e-9602-7937-87a7-cc9305a5ee9d');
+        self::assertSelectorExists('script[src="https://www.embedvid.io/embedjs/embedvidio.js"]');
+        self::assertStringContainsString('embedvidio:live', $client->getResponse()->getContent());
+        self::assertSelectorExists('#facebook-live[hidden]');
         self::assertGreaterThan(0, $crawler->filter('[data-controller="clock"]')->count());
         self::assertSelectorTextContains('.site-footer', 'Our Station Address');
         self::assertGreaterThan(0, $crawler->filter('a[href="/schedule"]')->count());
@@ -49,6 +56,7 @@ final class StationControllerTest extends WebTestCase
     public function testNowPlayingReturnsJson(): void
     {
         $client = static::createClient();
+        $this->allowFacebookLiveOnHomepage();
         $client->request('GET', '/now-playing');
 
         self::assertResponseIsSuccessful();
@@ -59,9 +67,29 @@ final class StationControllerTest extends WebTestCase
         self::assertArrayHasKey('endsAt', $payload);
         self::assertArrayHasKey('facebookLive', $payload);
         self::assertNotSame('', $payload['title']);
-        if (\is_array($payload['facebookLive'])) {
-            self::assertArrayHasKey('embedUrl', $payload['facebookLive']);
-            self::assertStringContainsString('facebook.com/plugins/video.php', $payload['facebookLive']['embedUrl']);
+        self::assertIsArray($payload['facebookLive']);
+        self::assertArrayHasKey('embedUrl', $payload['facebookLive']);
+        self::assertStringContainsString('facebook.com/plugins/video.php', $payload['facebookLive']['embedUrl']);
+        self::assertStringContainsString(rawurlencode('/live/'), $payload['facebookLive']['embedUrl']);
+    }
+
+    private function allowFacebookLiveOnHomepage(): void
+    {
+        try {
+            $em = static::getContainer()->get(EntityManagerInterface::class);
+            if (!$em->getConnection()->createSchemaManager()->tablesExist(['board_setting'])) {
+                return;
+            }
+            $settings = static::getContainer()->get(BoardSettingRepository::class);
+            foreach ([FacebookWatchSettings::KEY_ENABLED, FacebookWatchSettings::KEY_URL, FacebookWatchSettings::KEY_LABEL] as $key) {
+                $row = $settings->find($key);
+                if ($row instanceof BoardSetting) {
+                    $em->remove($row);
+                }
+            }
+            $em->flush();
+        } catch (\Throwable) {
+            // Test sqlite may not be ready yet; native plugin still renders when nothing was removed.
         }
     }
 

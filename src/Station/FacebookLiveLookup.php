@@ -60,6 +60,77 @@ final class FacebookLiveLookup
         return 'https://www.facebook.com/'.$this->pageId();
     }
 
+    public function homepageEmbedSuppressed(): bool
+    {
+        return $this->watchSettings->homepageEmbedSuppressed();
+    }
+
+    /**
+     * Official Live Video plugin for the Page /live/ URL. Facebook switches live vs offline inside the iframe.
+     */
+    public function pageLivePluginEmbedUrl(): string
+    {
+        return FacebookLiveBroadcast::pluginEmbedUrl(rtrim($this->pageUrl(), '/').'/live/');
+    }
+
+  /**
+   * Homepage iframe source: admin override, demo video, or always-on Page live plugin.
+   */
+    public function homepagePluginEmbedUrl(): ?string
+    {
+        if ($this->isDemoLive()) {
+            $permalink = $this->fallbackVideoUrl() ?: StationCatalog::FACEBOOK_VIDEO_URL;
+
+            return FacebookLiveBroadcast::pluginEmbedUrl($permalink);
+        }
+
+        $manual = $this->watchSettings->embedBroadcast();
+        if ($manual instanceof FacebookLiveBroadcast) {
+            return $manual->embedUrl();
+        }
+
+        return $this->pageLivePluginEmbedUrl();
+    }
+
+    /**
+     * A video pasted in Admin → Live. Empty when the homepage should use Embedvid.
+     */
+    public function manualPluginEmbedUrl(): ?string
+    {
+        if ($this->isDemoLive()) {
+            $permalink = $this->fallbackVideoUrl() ?: StationCatalog::FACEBOOK_VIDEO_URL;
+
+            return FacebookLiveBroadcast::pluginEmbedUrl($permalink);
+        }
+
+        return $this->watchSettings->embedBroadcast()?->embedUrl();
+    }
+
+    /**
+     * @return array{live: bool, title: string, embedUrl: string, permalink: string}|null
+     */
+    public function pluginNowPlayingPayload(): ?array
+    {
+        $embedUrl = $this->homepagePluginEmbedUrl();
+        if (null === $embedUrl) {
+            return null;
+        }
+
+        $manual = $this->watchSettings->embedBroadcast();
+        if ($manual instanceof FacebookLiveBroadcast) {
+            return $manual->toArray();
+        }
+
+        $livePage = rtrim($this->pageUrl(), '/').'/live/';
+
+        return [
+            'live' => false,
+            'title' => 'Power 91 on Facebook',
+            'embedUrl' => $embedUrl,
+            'permalink' => $livePage,
+        ];
+    }
+
     public function liveVideoId(): string
     {
         return trim((string) $this->configuredLiveVideoId);
@@ -382,7 +453,8 @@ final class FacebookLiveLookup
     public static function videoIdFromUrl(string $url): ?string
     {
         $url = trim(html_entity_decode($url, \ENT_QUOTES));
-        if ('' === $url) {
+        $host = strtolower((string) (parse_url($url, \PHP_URL_HOST) ?? ''));
+        if ('' === $url || !str_ends_with($host, 'facebook.com')) {
             return null;
         }
 
