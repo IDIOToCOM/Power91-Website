@@ -55,10 +55,41 @@ final class StationNewsTest extends WebTestCase
         $client->followRedirect();
 
         $crawler = $client->request('GET', '/admin-panel/news/new');
-        self::assertSelectorExists('[data-controller="news-slug"]');
+        $form = $crawler->selectButton('Save')->form([
+            'station_news[title]' => 'Same address',
+            'station_news[slug]' => 'boulevard-remote-sunday',
+            'station_news[body]' => 'This slug is already taken.',
+            'station_news[publishedAt]' => (new \DateTimeImmutable('today 17:00', new \DateTimeZone('Asia/Manila')))->format('Y-m-d\TH:i'),
+            'station_news[homepageHideDays]' => (string) StationNews::HOMEPAGE_HIDE_NONE,
+        ]);
+        $form['station_news[imageFile]']->upload(
+            new UploadedFile(self::$fixtureImage, 'cover.png', 'image/png', null, true),
+        );
+        $client->submit($form);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.admin-news-editor', 'already used by another story');
+
+        $crawler = $client->request('GET', '/admin-panel/news/new');
+        self::assertSelectorNotExists('[data-controller="news-slug"]');
         $form = $crawler->selectButton('Save')->form([
             'station_news[title]' => 'Night show notes',
             'station_news[slug]' => '',
+            'station_news[body]' => 'Charlie keeps the late records long and the talk quiet.',
+            'station_news[publishedAt]' => (new \DateTimeImmutable('today 09:00', new \DateTimeZone('Asia/Manila')))->format('Y-m-d\TH:i'),
+            'station_news[homepageHideDays]' => (string) StationNews::HOMEPAGE_HIDE_NONE,
+            'station_news[published]' => '1',
+        ]);
+        $form['station_news[imageFile]']->upload(
+            new UploadedFile(self::$fixtureImage, 'cover.png', 'image/png', null, true),
+        );
+        $client->submit($form);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.admin-news-editor', 'Enter a URL slug');
+
+        $crawler = $client->request('GET', '/admin-panel/news/new');
+        $form = $crawler->selectButton('Save')->form([
+            'station_news[title]' => 'Night show notes',
+            'station_news[slug]' => 'night-show-notes',
             'station_news[body]' => 'Charlie keeps the late records long and the talk quiet.',
             'station_news[publishedAt]' => (new \DateTimeImmutable('today 09:00', new \DateTimeZone('Asia/Manila')))->format('Y-m-d\TH:i'),
             'station_news[homepageHideDays]' => (string) StationNews::HOMEPAGE_HIDE_NONE,
@@ -88,6 +119,9 @@ final class StationNewsTest extends WebTestCase
         $crawler = $client->request('GET', '/');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('#station-news .news-article--preview', 'Boulevard remote this Sunday');
+        self::assertSelectorTextContains('#station-news .news-article--preview', 'Pinned');
+        $aside = $crawler->filter('#station-news .news-aside')->text();
+        self::assertStringNotContainsString('Pinned', $aside);
         self::assertSelectorTextContains('#station-news .news-aside', 'Later unpinned bulletin');
         self::assertSelectorTextContains('#station-news .news-article__teaser', 'The studio rolls out with requests');
         self::assertSelectorTextContains('#station-news .news-aside h2', 'Other news');
@@ -100,6 +134,7 @@ final class StationNewsTest extends WebTestCase
         $client->request('GET', '/news/boulevard-remote-sunday');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.news-article__body', 'sunset mix');
+        self::assertSelectorTextContains('.news-article__when', 'Pinned');
         self::assertSelectorTextContains('.news-aside', 'Other news');
 
         $client->request('GET', '/news?q=Boulevard');

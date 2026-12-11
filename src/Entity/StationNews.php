@@ -26,7 +26,7 @@ class StationNews
   private string $title = '';
 
   #[ORM\Column(length: 200, unique: true)]
-  #[Assert\NotBlank]
+  #[Assert\NotBlank(message: 'Enter a URL slug. The site will not create one for you.')]
   #[Assert\Length(max: 200)]
   #[Assert\Regex(pattern: '/^[a-z0-9]+(?:-[a-z0-9]+)*$/', message: 'Use lowercase letters, numbers, and dashes only.')]
   private string $slug = '';

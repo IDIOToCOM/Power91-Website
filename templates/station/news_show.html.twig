@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=1.5">
+    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=1.6">
 {% endblock %}
 
 {% block title %}{{ story.title }} — Power 91{% endblock %}
@@ -25,7 +25,10 @@
                 </figure>
             {% endif %}
             <div class="news-article__meta">
-                <time datetime="{{ story.publishedAt|date('c') }}">Published on: {{ story.publishedAt|date('F j, Y', 'Asia/Manila') }}</time>
+                <div class="news-article__when">
+                    {% if story.isFeatured %}<span class="news-pin">Pinned</span>{% endif %}
+                    <time datetime="{{ story.publishedAt|date('c') }}">Published on: {{ story.publishedAt|date('F j, Y', 'Asia/Manila') }}</time>
+                </div>
                 <div class="news-share">
                     {% set shareUrl = url('news_show', {slug: story.slug}) %}
                     <a href="https://www.facebook.com/sharer/sharer.php?u={{ shareUrl|url_encode }}" rel="noopener" target="_blank">Share on Facebook</a>

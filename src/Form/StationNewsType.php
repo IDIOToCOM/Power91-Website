@@ -5,7 +5,6 @@ namespace App\Form;
 use App\Entity\StationNews;
 use App\Station\StationCatalog;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\String\Slugger\SluggerInterface;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
@@ -21,10 +20,6 @@ use Symfony\Component\Validator\Constraints\File;
 
 final class StationNewsType extends AbstractType
 {
-    public function __construct(private readonly SluggerInterface $slugger)
-    {
-    }
-
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $imageRequired = (bool) $options['image_required'];
@@ -33,8 +28,9 @@ final class StationNewsType extends AbstractType
             ->add('title', TextType::class, ['label' => 'Headline'])
             ->add('slug', TextType::class, [
                 'label' => 'URL slug',
-                'help' => 'Optional. Leave blank and the site builds one from the headline.',
-                'required' => false,
+                'help' => 'Required. Use lowercase letters, numbers, and dashes. A slug already used by another story cannot be saved.',
+                'required' => true,
+                'empty_data' => '',
             ])
             ->add('body', TextareaType::class, [
                 'label' => 'Full story',
@@ -90,13 +86,6 @@ final class StationNewsType extends AbstractType
                 $data = $event->getData();
                 if (!\is_array($data)) {
                     return;
-                }
-
-                $slug = trim((string) ($data['slug'] ?? ''));
-                if ('' === $slug) {
-                    $slug = strtolower((string) $this->slugger->slug((string) ($data['title'] ?? '')));
-                    $data['slug'] = $slug;
-                    $event->setData($data);
                 }
 
                 $submitted = (string) ($data['publishedAt'] ?? '');

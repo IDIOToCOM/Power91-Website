@@ -341,6 +341,32 @@
     object-fit: cover;
 }
 
+.news-article__when {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+}
+
+.news-pin {
+    display: inline-block;
+    padding: 0.16rem 0.48rem;
+    border-radius: 3px;
+    background: var(--red);
+    color: #fff;
+    font-family: var(--display);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.4;
+}
+
+.news-preview__body .news-pin,
+.news-card__overlay .news-pin {
+    margin-bottom: 0.4rem;
+}
+
 .news-article__meta {
     display: flex;
     justify-content: space-between;

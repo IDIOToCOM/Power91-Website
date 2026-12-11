@@ -8,12 +8,13 @@ use App\Repository\StationNewsRepository;
 use App\Station\StationNewsUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\String\Slugger\SluggerInterface;
 
 #[IsGranted('ROLE_STAFF')]
 final class AdminNewsController extends AbstractController
@@ -23,7 +24,6 @@ final class AdminNewsController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly StationNewsRepository $news,
         private readonly StationNewsUploader $uploader,
-        private readonly SluggerInterface $slugger,
     ) {
     }
 
@@ -73,11 +73,20 @@ final class AdminNewsController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $slug = trim((string) $form->get('slug')->getData());
-            if ('' === $slug) {
-                $slug = strtolower((string) $this->slugger->slug($item->getTitle()));
+            $payload = $request->request->all($form->getName());
+            $typedSlug = strtolower(trim((string) (is_array($payload) ? ($payload['slug'] ?? '') : '')));
+            if ('' === $typedSlug) {
+                $form->get('slug')->addError(new FormError('Enter a URL slug. The site will not create one for you.'));
+
+                return $this->formResponse($form, $heading, $item, Response::HTTP_UNPROCESSABLE_ENTITY);
             }
-            $item->setSlug($this->uniqueSlug($slug, $item));
+            if ($this->slugTaken($typedSlug, $item)) {
+                $form->get('slug')->addError(new FormError('That URL slug is already used by another story.'));
+
+                return $this->formResponse($form, $heading, $item, Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            $item->setSlug($typedSlug);
 
             $tagsText = trim((string) $form->get('tagsText')->getData());
             $tags = '' === $tagsText
@@ -111,34 +120,26 @@ final class AdminNewsController extends AbstractController
             return $this->redirectToRoute('admin_news');
         }
 
+        return $this->formResponse($form, $heading, $item, $form->isSubmitted() && !$form->isValid() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
+    }
+
+    private function formResponse(FormInterface $form, string $heading, StationNews $item, int $status): Response
+    {
         $response = $this->adminView->render('admin/news_form.html.twig', 'news', [
             'heading' => $heading,
             'form' => $form->createView(),
             'item' => $item,
             'cancelPath' => $this->generateUrl('admin_news'),
         ]);
-
-        if ($form->isSubmitted() && !$form->isValid()) {
-            $response->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
+        $response->setStatusCode($status);
 
         return $response;
     }
 
-    private function uniqueSlug(string $slug, StationNews $item): string
+    private function slugTaken(string $slug, StationNews $item): bool
     {
-        $base = '' === $slug ? 'story' : $slug;
-        $candidate = $base;
-        $suffix = 2;
+        $existing = $this->news->findOneBy(['slug' => $slug]);
 
-        while (true) {
-            $existing = $this->news->findOneBy(['slug' => $candidate]);
-            if (!$existing instanceof StationNews || $existing->getId() === $item->getId()) {
-                return $candidate;
-            }
-
-            $candidate = $base.'-'.$suffix;
-            ++$suffix;
-        }
+        return $existing instanceof StationNews && $existing->getId() !== $item->getId();
     }
 }
