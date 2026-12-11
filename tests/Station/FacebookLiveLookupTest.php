@@ -248,6 +248,10 @@ final class FacebookLiveLookupTest extends TestCase
         self::assertSame('333', FacebookLiveLookup::videoIdFromUrl('https://www.facebook.com/watch?v=333'));
         self::assertSame('444', FacebookLiveLookup::videoIdFromUrl('https://www.facebook.com/watch/?v=444'));
         self::assertNull(FacebookLiveLookup::videoIdFromUrl('https://example.com/not-a-video'));
+        self::assertSame(
+            'https://www.facebook.com/110526740313462/videos/1693166712467140/',
+            FacebookLiveBroadcast::permalinkFrom('https://www.facebook.com/110526740313462/videos/1693166712467140/'),
+        );
     }
 
     public function testHomepagePluginEmbedUrlUsesPageLivePlugin(): void

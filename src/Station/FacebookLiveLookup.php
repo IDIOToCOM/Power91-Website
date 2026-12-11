@@ -101,13 +101,21 @@ final class FacebookLiveLookup
      */
     public function manualPluginEmbedUrl(): ?string
     {
-        if ($this->isDemoLive()) {
-            $permalink = $this->fallbackVideoUrl() ?: StationCatalog::FACEBOOK_VIDEO_URL;
-
-            return FacebookLiveBroadcast::pluginEmbedUrl($permalink);
+        $permalink = $this->manualPermalink();
+        if (null === $permalink) {
+            return null;
         }
 
-        return $this->watchSettings->embedBroadcast()?->embedUrl();
+        return FacebookLiveBroadcast::pluginEmbedUrl($permalink);
+    }
+
+    public function manualPermalink(): ?string
+    {
+        if ($this->isDemoLive()) {
+            return $this->fallbackVideoUrl() ?: StationCatalog::FACEBOOK_VIDEO_URL;
+        }
+
+        return $this->watchSettings->embedBroadcast()?->permalink;
     }
 
     /**

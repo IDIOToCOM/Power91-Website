@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Repository\StationNewsRepository;
 use App\Station\FacebookLiveLookup;
+use App\Station\FacebookManualVideo;
 use App\Station\StationBoard;
 use App\Station\StationCatalog;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,6 +20,7 @@ final class StationController extends AbstractController
         private readonly StationBoard $board,
         private readonly StationNewsRepository $news,
         private readonly FacebookLiveLookup $facebookLive,
+        private readonly FacebookManualVideo $manualVideo,
         #[Autowire('%env(RADIO_STREAM_URL)%')]
         private readonly string $streamUrl,
         #[Autowire('%env(FACEBOOK_LIVE_HOME)%')]
@@ -117,6 +119,8 @@ final class StationController extends AbstractController
             'facebookPageUrl' => $this->facebookLive->pageUrl(),
             'facebookLivePluginEmbedUrl' => $this->facebookLive->homepagePluginEmbedUrl(),
             'facebookLiveManualEmbedUrl' => $this->facebookLive->manualPluginEmbedUrl(),
+            'facebookLiveManualPermalink' => $this->facebookLive->manualPermalink(),
+            'facebookManualUsesFile' => null !== $this->manualVideo->sourceUrl(),
             'facebookLiveHomepageHidden' => $this->facebookLive->homepageEmbedSuppressed(),
             'stationName' => StationCatalog::NAME,
             'stationTagline' => StationCatalog::TAGLINE,

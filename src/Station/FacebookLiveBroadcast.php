@@ -27,6 +27,23 @@ final readonly class FacebookLiveBroadcast
     }
 
     /**
+     * Keep the Page from the pasted link. Rewriting it onto another Page makes Facebook hide the video.
+     */
+    public static function permalinkFrom(string $url): ?string
+    {
+        $url = trim(html_entity_decode($url, \ENT_QUOTES));
+        if (1 === preg_match('~facebook\.com/([^/?#]+)/videos/(\d+)~', $url, $match)) {
+            return 'https://www.facebook.com/'.$match[1].'/videos/'.$match[2].'/';
+        }
+
+        if (1 === preg_match('#[?&]v=(\d+)#', $url, $match)) {
+            return 'https://www.facebook.com/watch/?v='.$match[1];
+        }
+
+        return null;
+    }
+
+    /**
      * @return array{live: bool, title: string, embedUrl: string, permalink: string}
      */
     public function toArray(): array

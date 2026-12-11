@@ -195,15 +195,7 @@ class FacebookWatchSettings
 
     private function videoPermalink(string $url): ?string
     {
-        if (preg_match('#facebook\.com/[^/]+/videos/(\d+)#', $url, $match)) {
-            return 'https://www.facebook.com/'.StationCatalog::FACEBOOK_PAGE_ID.'/videos/'.$match[1].'/';
-        }
-
-        if (preg_match('#[?&]v=(\d+)#', $url, $match)) {
-            return 'https://www.facebook.com/watch/?v='.$match[1];
-        }
-
-        return null;
+        return FacebookLiveBroadcast::permalinkFrom($url);
     }
 
     private function toBool(string $value): bool

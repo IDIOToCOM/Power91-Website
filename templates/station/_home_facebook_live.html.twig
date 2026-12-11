@@ -1,26 +1,4 @@
-{% if facebookLiveManualEmbedUrl %}
-    <section id="facebook-live" class="home-live">
-        <div class="shell">
-            <div class="facebook-live-stage">
-                <p class="home-live__label">Live on Facebook</p>
-                <div class="facebook-live-frame" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;max-width:100%;">
-                    <iframe
-                        title="Power 91 Facebook Live"
-                        src="{{ facebookLiveManualEmbedUrl }}"
-                        style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;overflow:hidden;"
-                        scrolling="no"
-                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                        allowfullscreen
-                    ></iframe>
-                </div>
-                <p class="facebook-live-caption">
-                    <span>Live on Facebook</span>
-                    <a href="{{ facebookPageUrl }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
-                </p>
-            </div>
-        </div>
-    </section>
-{% elseif useSociablekitLive and sociablekitEmbedId %}
+{% if useSociablekitLive and sociablekitEmbedId %}
     <section id="facebook-live" class="home-live">
         <div class="shell">
             <div class="facebook-live-stage">
@@ -71,6 +49,38 @@
                 </script>
                 <p class="facebook-live-caption">
                     <a href="{{ facebookPageUrl ~ '/live/' }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
+                </p>
+            </div>
+        </div>
+    </section>
+{% endif %}
+{% if facebookLiveManualPermalink %}
+    <section id="facebook-manual" class="home-live">
+        <div class="shell">
+            <div class="facebook-live-stage">
+                <p class="home-live__label">Selected video</p>
+                <div class="facebook-live-frame facebook-manual-frame" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;max-width:100%;">
+                    {% if facebookManualUsesFile %}
+                        <video
+                            controls
+                            playsinline
+                            preload="metadata"
+                            src="{{ path('facebook_manual_video') }}"
+                            title="Power 91 selected video"
+                        ></video>
+                    {% else %}
+                        <iframe
+                            title="Power 91 selected video"
+                            src="{{ facebookLiveManualEmbedUrl }}"
+                            style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;overflow:hidden;"
+                            scrolling="no"
+                            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                            allowfullscreen
+                        ></iframe>
+                    {% endif %}
+                </div>
+                <p class="facebook-live-caption">
+                    <a href="{{ facebookLiveManualPermalink }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
                 </p>
             </div>
         </div>
