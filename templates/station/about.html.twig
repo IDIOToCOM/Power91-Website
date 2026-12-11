@@ -2,63 +2,84 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/about.css') }}?v=1.0">
+    <link rel="stylesheet" href="{{ asset('styles/about.css') }}?v=1.2">
 {% endblock %}
 
 {% block title %}About — Power 91{% endblock %}
 
+{% block description %}Power 91 is 91.7 DYGB-FM in Dumaguete, on the air since March 1991. Music, public affairs, and a studio you can call.{% endblock %}
+
 {% block body %}
-<section class="page-hero">
-    <div class="shell">
-        <p class="eyebrow">The station</p>
-        <h1>Variety, from Dumaguete, for anybody still listening like it matters</h1>
-        <p class="lede">Power 91 is Dumaguete’s music variety station: decades of records, local hosts, and a stream that follows you around the city.</p>
+<section class="about-hero">
+    <div class="shell about-hero__grid">
+        <div>
+            <p class="about-kicker">91.7 DYGB-FM · {{ stationCity }}</p>
+            <h1>Dumaguete’s station for music and public service</h1>
+            <p class="lede">Power 91 is Gold Label Broadcasting System. We have been on 91.7 since the first week of March 1991.</p>
+        </div>
+    </div>
+</section>
+
+<section class="about-facts" aria-label="Station facts">
+    <div class="shell about-facts__row">
+        <article>
+            <span>Frequency</span>
+            <strong>91.7 MHz</strong>
+        </article>
+        <article>
+            <span>Call sign</span>
+            <strong>DYGB-FM</strong>
+        </article>
+        <article>
+            <span>On the air</span>
+            <strong>March 1991</strong>
+        </article>
+        <article>
+            <span>Home</span>
+            <strong>Dumaguete</strong>
+        </article>
     </div>
 </section>
 
 <section class="section">
-    <div class="shell about-grid">
-        <article class="card">
-            <h2>The format</h2>
-            <p>We do not pretend one decade owns Dumaguete. The hour can move from soul to country to a current hit without a format apology, as long as the next song earns it.</p>
-        </article>
-        <article class="card">
-            <h2>The studio</h2>
-            <p>Programming originates in {{ stationCity }}, on {{ timezoneLabel }}. Weekdays run from Morning Power through Night Frequency. Weekends open up for flashbacks, requests, and longer album plays.</p>
-        </article>
-        <article class="card">
-            <h2>The stream</h2>
-            <p>When the studio goes live on Facebook, that broadcast appears on the homepage automatically. You can also listen from the bar at the top of every page when an audio stream is set.</p>
-        </article>
+    <div class="shell">
+        <ul class="about-answers">
+            <li>
+                <p class="about-kicker">What you hear</p>
+                <h2>Music, then the city’s business</h2>
+                <p>Hit music through the day, and public affairs in Cebuano when listeners need news, interviews, or a place to be heard.</p>
+                <a href="{{ path('schedule') }}">Today’s programs</a>
+            </li>
+            <li>
+                <p class="about-kicker">Who we are</p>
+                <h2>Gold Label Broadcasting System</h2>
+                <p>Procs and Danny started the station. Danilo B. Dy was the first station manager and president. The people on the air now are on the team page.</p>
+                <a href="{{ path('team') }}">Meet the on-air team</a>
+            </li>
+            <li>
+                <p class="about-kicker">In the community</p>
+                <h2>Operation Tabang</h2>
+                <p>Listeners and walk-ins give what they can. The station passes that help to people who come in and ask. Lost items are posted separately.</p>
+                <a href="{{ path('lost_found') }}">Lost &amp; Found</a>
+            </li>
+        </ul>
     </div>
 </section>
 
-<section class="section section--band">
-    <div class="shell profile-table-wrap">
-        <div class="section-head section-head--center">
-            <h2>Station profile</h2>
-            <p>Who we are on paper: the format, the city, and the clock the live player follows.</p>
+<section class="section about-visit">
+    <div class="shell about-visit__grid">
+        <div>
+            <p class="about-kicker">Listen and visit</p>
+            <h2>Find the studio</h2>
+            <p>Tune to 91.7, or listen on this site. When the station is live on Facebook, that broadcast shows on the homepage.</p>
+            <p>{{ studioAddress }}</p>
+            <p>Call {{ studioLine }}. Text {{ textLine }}. The studio desk is open {{ studioHours }}.</p>
         </div>
-        <table class="profile-table">
-            <tbody>
-                <tr>
-                    <th>Genre</th>
-                    <td>Music variety: hits, gold, requests, and local talk</td>
-                </tr>
-                <tr>
-                    <th>Period</th>
-                    <td>1970s through this week, as long as the chorus holds</td>
-                </tr>
-                <tr>
-                    <th>City</th>
-                    <td>{{ stationCity }}</td>
-                </tr>
-                <tr>
-                    <th>Clock</th>
-                    <td>{{ studioHours }}</td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="about-visit__actions">
+            <a class="about-link" href="{{ path('home') }}">Listen now</a>
+            <a class="about-link about-link--ghost" href="{{ facebookPageUrl }}" rel="noopener">Facebook</a>
+            <a class="about-link about-link--ghost" href="{{ path('contact') }}">Advertise or send a note</a>
+        </div>
     </div>
 </section>
 {% endblock %}
