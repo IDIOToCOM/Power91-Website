@@ -95,6 +95,19 @@
     letter-spacing: 0.02em;
 }
 
+.about-story {
+    padding-bottom: 0.5rem;
+}
+
+.about-story h2 {
+    margin-bottom: 0.85rem;
+}
+
+.about-story p {
+    max-width: 46rem;
+    margin: 0 0 0.9rem;
+}
+
 .about-answers {
     list-style: none;
     margin: 0;

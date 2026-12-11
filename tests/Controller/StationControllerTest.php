@@ -55,6 +55,7 @@ final class StationControllerTest extends WebTestCase
         $client->request('GET', '/about');
         self::assertSelectorTextContains('h1', 'Dumaguete’s station for music and public service');
         self::assertSelectorTextContains('body', '91.7');
+        self::assertSelectorTextContains('body', 'Two friends, one station');
         self::assertSelectorTextContains('body', 'Danilo B. Dy');
         self::assertSelectorTextContains('body', 'Operation Tabang');
         self::assertStringNotContainsString('Power Musikainan', (string) $client->getResponse()->getContent());
