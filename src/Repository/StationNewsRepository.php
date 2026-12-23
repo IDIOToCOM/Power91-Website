@@ -36,6 +36,24 @@ class StationNewsRepository extends ServiceEntityRepository
     return \array_slice($visible, 0, $limit);
   }
 
+  /**
+   * @return list<StationNews>
+   */
+  public function findPublished(\DateTimeImmutable $now): array
+  {
+    $items = $this->createQueryBuilder('n')
+      ->andWhere('n.isPublished = true')
+      ->orderBy('n.isFeatured', 'DESC')
+      ->addOrderBy('n.publishedAt', 'DESC')
+      ->getQuery()
+      ->getResult();
+
+    return array_values(array_filter(
+      $items,
+      static fn (StationNews $item): bool => $item->isPublic($now),
+    ));
+  }
+
   public function findPublishedBySlug(string $slug, \DateTimeImmutable $now): ?StationNews
   {
     $item = $this->findOneBy(['slug' => strtolower(trim($slug))]);

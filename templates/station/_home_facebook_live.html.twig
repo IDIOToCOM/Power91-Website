@@ -1,88 +1,79 @@
 {% if useSociablekitLive and sociablekitEmbedId %}
     <section id="facebook-live" class="home-live">
-        <div class="shell">
-            <div class="facebook-live-stage">
-                <p class="home-live__label">Live on Facebook</p>
-                <div class="sk-ww-facebook-live-video" data-embed-id="{{ sociablekitEmbedId }}"></div>
-                <script src="https://widgets.sociablekit.com/facebook-live-video/widget.js" defer></script>
-                <p class="facebook-live-caption">
-                    <a href="{{ facebookPageUrl }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
-                </p>
-            </div>
+        <div class="facebook-live-stage">
+            <div class="sk-ww-facebook-live-video" data-embed-id="{{ sociablekitEmbedId }}"></div>
+            <script src="https://widgets.sociablekit.com/facebook-live-video/widget.js" defer></script>
+            <p class="facebook-live-caption">
+                <a href="{{ facebookPageUrl }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
+            </p>
         </div>
     </section>
 {% elseif embedvidWidgetId %}
     <section id="facebook-live" class="home-live" hidden>
-        <div class="shell">
-            <div class="facebook-live-stage">
-                <p class="home-live__label">Live on Facebook</p>
-                <script src="https://www.embedvid.io/embedjs/embedvidio.js" defer></script>
-                <div id="embedvidio-{{ embedvidWidgetId }}" class="embedvidio-player"></div>
-                <script>
-                    (() => {
-                        const section = document.getElementById('facebook-live');
-                        const widgetId = {{ embedvidWidgetId|json_encode|raw }};
-                        const widget = document.getElementById('embedvidio-' + widgetId);
-                        const sync = (live) => {
-                            if (typeof live === 'boolean') {
-                                section.hidden = !live;
-                                return;
-                            }
-                            const state = window.__embedvidio?.live?.[widgetId];
-                            if (state && typeof state.live === 'boolean') {
-                                section.hidden = !state.live;
-                                return;
-                            }
-                            section.hidden = !(widget && widget.querySelector('iframe, video'));
-                        };
-                        window.addEventListener('embedvidio:live', (event) => {
-                            if (!event.detail || event.detail.widgetId !== widgetId) {
-                                return;
-                            }
-                            sync(Boolean(event.detail.live));
-                        });
-                        if (widget) {
-                            new MutationObserver(() => sync()).observe(widget, {childList: true, subtree: true});
+        <div class="facebook-live-stage">
+            <script src="https://www.embedvid.io/embedjs/embedvidio.js" defer></script>
+            <div id="embedvidio-{{ embedvidWidgetId }}" class="embedvidio-player"></div>
+            <script>
+                (() => {
+                    const section = document.getElementById('facebook-live');
+                    const widgetId = {{ embedvidWidgetId|json_encode|raw }};
+                    const widget = document.getElementById('embedvidio-' + widgetId);
+                    const sync = (live) => {
+                        if (typeof live === 'boolean') {
+                            section.hidden = !live;
+                            return;
                         }
-                        sync();
-                    })();
-                </script>
-                <p class="facebook-live-caption">
-                    <a href="{{ facebookPageUrl ~ '/live/' }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
-                </p>
-            </div>
+                        const state = window.__embedvidio?.live?.[widgetId];
+                        if (state && typeof state.live === 'boolean') {
+                            section.hidden = !state.live;
+                            return;
+                        }
+                        section.hidden = !(widget && widget.querySelector('iframe, video'));
+                    };
+                    window.addEventListener('embedvidio:live', (event) => {
+                        if (!event.detail || event.detail.widgetId !== widgetId) {
+                            return;
+                        }
+                        sync(Boolean(event.detail.live));
+                    });
+                    if (widget) {
+                        new MutationObserver(() => sync()).observe(widget, {childList: true, subtree: true});
+                    }
+                    sync();
+                })();
+            </script>
+            <p class="facebook-live-caption">
+                <a href="{{ facebookPageUrl ~ '/live/' }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
+            </p>
         </div>
     </section>
 {% endif %}
 {% if facebookLiveManualPermalink %}
     <section id="facebook-manual" class="home-live">
-        <div class="shell">
-            <div class="facebook-live-stage">
-                <p class="home-live__label">Selected video</p>
-                <div class="facebook-live-frame facebook-manual-frame" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;max-width:100%;">
-                    {% if facebookManualUsesFile %}
-                        <video
-                            controls
-                            playsinline
-                            preload="metadata"
-                            src="{{ path('facebook_manual_video') }}"
-                            title="Power 91 selected video"
-                        ></video>
-                    {% else %}
-                        <iframe
-                            title="Power 91 selected video"
-                            src="{{ facebookLiveManualEmbedUrl }}"
-                            style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;overflow:hidden;"
-                            scrolling="no"
-                            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                            allowfullscreen
-                        ></iframe>
-                    {% endif %}
-                </div>
-                <p class="facebook-live-caption">
-                    <a href="{{ facebookLiveManualPermalink }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
-                </p>
+        <div class="facebook-live-stage">
+            <p class="home-live__label">Selected video</p>
+            <div class="facebook-live-frame facebook-manual-frame">
+                {% if facebookManualUsesFile %}
+                    <video
+                        controls
+                        playsinline
+                        preload="metadata"
+                        src="{{ path('facebook_manual_video') }}"
+                        title="Power 91 selected video"
+                    ></video>
+                {% else %}
+                    <iframe
+                        title="Power 91 selected video"
+                        src="{{ facebookLiveManualEmbedUrl }}"
+                        scrolling="no"
+                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                        allowfullscreen
+                    ></iframe>
+                {% endif %}
             </div>
+            <p class="facebook-live-caption">
+                <a href="{{ facebookLiveManualPermalink }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
+            </p>
         </div>
     </section>
 {% endif %}

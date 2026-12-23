@@ -2,40 +2,33 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=1.6">
+    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=2.0">
 {% endblock %}
 
-{% block title %}{% if query %}Search “{{ query }}”{% else %}Search news{% endif %} — Power 91{% endblock %}
+{% block title %}Search “{{ query }}” — Power 91{% endblock %}
 
 {% block body %}
-<section class="section section--home-news" id="station-news">
+<section class="news-page news-page--search" id="station-news">
     <div class="shell">
-        <div class="news-home__main">
-            <h1 class="news-home__title">{% if query %}Results for “{{ query }}”{% else %}Search news{% endif %}</h1>
-            {% if query == '' %}
-                <p class="news-empty">Type a word in the search box to find a story.</p>
-            {% else %}
-                {% for story in results %}
-                    <article class="news-preview">
-                        <a class="news-preview__media" href="{{ path('news_show', {slug: story.slug}) }}">
-                            {% if story.imagePath %}
-                                <img src="{{ asset(story.imagePath) }}" alt="">
-                            {% else %}
-                                <span class="news-preview__fallback" aria-hidden="true">Power 91</span>
+        <h1 class="news-page__heading">Results for “{{ query }}”</h1>
+        <div class="news-other__list news-other__list--search">
+            {% for story in results %}
+                <article class="news-other__card">
+                    <a href="{{ path('news_show', {slug: story.slug}) }}">
+                        <div class="news-other__media"{% if story.imagePath %} style="background-image: url('{{ asset(story.imagePath) }}');"{% endif %}>
+                            {% if story.isFeatured %}
+                                <img class="news-pin-icon news-pin-icon--card" src="{{ asset('images/news-pin.svg') }}" alt="Pinned" width="28" height="28">
                             {% endif %}
-                        </a>
-                        <div class="news-preview__body">
-                            {% if story.isFeatured %}<span class="news-pin">Pinned</span>{% endif %}
-                            <h2><a href="{{ path('news_show', {slug: story.slug}) }}">{{ story.title }}</a></h2>
-                            <time datetime="{{ story.publishedAt|date('c') }}">Published on: {{ story.publishedAt|date('F j, Y', 'Asia/Manila') }}</time>
-                            <p>{{ story.teaser }}</p>
-                            <a class="news-read" href="{{ path('news_show', {slug: story.slug}) }}">Read more</a>
+                            <div class="news-other__copy">
+                                <h2>{{ story.title }}</h2>
+                                <time datetime="{{ story.publishedAt|date('c') }}">{{ story.publishedAt|date('F j, Y', 'Asia/Manila') }}</time>
+                            </div>
                         </div>
-                    </article>
-                {% else %}
-                    <p class="news-empty">No stories match that search.</p>
-                {% endfor %}
-            {% endif %}
+                    </a>
+                </article>
+            {% else %}
+                <p class="news-empty">No stories match that search.</p>
+            {% endfor %}
         </div>
     </div>
 </section>

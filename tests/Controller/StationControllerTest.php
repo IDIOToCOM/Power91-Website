@@ -17,7 +17,10 @@ final class StationControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('#station-news');
+        self::assertSelectorExists('.home-stage');
+        self::assertSelectorExists('video.home-stage__video[autoplay][muted][loop]');
+        self::assertSelectorExists('.nav-more__button');
+        self::assertSelectorExists('a[href="/news"]');
         self::assertSelectorExists('form.news-search');
         self::assertSelectorExists('#live-player');
         self::assertSelectorExists('#live-player [data-controller="clock"]');
@@ -28,7 +31,8 @@ final class StationControllerTest extends WebTestCase
         self::assertStringContainsString('embedvidio:live', $client->getResponse()->getContent());
         self::assertSelectorExists('#facebook-live[hidden]');
         self::assertGreaterThan(0, $crawler->filter('[data-controller="clock"]')->count());
-        self::assertSelectorTextContains('.site-footer', 'Our Station Address');
+        self::assertSelectorExists('.home-stage__mic');
+        self::assertSelectorTextContains('.home-stage__kicker', 'On the air now');
         self::assertGreaterThan(0, $crawler->filter('a[href="/schedule"]')->count());
     }
 
@@ -47,7 +51,7 @@ final class StationControllerTest extends WebTestCase
     {
         $client = static::createClient();
 
-        foreach (['/schedule', '/team', '/about', '/contact'] as $path) {
+        foreach (['/schedule', '/team', '/about', '/contact', '/news'] as $path) {
             $client->request('GET', $path);
             self::assertResponseIsSuccessful($path);
         }
@@ -55,7 +59,7 @@ final class StationControllerTest extends WebTestCase
         $client->request('GET', '/about');
         self::assertSelectorTextContains('h1', 'Dumaguete’s station for music and public service');
         self::assertSelectorTextContains('body', '91.7');
-        self::assertSelectorTextContains('body', 'Two friends, one station');
+        self::assertSelectorTextContains('body', 'Gold Label Broadcasting System');
         self::assertSelectorTextContains('body', 'Danilo B. Dy');
         self::assertSelectorTextContains('body', 'Operation Tabang');
         self::assertStringNotContainsString('Power Musikainan', (string) $client->getResponse()->getContent());

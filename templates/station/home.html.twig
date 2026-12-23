@@ -4,74 +4,41 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/home.css') }}?v=1.5">
-    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=1.6">
+    <link rel="stylesheet" href="{{ asset('styles/home.css') }}?v=3.2">
 {% endblock %}
 
 {% block body %}
-<section class="home-intro">
-    <div class="shell home-intro__grid">
-        <div class="home-intro__copy">
-            <p class="home-intro__kicker">91.7 DYGB-FM · {{ stationCity }}</p>
-            <h1>{{ onAir.title }}, on the air now</h1>
-            <p class="lede">{{ stationTagline }}</p>
-            <div class="home-intro__actions">
-                <a class="play-btn" href="{{ path('schedule') }}">Today’s schedule</a>
-                <a class="home-intro__link" href="{{ path('team') }}">Meet the hosts</a>
+<section
+    class="home-stage{{ facebookLiveManualPermalink ? ' is-live' }}"
+    data-controller="home-live"
+    data-home-live-manual-value="{{ facebookLiveManualPermalink ? 'true' : 'false' }}"
+>
+    <div class="home-stage__broadcast">
+        <p class="home-stage__kicker">On the air now</p>
+        <h1 data-on-air-title>{{ onAir.title }}</h1>
+        <p class="home-stage__tagline">{{ stationTagline }}</p>
+
+        <div class="home-stage__media">
+            <video
+                class="home-stage__video"
+                data-home-live-target="video"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="auto"
+                {% if facebookLiveManualPermalink %}hidden{% endif %}
+            >
+                <source src="{{ asset('videos/power-91.mp4') }}" type="video/mp4">
+            </video>
+
+            <div class="home-stage__live" data-home-live-target="live"{% if not facebookLiveManualPermalink %} hidden{% endif %}>
+                <p class="home-stage__live-label">Live on Facebook</p>
+                {% include 'station/_home_facebook_live.html.twig' %}
             </div>
         </div>
-        <aside class="home-now" style="--slot-accent: {{ onAir.accent|default('#d32027') }}" aria-label="On the air">
-            <p class="home-now__label"><span class="pulse" aria-hidden="true"></span> On now</p>
-            <h2 data-on-air-title>{{ onAir.title }}</h2>
-            <p class="home-now__host" data-on-air-host>{{ onAir.host }}</p>
-            <p class="home-now__meta" data-on-air-meta>{{ onAir.windowLabel() }}{% if onAir.genre %} · {{ onAir.genre }}{% endif %}</p>
-        </aside>
     </div>
-</section>
-{% include 'station/_home_facebook_live.html.twig' %}
 
-<section class="section section--home-news" id="station-news">
-    <div class="shell">
-        {% if stationNews is empty %}
-            <h2 class="news-home__title">Station news</h2>
-            <p class="news-empty">No station news yet. Stories you publish in the studio board show up here.</p>
-        {% else %}
-            {% set lead = stationNews|first %}
-            <header class="home-news-head">
-                <p class="home-intro__kicker">From the studio</p>
-                <h2>Station news</h2>
-            </header>
-            <div class="news-detail-layout">
-                <article class="news-article news-article--preview">
-                    <a class="news-article__hero" href="{{ path('news_show', {slug: lead.slug}) }}">
-                        {% if lead.imagePath %}
-                            <img src="{{ asset(lead.imagePath) }}" alt="">
-                        {% else %}
-                            <span class="news-preview__fallback">Power 91</span>
-                        {% endif %}
-                    </a>
-                    <div class="news-article__meta">
-                        <div class="news-article__when">
-                            {% if lead.isFeatured %}<span class="news-pin">Pinned</span>{% endif %}
-                            <time datetime="{{ lead.publishedAt|date('c') }}">Published on: {{ lead.publishedAt|date('F j, Y', 'Asia/Manila') }}</time>
-                        </div>
-                    </div>
-                    <h2 class="news-article__title"><a href="{{ path('news_show', {slug: lead.slug}) }}">{{ lead.title }}</a></h2>
-                    <p class="news-article__teaser">{{ lead.teaser }}</p>
-                    <p class="news-article__more"><a class="news-read" href="{{ path('news_show', {slug: lead.slug}) }}">Read more</a></p>
-                </article>
-                <aside class="news-aside" aria-labelledby="home-other-news">
-                    <h2 id="home-other-news">Other news</h2>
-                    <div class="news-aside-list">
-                        {% for story in stationNews|slice(1) %}
-                            {% include 'station/_news_card.html.twig' with {story: story, compact: true} %}
-                        {% else %}
-                            <p class="muted">No other stories yet.</p>
-                        {% endfor %}
-                    </div>
-                </aside>
-            </div>
-        {% endif %}
-    </div>
+    <img class="home-stage__mic" src="{{ asset('images/home-mic.png') }}" alt="" width="574" height="860">
 </section>
 {% endblock %}

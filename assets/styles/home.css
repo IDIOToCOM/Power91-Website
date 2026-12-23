@@ -1,240 +1,187 @@
-.section--news-feed,
-.section--home-news {
-    padding-top: 1.5rem;
-    padding-bottom: 2.5rem;
+.home-stage {
+    position: relative;
+    width: min(1440px, 100%);
+    min-height: calc(100vh - 95px - 64px);
+    margin: 0 auto;
+    overflow: hidden;
+    background: #fff;
 }
 
-.home-intro {
-    padding: 2.75rem 0 2.25rem;
-    background:
-        radial-gradient(circle at 88% 0%, rgba(211, 32, 39, 0.08), transparent 28%),
-        linear-gradient(180deg, #ffffff 0%, #f5f7fb 100%);
+.home-stage__broadcast {
+    position: relative;
+    z-index: 2;
+    width: min(718px, calc(100% - 72px));
+    margin: 37px 0 0 36px;
 }
 
-.home-intro__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 22rem);
-    gap: 1.75rem 2.5rem;
-    align-items: end;
-}
-
-.home-intro h1 {
-    max-width: 12ch;
-    margin-bottom: 0.45rem;
-}
-
-.home-intro__kicker {
-    margin: 0 0 0.55rem;
+.home-stage__kicker {
+    margin: 0 0 0 12px;
+    color: #da241c;
     font-family: var(--display);
-    letter-spacing: 0.18em;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 28px;
     text-transform: uppercase;
-    font-size: 0.78rem;
+}
+
+.home-stage h1 {
+    margin: 0 0 0 31px;
+    color: #170a49;
+    font-family: var(--display);
+    font-size: clamp(2.6rem, 4.6vw, 4.15rem);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 0.92;
+    text-transform: uppercase;
+}
+
+.home-stage__tagline {
+    margin: 8px 0 0 31px;
+    color: #170a49;
+    font-family: var(--font);
+    font-size: 18px;
     font-weight: 600;
-    color: var(--red);
-}
-
-.home-intro .lede {
-    max-width: 34rem;
-    color: var(--ink);
-    font-size: 1.2rem;
-}
-
-.home-intro__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1.15rem;
-    margin-top: 1.4rem;
-}
-
-.home-intro__link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.75rem;
-    padding: 0.7rem 1.25rem;
-    border-radius: 999px;
-    background: var(--navy);
-    color: #fff;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
     text-transform: uppercase;
-    font-size: 0.82rem;
-    text-decoration: none;
-    box-shadow: 0 10px 22px rgba(15, 24, 66, 0.18);
-    transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
-.home-intro__link:hover,
-.home-intro__link:focus-visible {
-    background: var(--navy-2);
-    color: #fff;
-    text-decoration: none;
-    box-shadow: 0 12px 26px rgba(15, 24, 66, 0.24);
-    transform: translateY(-1px);
+.home-stage__media {
+    width: 695px;
+    max-width: 100%;
+    margin-top: 28px;
 }
 
-.home-now {
-    background: var(--navy);
-    color: #f6f1e8;
-    border-radius: 1.25rem;
-    padding: 1.35rem 1.35rem 1.45rem;
-    box-shadow: 0 18px 40px rgba(15, 24, 66, 0.16);
-    border-top: 6px solid var(--slot-accent, var(--red));
+.home-stage__video {
+    display: block;
+    width: 695px;
+    max-width: 100%;
+    height: 439px;
+    border-radius: 16px;
+    background: #111;
+    object-fit: cover;
+    box-shadow: 0 16px 4px rgba(0, 0, 0, 0.18);
 }
 
-.home-now__label {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    margin: 0 0 0.85rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: #ffe7a3;
+.home-stage__live {
+    position: relative;
+    width: 695px;
+    max-width: 100%;
+    height: 439px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #010a3a 0%, #1f39bc 26.4%, #603beb 54.3%, #ff3131 54.5%, #651f1f 96.8%);
+    box-shadow: 0 16px 4px rgba(0, 0, 0, 0.56);
 }
 
-.home-now h2 {
-    color: #fff;
-    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
-    margin-bottom: 0.35rem;
+.home-stage__live[hidden],
+.home-stage__video[hidden] {
+    display: none;
 }
 
-.home-now__host {
+.home-stage__live-label {
+    position: absolute;
+    top: 10px;
+    left: 20px;
+    z-index: 1;
     margin: 0;
     color: #fff;
-    font-size: 1.05rem;
-    font-weight: 600;
-}
-
-.home-now__meta {
-    margin: 0.35rem 0 0;
-    color: #c5c0b3;
-}
-
-.home-news-head {
-    margin-bottom: 1.15rem;
-}
-
-.home-news-head h2 {
-    margin-bottom: 0;
-}
-
-@media (max-width: 820px) {
-    .home-intro__grid {
-        grid-template-columns: 1fr;
-        align-items: start;
-    }
-
-    .home-intro h1 {
-        max-width: none;
-    }
-}
-
-.facebook-watch-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    padding: 0.65rem 1.1rem;
-    border-radius: 4px;
-    background: var(--red);
-    color: #fff;
-    font-weight: 700;
-    text-decoration: none;
-    box-shadow: 0 10px 22px rgba(211, 32, 39, 0.25);
-}
-
-.facebook-watch-link:hover {
-    background: #b51b22;
-    color: #fff;
-}
-
-.facebook-watch-link--home {
-    margin: 1rem auto 0;
-}
-
-.facebook-watch-home {
-    padding: 1rem 0 0.25rem;
-    text-align: center;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-}
-
-.facebook-watch-link--player {
-    font-size: 0.85rem;
-    padding: 0.45rem 0.8rem;
-    flex-shrink: 0;
-}
-
-.facebook-watch-link--footer {
-    font-size: 0.92rem;
-}
-
-.home-live {
-    background: var(--royal-deep);
-    padding: 1.1rem 0 1.25rem;
-    border-bottom: 3px solid var(--red);
-}
-
-.home-live .facebook-live-stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: min(100%, 960px);
-    margin-inline: auto;
-    background: transparent;
-    border: 0;
-}
-
-.home-live__label,
-.home-live .facebook-live-caption {
-    width: 100%;
-}
-
-.home-live__label {
-    margin: 0 0 0.6rem;
-    color: #fff;
     font-family: var(--display);
-    letter-spacing: 0.14em;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 28px;
     text-transform: uppercase;
-    font-size: 0.9rem;
 }
 
-.home-live + .home-live {
-    border-top: 0;
-    padding-top: 0;
-}
-
-.facebook-manual-frame video {
+.home-stage__live .home-live {
     position: absolute;
-    inset: 0;
+    top: 40px;
+    left: 14px;
+    width: calc(100% - 28px);
+    max-width: calc(100% - 28px);
+    height: 387px;
+    margin: 0;
+    padding: 0;
+}
+
+.home-stage__live .facebook-live-stage {
     width: 100%;
     height: 100%;
-    background: #070b18;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    background: #000;
 }
 
-.home-live .facebook-live-frame {
+.home-stage__live .embedvidio-player,
+.home-stage__live .facebook-manual-frame,
+.home-stage__live iframe,
+.home-stage__live video,
+.home-stage__live .embedvidio-player iframe,
+.home-stage__live .embedvidio-player video {
+    display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
-    margin-inline: auto;
-    border-radius: 6px;
+    height: 100%;
+    min-height: 0;
+    border: 0;
+    border-radius: 24px;
+    background: #000;
+    object-fit: cover;
+}
+
+.home-stage__live .facebook-manual-frame {
+    position: relative;
     overflow: hidden;
 }
 
-.home-live .embedvidio-player {
-    width: 100%;
-    min-height: 22rem;
-    border-radius: 6px;
-    overflow: hidden;
-    background: #070b18;
+.home-stage__live .facebook-live-caption,
+.home-stage__live .home-live__label {
+    display: none;
 }
 
-.home-live .sk-ww-facebook-live-video {
-    width: 100%;
-    min-height: 22rem;
-    border-radius: 6px;
-    overflow: hidden;
-    background: #070b18;
+.home-stage__mic {
+    position: absolute;
+    top: 65px;
+    left: 806px;
+    z-index: 1;
+    width: 574px;
+    height: 860px;
+    object-fit: contain;
+    object-position: top left;
+    pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+    .home-stage__broadcast {
+        width: calc(100% - 2rem);
+        margin-left: 1rem;
+    }
+
+    .home-stage__media,
+    .home-stage__video,
+    .home-stage__live {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 695 / 439;
+    }
+
+    .home-stage__live .home-live {
+        top: 11%;
+        left: 3.5%;
+        width: 93%;
+        height: 84%;
+    }
+
+    .home-stage__mic {
+        top: auto;
+        right: -8%;
+        bottom: -8%;
+        left: auto;
+        width: min(52vw, 280px);
+        height: auto;
+        opacity: 0.28;
+    }
 }

@@ -116,17 +116,20 @@ final class StationNewsTest extends WebTestCase
         $client->submit($form);
         self::assertResponseRedirects('/admin-panel/news');
 
-        $crawler = $client->request('GET', '/');
+        $crawler = $client->request('GET', '/news');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('#station-news .news-article--preview', 'Boulevard remote this Sunday');
-        self::assertSelectorTextContains('#station-news .news-article--preview', 'Pinned');
-        $aside = $crawler->filter('#station-news .news-aside')->text();
-        self::assertStringNotContainsString('Pinned', $aside);
-        self::assertSelectorTextContains('#station-news .news-aside', 'Later unpinned bulletin');
-        self::assertSelectorTextContains('#station-news .news-article__teaser', 'The studio rolls out with requests');
-        self::assertSelectorTextContains('#station-news .news-aside h2', 'Other news');
-        self::assertSelectorTextContains('#station-news .news-aside', 'Night show notes');
-        self::assertSelectorTextContains('#station-news .news-aside', 'Published on:');
+        self::assertSelectorTextContains('.news-lead', 'Boulevard remote this Sunday');
+        self::assertSelectorExists('.news-lead .news-pin-icon');
+        self::assertSelectorTextContains('.news-lead', 'The studio rolls out with requests');
+        self::assertSelectorTextContains('.news-other', 'Other news');
+        self::assertSelectorTextContains('.news-other', 'Later unpinned bulletin');
+        self::assertSelectorTextContains('.news-other', 'Night show notes');
+        self::assertGreaterThan(0, $crawler->filter('.news-other time')->count());
+        $unpinned = $crawler->filter('.news-other__card')->reduce(
+            static fn ($node) => str_contains($node->text(), 'Later unpinned bulletin'),
+        );
+        self::assertCount(1, $unpinned);
+        self::assertCount(0, $unpinned->filter('.news-pin-icon'));
 
         $client->request('GET', '/news/night-show-notes');
         self::assertResponseIsSuccessful();

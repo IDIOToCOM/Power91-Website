@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=2.1">
+{% endblock %}
+
+{% block title %}News — Power 91{% endblock %}
+
+{% block body %}
+<section class="news-page" id="station-news">
+    {% if stories is empty %}
+        <div class="shell">
+            <h1 class="news-page__heading">Other news</h1>
+            <p class="news-empty">No station news yet. Stories you publish in the studio board show up here.</p>
+        </div>
+    {% else %}
+        {% set lead = stories|first %}
+        <div class="news-page__layout">
+            <article class="news-lead">
+                <a class="news-lead__link" href="{{ path('news_show', {slug: lead.slug}) }}">
+                    <div class="news-lead__media"{% if lead.imagePath %} style="background-image: url('{{ asset(lead.imagePath) }}');"{% endif %}>
+                        <div class="news-lead__flags">
+                            {% if lead.isFeatured %}
+                                <img class="news-pin-icon" src="{{ asset('images/news-pin.svg') }}" alt="Pinned" width="28" height="28">
+                            {% endif %}
+                            {% if lead.tags %}
+                                <span class="news-lead__tag">{{ lead.tags|first }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="news-lead__copy">
+                            <h1>{{ lead.title }}</h1>
+                            <time datetime="{{ lead.publishedAt|date('c') }}">{{ lead.publishedAt|date('F j, Y', 'Asia/Manila') }}</time>
+                            <p>{{ lead.teaser }}</p>
+                        </div>
+                    </div>
+                </a>
+            </article>
+
+            <aside class="news-other" aria-labelledby="other-news-heading">
+                <h2 id="other-news-heading">Other news</h2>
+                <div class="news-other__list">
+                    {% for story in stories|slice(1) %}
+                        <article class="news-other__card">
+                            <a href="{{ path('news_show', {slug: story.slug}) }}">
+                                <div class="news-other__media"{% if story.imagePath %} style="background-image: url('{{ asset(story.imagePath) }}');"{% endif %}>
+                                    {% if story.isFeatured %}
+                                        <img class="news-pin-icon news-pin-icon--card" src="{{ asset('images/news-pin.svg') }}" alt="Pinned" width="28" height="28">
+                                    {% endif %}
+                                    <div class="news-other__copy">
+                                        <h3>{{ story.title }}</h3>
+                                        <time datetime="{{ story.publishedAt|date('c') }}">{{ story.publishedAt|date('F j, Y', 'Asia/Manila') }}</time>
+                                    </div>
+                                </div>
+                            </a>
+                        </article>
+                    {% else %}
+                        <p class="muted">No other stories yet.</p>
+                    {% endfor %}
+                </div>
+            </aside>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
