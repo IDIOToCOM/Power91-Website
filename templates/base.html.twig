@@ -31,7 +31,6 @@
     {% set moreActive = currentRoute in ['contact', 'about'] %}
     <body class="{{ currentRoute == 'home' ? 'page-home' }}" data-controller="nav">
         {% if currentRoute == 'home' %}
-            <img class="home-mic" src="{{ asset('images/home-mic.png') }}" alt="" width="574" height="860">
             <ribbon-wave class="home-ribbons" aria-hidden="true"></ribbon-wave>
         {% endif %}
         <header class="site-header">

@@ -1,18 +1,5 @@
 body.page-home {
-    background: #F8F9FA;
-}
-
-body.page-home .home-mic {
-    position: fixed;
-    top: 160px;
-    left: calc((100vw - min(1440px, 100vw)) / 2 + 806px);
-    z-index: 0;
-    width: 574px;
-    height: 860px;
-    object-fit: contain;
-    object-position: top left;
-    pointer-events: none;
-    opacity: 0.5;
+    background: radial-gradient(120% 90% at 40% 20%, #fff, #F8F9FA 55%, #E9ECF3);
 }
 
 body.page-home .home-ribbons {
@@ -238,14 +225,5 @@ body.page-home #main {
         left: 3.5%;
         width: 93%;
         height: 84%;
-    }
-
-    body.page-home .home-mic {
-        top: auto;
-        right: -6%;
-        bottom: 8%;
-        left: auto;
-        width: min(58vw, 280px);
-        height: auto;
     }
 }

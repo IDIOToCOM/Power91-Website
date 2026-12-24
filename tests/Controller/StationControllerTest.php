@@ -41,7 +41,8 @@ final class StationControllerTest extends WebTestCase
         self::assertStringContainsString('embedvidio:live', $client->getResponse()->getContent());
         self::assertSelectorExists('#facebook-live[hidden]');
         self::assertGreaterThan(0, $crawler->filter('[data-controller="clock"]')->count());
-        self::assertSelectorExists('img.home-mic');
+        self::assertSelectorNotExists('img.home-mic');
+        self::assertStringNotContainsString('home-mic.png', (string) $client->getResponse()->getContent());
         self::assertSelectorTextContains('.home-stage__kicker', 'On the air now');
         self::assertGreaterThan(0, $crawler->filter('a[href="/schedule"]')->count());
     }
