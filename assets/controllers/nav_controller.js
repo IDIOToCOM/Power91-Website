@@ -10,6 +10,12 @@ export default class extends Controller {
             }
             this.closeMore();
         };
+        this.onFocusOut = (event) => {
+            if (!this.hasMoreTarget || this.moreTarget.contains(event.relatedTarget)) {
+                return;
+            }
+            this.closeMore();
+        };
         this.onKeydown = (event) => {
             if (event.key === 'Escape') {
                 this.close();
@@ -17,11 +23,13 @@ export default class extends Controller {
         };
         document.addEventListener('click', this.onDocumentClick);
         document.addEventListener('keydown', this.onKeydown);
+        this.element.addEventListener('focusout', this.onFocusOut);
     }
 
     disconnect() {
         document.removeEventListener('click', this.onDocumentClick);
         document.removeEventListener('keydown', this.onKeydown);
+        this.element.removeEventListener('focusout', this.onFocusOut);
     }
 
     toggle() {
@@ -31,8 +39,13 @@ export default class extends Controller {
 
     toggleMore(event) {
         event.stopPropagation();
-        const open = this.moreTarget.classList.toggle('is-open');
-        this.moreButtonTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (this.moreTarget.classList.contains('is-open')) {
+            this.closeMore();
+            return;
+        }
+
+        this.moreTarget.classList.add('is-open');
+        this.moreButtonTarget.setAttribute('aria-expanded', 'true');
     }
 
     close() {

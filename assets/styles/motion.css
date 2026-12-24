@@ -135,6 +135,12 @@ a.news-card__link:hover .news-card__media {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .nav-more__menu,
+    .nav-more__menu a {
+        transition: none;
+        transform: none;
+    }
+
     html {
         scroll-behavior: auto;
     }

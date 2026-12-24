@@ -12,10 +12,10 @@
         <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
         {% block stylesheets %}
             <link rel="stylesheet" href="{{ asset('styles/app.css') }}?v=1.3">
-            <link rel="stylesheet" href="{{ asset('styles/layout.css') }}?v=1.22">
+            <link rel="stylesheet" href="{{ asset('styles/layout.css') }}?v=1.23">
             <link rel="stylesheet" href="{{ asset('styles/components.css') }}?v=1.1">
             <link rel="stylesheet" href="{{ asset('styles/responsive.css') }}?v=1.86">
-            <link rel="stylesheet" href="{{ asset('styles/motion.css') }}?v=1.2">
+            <link rel="stylesheet" href="{{ asset('styles/motion.css') }}?v=1.3">
         {% endblock %}
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
@@ -49,9 +49,9 @@
                     <a href="{{ path('schedule') }}" class="{{ currentRoute == 'schedule' ? 'is-active' }}" data-action="nav#close">Schedule</a>
                     <div class="nav-more{{ moreActive ? ' is-current' }}" data-nav-target="more">
                         <button class="nav-more__button{{ moreActive ? ' is-active' }}" type="button" data-nav-target="moreButton" data-action="nav#toggleMore" aria-expanded="false" aria-controls="nav-more-menu" aria-label="More pages">
-                            <span aria-hidden="true">•••</span>
+                            <span class="nav-more__dots" aria-hidden="true"><span></span><span></span><span></span></span>
                         </button>
-                        <div id="nav-more-menu" class="nav-more__menu">
+                        <div id="nav-more-menu" class="nav-more__menu" role="group" aria-label="More pages">
                             <a href="{{ path('contact') }}" class="{{ currentRoute == 'contact' ? 'is-active' }}" data-action="nav#close">Contact</a>
                             <a href="{{ path('about') }}" class="{{ currentRoute == 'about' ? 'is-active' }}" data-action="nav#close">About</a>
                         </div>
