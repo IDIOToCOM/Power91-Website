@@ -54,6 +54,44 @@ class StationNewsRepository extends ServiceEntityRepository
     ));
   }
 
+  /**
+   * @return array{leads: list<StationNews>, sidebar: list<StationNews>}
+   */
+  public function findNewsPage(\DateTimeImmutable $now): array
+  {
+    $pinned = [];
+    $unpinned = [];
+    foreach ($this->findPublished($now) as $story) {
+      if ($story->isFeatured()) {
+        $pinned[] = $story;
+      } else {
+        $unpinned[] = $story;
+      }
+    }
+
+    usort($pinned, static function (StationNews $left, StationNews $right): int {
+      $leftTime = $left->getPinnedAt()?->getTimestamp() ?? 0;
+      $rightTime = $right->getPinnedAt()?->getTimestamp() ?? 0;
+
+      return $rightTime <=> $leftTime ?: ($right->getId() ?? 0) <=> ($left->getId() ?? 0);
+    });
+    usort($unpinned, static function (StationNews $left, StationNews $right): int {
+      return $right->getPublishedAt() <=> $left->getPublishedAt() ?: ($right->getId() ?? 0) <=> ($left->getId() ?? 0);
+    });
+
+    if ([] !== $pinned) {
+      return [
+        'leads' => $pinned,
+        'sidebar' => $unpinned,
+      ];
+    }
+
+    return [
+      'leads' => [] === $unpinned ? [] : [$unpinned[0]],
+      'sidebar' => \array_slice($unpinned, 1),
+    ];
+  }
+
   public function findPublishedBySlug(string $slug, \DateTimeImmutable $now): ?StationNews
   {
     $item = $this->findOneBy(['slug' => strtolower(trim($slug))]);
@@ -73,7 +111,8 @@ class StationNewsRepository extends ServiceEntityRepository
       ->andWhere('n.isPublished = true')
       ->andWhere('n.id != :id')
       ->setParameter('id', $current->getId())
-      ->orderBy('n.publishedAt', 'DESC')
+      ->orderBy('n.isFeatured', 'DESC')
+      ->addOrderBy('n.publishedAt', 'DESC')
       ->setMaxResults($limit + 5)
       ->getQuery()
       ->getResult();
@@ -99,7 +138,9 @@ class StationNewsRepository extends ServiceEntityRepository
       ->andWhere('n.isPublished = true')
       ->andWhere('LOWER(n.title) LIKE :q OR LOWER(n.teaser) LIKE :q OR LOWER(n.body) LIKE :q')
       ->setParameter('q', $like)
-      ->orderBy('n.publishedAt', 'DESC')
+      ->orderBy('n.isFeatured', 'DESC')
+      ->addOrderBy('n.pinnedAt', 'DESC')
+      ->addOrderBy('n.publishedAt', 'DESC')
       ->setMaxResults($limit)
       ->getQuery()
       ->getResult();

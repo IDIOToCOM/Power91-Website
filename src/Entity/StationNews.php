@@ -54,6 +54,9 @@ class StationNews
   #[ORM\Column]
   private bool $isFeatured = false;
 
+  #[ORM\Column(nullable: true)]
+  private ?\DateTimeImmutable $pinnedAt = null;
+
   #[ORM\Column]
   private int $homepageHideDays = self::HOMEPAGE_HIDE_NONE;
 
@@ -186,7 +189,18 @@ class StationNews
 
   public function setFeatured(bool $isFeatured): void
   {
+    if ($isFeatured && !$this->isFeatured) {
+      $this->pinnedAt = new \DateTimeImmutable();
+    } elseif (!$isFeatured) {
+      $this->pinnedAt = null;
+    }
+
     $this->isFeatured = $isFeatured;
+  }
+
+  public function getPinnedAt(): ?\DateTimeImmutable
+  {
+    return $this->pinnedAt;
   }
 
   public function getHomepageHideDays(): int

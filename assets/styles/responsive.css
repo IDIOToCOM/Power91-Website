@@ -270,10 +270,6 @@
     }
 
     .player-volume {
-        flex: none;
-    }
-
-    .player-volume__range {
         display: none;
     }
 

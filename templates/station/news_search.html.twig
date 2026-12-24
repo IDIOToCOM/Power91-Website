@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=2.0">
+    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=2.5">
 {% endblock %}
 
 {% block title %}Search “{{ query }}” — Power 91{% endblock %}
@@ -17,7 +17,7 @@
                     <a href="{{ path('news_show', {slug: story.slug}) }}">
                         <div class="news-other__media"{% if story.imagePath %} style="background-image: url('{{ asset(story.imagePath) }}');"{% endif %}>
                             {% if story.isFeatured %}
-                                <img class="news-pin-icon news-pin-icon--card" src="{{ asset('images/news-pin.svg') }}" alt="Pinned" width="28" height="28">
+                                <img class="news-pin-icon news-pin-icon--card" src="{{ asset('images/news-pin.svg') }}" alt="Pinned" width="32" height="32">
                             {% endif %}
                             <div class="news-other__copy">
                                 <h2>{{ story.title }}</h2>

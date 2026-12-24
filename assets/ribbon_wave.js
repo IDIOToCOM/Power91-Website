@@ -56,13 +56,22 @@ class RibbonWave extends HTMLElement {
       <canvas aria-hidden="true"></canvas>`;
 
         const canvas = root.querySelector('canvas');
+        const mic = root.querySelector('.mic');
         const ctx = canvas.getContext('2d', { alpha: true });
         const still = matchMedia('(prefers-reduced-motion: reduce)');
         const bandRatio = .55;
+        const refW = 1440;
+        const refH = 900;
         let W = 0;
         let H = 0;
         let bandTop = 0;
         let bandH = 0;
+        let frameW = 0;
+        let frameH = 0;
+        let frameX = 0;
+        let frameY = 0;
+        let sizeScale = 1;
+        let shapeScale = 1;
 
         // Smooth (Catmull-Rom) interpolation through the key values
         const sample = (v, x) => {
@@ -109,19 +118,19 @@ class RibbonWave extends HTMLElement {
                 for (let i = 0; i <= 90; i++) {
                     const x = i / 90;
                     const y = sample(r.y, x)
-                        + r.amp * 2.1 * Math.sin(a - d * x * 11);
-                    const w = Math.max(.003, sample(r.w, x)) * 2.4 * (1 + .12 * Math.sin(a - d * x * 5));
-                    const px = x * (W + 40) - 20;
-                    top.push([px, (y - w / 2) * H]);
-                    bottom.push([px, (y + w / 2) * H]);
-                    const depth = 5 + 7 * Math.abs(Math.sin(a - d * x * 6));
-                    side.push([px, (y + w / 2) * H + depth]);
+                        + r.amp * 2.1 * shapeScale * Math.sin(a - d * x * 11);
+                    const w = Math.max(.003, sample(r.w, x)) * 2.4 * shapeScale * (1 + .12 * Math.sin(a - d * x * 5));
+                    const px = frameX + x * (frameW + 40) - 20;
+                    top.push([px, frameY + (y - w / 2) * frameH]);
+                    bottom.push([px, frameY + (y + w / 2) * frameH]);
+                    const depth = (5 + 7 * Math.abs(Math.sin(a - d * x * 6))) * sizeScale;
+                    side.push([px, frameY + (y + w / 2) * frameH + depth]);
                     const gloss = .5 + .5 * Math.sin(a - d * x * 9);
-                    shineA.push([px, (y - w * .32) * H]);
-                    shineB.push([px, (y - w * .32 + w * .3 * gloss) * H]);
+                    shineA.push([px, frameY + (y - w * .32) * frameH]);
+                    shineB.push([px, frameY + (y - w * .32 + w * .3 * gloss) * frameH]);
                 }
 
-                const fill = ctx.createLinearGradient(0, 0, W, H * .25);
+                const fill = ctx.createLinearGradient(frameX, frameY, frameX + frameW, frameY + frameH * .25);
                 r.stops.forEach((color, i) => fill.addColorStop(i / (r.stops.length - 1), color));
 
                 traceArea(bottom, side);
@@ -142,7 +151,7 @@ class RibbonWave extends HTMLElement {
                     ctx.lineTo(top[i][0], top[i][1]);
                 }
                 ctx.strokeStyle = r.edge;
-                ctx.lineWidth = 2.5;
+                ctx.lineWidth = Math.max(1.4, 2.5 * sizeScale);
                 ctx.stroke();
             });
         };
@@ -150,8 +159,31 @@ class RibbonWave extends HTMLElement {
         const fit = () => {
             W = this.clientWidth;
             H = this.clientHeight;
-            bandH = Math.max(1, Math.ceil(H * bandRatio));
+            const portrait = H > W;
+            if (portrait) {
+                const widthScale = W / refW;
+                const layoutH = refH * widthScale;
+                frameW = W;
+                frameH = H;
+                frameX = 0;
+                frameY = 0;
+                sizeScale = widthScale;
+                shapeScale = Math.min(.62, (layoutH / H) * 1.7);
+                bandH = Math.max(1, Math.ceil(H * bandRatio));
+            } else {
+                frameW = W;
+                frameH = H;
+                frameX = 0;
+                frameY = 0;
+                sizeScale = Math.max(.4, Math.min(1, W / 980));
+                shapeScale = sizeScale;
+                bandH = Math.max(1, Math.ceil(H * bandRatio));
+            }
             bandTop = H - bandH;
+            mic.style.left = `${frameX + frameW * .26}px`;
+            mic.style.top = `${frameY + frameH * .18}px`;
+            mic.style.width = `${frameW}px`;
+            mic.style.height = `${frameH * .94}px`;
             canvas.style.height = `${bandH}px`;
             canvas.width = Math.max(1, Math.round(W));
             canvas.height = bandH;

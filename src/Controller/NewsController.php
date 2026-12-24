@@ -34,8 +34,11 @@ final class NewsController extends AbstractController
 
         $now = $this->catalog->now();
         if ('' === $query) {
+            $page = $this->news->findNewsPage($now);
+
             return $this->render('station/news_index.html.twig', $this->playerContext() + [
-                'stories' => $this->news->findPublished($now),
+                'leads' => $page['leads'],
+                'sidebar' => $page['sidebar'],
             ]);
         }
 

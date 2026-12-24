@@ -124,12 +124,51 @@ final class StationNewsTest extends WebTestCase
         self::assertSelectorTextContains('.news-other', 'Other news');
         self::assertSelectorTextContains('.news-other', 'Later unpinned bulletin');
         self::assertSelectorTextContains('.news-other', 'Night show notes');
+        self::assertSame('Boulevard remote this Sunday', trim($crawler->filter('.news-lead h1')->text()));
         self::assertGreaterThan(0, $crawler->filter('.news-other time')->count());
         $unpinned = $crawler->filter('.news-other__card')->reduce(
             static fn ($node) => str_contains($node->text(), 'Later unpinned bulletin'),
         );
         self::assertCount(1, $unpinned);
         self::assertCount(0, $unpinned->filter('.news-pin-icon'));
+        self::assertCount(0, $crawler->filter('.news-other .news-pin-icon'));
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $nightShow = $em->getRepository(StationNews::class)->findOneBy(['slug' => 'night-show-notes']);
+        self::assertInstanceOf(StationNews::class, $nightShow);
+        $crawler = $client->request('GET', '/admin-panel/news/'.$nightShow->getId().'/edit');
+        $form = $crawler->selectButton('Save')->form([
+            'station_news[title]' => 'Night show notes',
+            'station_news[slug]' => 'night-show-notes',
+            'station_news[body]' => 'Charlie keeps the late records long and the talk quiet.',
+            'station_news[publishedAt]' => (new \DateTimeImmutable('today 09:00', new \DateTimeZone('Asia/Manila')))->format('Y-m-d\TH:i'),
+            'station_news[homepageHideDays]' => (string) StationNews::HOMEPAGE_HIDE_NONE,
+            'station_news[featured]' => '1',
+            'station_news[published]' => '1',
+        ]);
+        $client->submit($form);
+        self::assertResponseRedirects('/admin-panel/news');
+
+        $em->clear();
+        $boulevard = $em->getRepository(StationNews::class)->findOneBy(['slug' => 'boulevard-remote-sunday']);
+        $nightShow = $em->getRepository(StationNews::class)->findOneBy(['slug' => 'night-show-notes']);
+        self::assertInstanceOf(StationNews::class, $boulevard);
+        self::assertInstanceOf(StationNews::class, $nightShow);
+        self::assertNotNull($boulevard->getPinnedAt());
+        self::assertNotNull($nightShow->getPinnedAt());
+        $this->setPinnedAt($boulevard, new \DateTimeImmutable('2026-12-24 08:00:00'));
+        $this->setPinnedAt($nightShow, new \DateTimeImmutable('2026-12-24 09:30:00'));
+        $em->flush();
+
+        $crawler = $client->request('GET', '/news');
+        self::assertResponseIsSuccessful();
+        $leadTitles = $crawler->filter('.news-lead h1')->each(
+            static fn ($node) => trim($node->text()),
+        );
+        self::assertSame(['Night show notes', 'Boulevard remote this Sunday'], $leadTitles);
+        self::assertCount(2, $crawler->filter('.news-lead .news-pin-icon'));
+        self::assertSame('Later unpinned bulletin', trim($crawler->filter('.news-other__card h3')->first()->text()));
+        self::assertCount(0, $crawler->filter('.news-other .news-pin-icon'));
 
         $client->request('GET', '/news/night-show-notes');
         self::assertResponseIsSuccessful();
@@ -147,6 +186,12 @@ final class StationNewsTest extends WebTestCase
         $client->request('GET', '/news?q=zzzz-no-match');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('#station-news', 'No stories match');
+    }
+
+    private function setPinnedAt(StationNews $story, \DateTimeImmutable $pinnedAt): void
+    {
+        $property = new \ReflectionProperty(StationNews::class, 'pinnedAt');
+        $property->setValue($story, $pinnedAt);
     }
 
     private function prepareDatabase(): void
