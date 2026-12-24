@@ -3,6 +3,16 @@
     align-items: start;
 }
 
+@media (max-width: 640px) {
+    .contact-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-aside {
+        order: -1;
+    }
+}
+
 .form-wrap {
     max-width: none;
 }
