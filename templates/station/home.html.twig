@@ -4,7 +4,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/home.css') }}?v=3.2">
+    <link rel="stylesheet" href="{{ asset('styles/home.css') }}?v=4.0">
 {% endblock %}
 
 {% block body %}
@@ -29,8 +29,27 @@
                 preload="auto"
                 {% if facebookLiveManualPermalink %}hidden{% endif %}
             >
-                <source src="{{ asset('videos/power-91.mp4') }}" type="video/mp4">
+                <source src="{{ asset('videos/full power 91 video.mp4') }}?v=7" type="video/mp4">
             </video>
+
+            <button
+                type="button"
+                class="home-stage__sound is-muted"
+                data-home-live-target="sound"
+                data-action="home-live#toggleMute"
+                aria-pressed="true"
+                aria-label="Unmute video"
+                {% if facebookLiveManualPermalink %}hidden{% endif %}
+            >
+                <svg class="home-stage__sound-icon home-stage__sound-icon--muted" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+                    <path d="M16 9.5 21 15M21 9.5 16 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <svg class="home-stage__sound-icon home-stage__sound-icon--on" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+                    <path d="M16 9.5a3.5 3.5 0 0 1 0 5M18.2 7.2a6.5 6.5 0 0 1 0 9.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
 
             <div class="home-stage__live" data-home-live-target="live"{% if not facebookLiveManualPermalink %} hidden{% endif %}>
                 <p class="home-stage__live-label">Live on Facebook</p>
@@ -38,7 +57,5 @@
             </div>
         </div>
     </div>
-
-    <img class="home-stage__mic" src="{{ asset('images/home-mic.png') }}" alt="" width="574" height="860">
 </section>
 {% endblock %}

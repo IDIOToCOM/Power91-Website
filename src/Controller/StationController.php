@@ -30,6 +30,12 @@ final class StationController extends AbstractController
     ) {
     }
 
+    #[Route('/ribbon', name: 'ribbon_experiment', methods: ['GET'])]
+    public function ribbon(): Response
+    {
+        return $this->render('station/ribbon.html.twig');
+    }
+
     #[Route('/', name: 'home', methods: ['GET'])]
     public function home(): Response
     {

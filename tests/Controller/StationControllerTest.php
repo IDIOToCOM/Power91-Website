@@ -18,12 +18,22 @@ final class StationControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('.home-stage');
+        self::assertSelectorExists('ribbon-wave.home-ribbons');
         self::assertSelectorExists('video.home-stage__video[autoplay][muted][loop]');
+        self::assertSelectorExists('video.home-stage__video source[type="video/mp4"]');
+        self::assertStringContainsString('full power 91 video', (string) $crawler->filter('video.home-stage__video source')->attr('src'));
+        self::assertSelectorExists('button.home-stage__sound[aria-label="Unmute video"]');
+        self::assertSelectorExists('button.home-stage__sound svg');
         self::assertSelectorExists('.nav-more__button');
+        self::assertSelectorExists('.site-nav > a[href="/schedule"]');
+        self::assertSelectorNotExists('.nav-more__menu a[href="/schedule"]');
         self::assertSelectorExists('a[href="/news"]');
         self::assertSelectorExists('form.news-search');
         self::assertSelectorExists('#live-player');
         self::assertSelectorExists('#live-player [data-controller="clock"]');
+        self::assertSelectorExists('#live-player .player-slot:not(.visually-hidden)');
+        $playerSlot = trim($crawler->filter('#live-player .player-slot')->text());
+        self::assertMatchesRegularExpression('/^\d{1,2} (AM|PM) – \d{1,2} (AM|PM) · .+$/u', $playerSlot);
         self::assertSelectorExists('.site-header .site-nav');
         self::assertSelectorExists('#facebook-live');
         self::assertSelectorExists('#embedvidio-01a25f3a-ba2d-7933-9440-1196fa7299fd');
@@ -31,9 +41,19 @@ final class StationControllerTest extends WebTestCase
         self::assertStringContainsString('embedvidio:live', $client->getResponse()->getContent());
         self::assertSelectorExists('#facebook-live[hidden]');
         self::assertGreaterThan(0, $crawler->filter('[data-controller="clock"]')->count());
-        self::assertSelectorExists('.home-stage__mic');
+        self::assertSelectorExists('img.home-mic');
         self::assertSelectorTextContains('.home-stage__kicker', 'On the air now');
         self::assertGreaterThan(0, $crawler->filter('a[href="/schedule"]')->count());
+    }
+
+    public function testRibbonExperimentRendersTheAnimatedCanvas(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/ribbon');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('ribbon-wave');
+        self::assertSelectorExists('script[src*="ribbon_wave"]');
     }
 
     public function testOnAirTeamListsCurrentHosts(): void

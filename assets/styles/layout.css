@@ -409,7 +409,9 @@ body {
     bottom: 0;
     z-index: 12;
     width: min(919px, 100%);
+    border-radius: 0;
     color: #fff;
+    box-shadow: 7px 0 4px #000;
 }
 
 .player-broadcast {
@@ -417,7 +419,6 @@ body {
     align-items: stretch;
     height: 64px;
     background: #0c1844;
-    box-shadow: 7px 0 4px rgba(0, 0, 0, 0.35);
 }
 
 .player-badge {
@@ -461,7 +462,7 @@ body {
     display: block;
     color: #fff;
     font-family: var(--font);
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 700;
     letter-spacing: 0.01em;
     line-height: 1.15;
@@ -472,11 +473,12 @@ body {
 
 .player-slot {
     display: block;
-    margin-top: 0.12rem;
+    margin-top: 0.14rem;
     color: #f5c400;
     font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.02em;
+    line-height: 1.2;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
