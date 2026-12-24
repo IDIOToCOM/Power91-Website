@@ -8,6 +8,7 @@ export default class extends Controller {
 
     connect() {
         this.userMuted = true;
+        this.promoAbort = new AbortController();
         this.onLive = (event) => {
             if (!event.detail || typeof event.detail.live !== 'boolean') {
                 return;
@@ -32,18 +33,89 @@ export default class extends Controller {
         }
 
         this.sync();
+        this.loadPromo();
     }
 
     disconnect() {
         window.removeEventListener('embedvidio:live', this.onLive);
         this.observer?.disconnect();
+        this.promoAbort?.abort();
         if (this.radio && this.onRadio) {
             this.radio.removeEventListener('play', this.onRadio);
             this.radio.removeEventListener('playing', this.onRadio);
             this.radio.removeEventListener('pause', this.onRadio);
             this.radio.removeEventListener('volumechange', this.onRadio);
         }
+        this.releasePromo();
         this.pauseVideo();
+    }
+
+    async loadPromo() {
+        if (!this.hasVideoTarget || this.manualValue || this.videoTarget.hidden) {
+            return;
+        }
+
+        const video = this.videoTarget;
+        const source = video.querySelector('source');
+        const url = video.dataset.promoSrc || source?.src || source?.getAttribute('src');
+        if (!url) {
+            return;
+        }
+
+        video.dataset.promoSrc = url;
+        if (this.promoUrl && video.src === this.promoUrl) {
+            return;
+        }
+
+        // Streamed playback keeps the PHP dev server busy, so the next page waits.
+        // Download the clip fully, then play it from memory and free the server.
+        video.pause();
+        video.removeAttribute('src');
+        source?.remove();
+        video.load();
+
+        try {
+            const response = await fetch(url, {
+                cache: 'force-cache',
+                signal: this.promoAbort.signal,
+            });
+            if (!response.ok) {
+                throw new Error('Promo download failed');
+            }
+
+            const blob = await response.blob();
+            if (this.promoAbort.signal.aborted) {
+                return;
+            }
+
+            this.promoUrl = URL.createObjectURL(blob);
+            video.src = this.promoUrl;
+            video.muted = true;
+            if (!video.hidden) {
+                video.play().catch(() => {});
+            }
+        } catch (error) {
+            if (error?.name === 'AbortError') {
+                return;
+            }
+
+            video.src = url;
+            video.play().catch(() => {});
+        }
+    }
+
+    releasePromo() {
+        if (!this.hasVideoTarget) {
+            return;
+        }
+
+        this.videoTarget.pause();
+        this.videoTarget.removeAttribute('src');
+        this.videoTarget.load();
+        if (this.promoUrl) {
+            URL.revokeObjectURL(this.promoUrl);
+            this.promoUrl = null;
+        }
     }
 
     toggleMute() {

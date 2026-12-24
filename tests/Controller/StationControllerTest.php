@@ -19,7 +19,7 @@ final class StationControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('.home-stage');
         self::assertSelectorExists('ribbon-wave.home-ribbons');
-        self::assertSelectorExists('video.home-stage__video[autoplay][muted][loop]');
+        self::assertSelectorExists('video.home-stage__video[autoplay][muted][loop][preload="none"]');
         self::assertSelectorExists('video.home-stage__video source[type="video/mp4"]');
         self::assertStringContainsString('full power 91 video', (string) $crawler->filter('video.home-stage__video source')->attr('src'));
         self::assertSelectorExists('button.home-stage__sound[aria-label="Unmute video"]');
