@@ -188,6 +188,12 @@
     overflow: hidden;
 }
 
+@media (min-width: 1200px) {
+    .header-bar .news-search {
+        margin-right: -16px;
+    }
+}
+
 .news-search input {
     flex: 1;
     min-width: 0;
