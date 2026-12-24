@@ -19,7 +19,7 @@ final class StationControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('.home-stage');
         self::assertSelectorExists('ribbon-wave.home-ribbons');
-        self::assertSelectorExists('video.home-stage__video[autoplay][muted][loop][preload="none"]');
+        self::assertSelectorExists('video.home-stage__video[autoplay][muted][loop][preload="metadata"]');
         self::assertSelectorExists('video.home-stage__video source[type="video/mp4"]');
         self::assertStringContainsString('full power 91 video', (string) $crawler->filter('video.home-stage__video source')->attr('src'));
         self::assertSelectorExists('button.home-stage__sound[aria-label="Unmute video"]');
@@ -39,6 +39,8 @@ final class StationControllerTest extends WebTestCase
         self::assertSelectorExists('#embedvidio-01a2a6ec-a12c-7e6e-9a7d-c917e3fa5bb0');
         self::assertSelectorExists('script[src="https://www.embedvid.io/embedjs/embedvidio.js"]');
         self::assertStringContainsString('embedvidio:live', $client->getResponse()->getContent());
+        self::assertStringContainsString('allowfullscreen', $client->getResponse()->getContent());
+        self::assertSelectorExists('a.facebook-live-phone-play');
         self::assertSelectorExists('#facebook-live[hidden]');
         self::assertGreaterThan(0, $crawler->filter('[data-controller="clock"]')->count());
         self::assertSelectorNotExists('img.home-mic');

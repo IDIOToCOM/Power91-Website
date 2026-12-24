@@ -4,7 +4,13 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/home.css') }}?v=4.4">
+    <link rel="stylesheet" href="{{ asset('styles/home.css') }}?v=4.7">
+    {% if embedvidWidgetId %}
+        <link rel="preconnect" href="https://www.embedvid.io" crossorigin>
+        <link rel="dns-prefetch" href="https://www.embedvid.io">
+        <link rel="preconnect" href="https://www.facebook.com" crossorigin>
+        <link rel="dns-prefetch" href="https://www.facebook.com">
+    {% endif %}
 {% endblock %}
 
 {% block body %}
@@ -26,25 +32,11 @@
                 muted
                 loop
                 playsinline
-                preload="none"
+                preload="metadata"
                 {% if facebookLiveManualPermalink %}hidden{% endif %}
             >
                 <source src="{{ asset('videos/full power 91 video.mp4') }}?v=7" type="video/mp4">
             </video>
-            <script>
-                (() => {
-                    const video = document.currentScript.previousElementSibling;
-                    const source = video?.querySelector('source');
-                    if (!video || !source?.getAttribute('src')) {
-                        return;
-                    }
-                    video.dataset.promoSrc = source.src;
-                    video.pause();
-                    source.removeAttribute('src');
-                    video.removeAttribute('src');
-                    video.load();
-                })();
-            </script>
 
             <button
                 type="button"

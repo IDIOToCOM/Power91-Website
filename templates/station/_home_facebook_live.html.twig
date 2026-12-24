@@ -13,17 +13,51 @@
         <div class="facebook-live-stage">
             <script src="https://www.embedvid.io/embedjs/embedvidio.js" defer></script>
             <div id="embedvidio-{{ embedvidWidgetId }}" class="embedvidio-player"></div>
+            <video
+                class="facebook-live-native"
+                playsinline
+                muted
+                autoplay
+                controls
+                disableremoteplayback
+                hidden
+                title="Power 91 live video"
+            ></video>
             <script>
                 (() => {
                     const section = document.getElementById('facebook-live');
                     const widgetId = {{ embedvidWidgetId|json_encode|raw }};
                     const widget = document.getElementById('embedvidio-' + widgetId);
+                    const armFrame = () => {
+                        const iframe = widget && widget.querySelector('iframe');
+                        if (!iframe) {
+                            return;
+                        }
+                        iframe.setAttribute('allowfullscreen', 'true');
+                        iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; web-share');
+                        iframe.setAttribute('playsinline', '');
+                        iframe.style.width = '100%';
+                        iframe.style.height = '100%';
+                    };
+                    const setPhoneLink = (permalink) => {
+                        const phonePlay = section.querySelector('[data-live-phone-play]');
+                        if (!phonePlay || typeof permalink !== 'string' || permalink === '') {
+                            return;
+                        }
+                        const href = permalink.startsWith('http') ? permalink : 'https://www.facebook.com' + (permalink.startsWith('/') ? permalink : '/' + permalink);
+                        phonePlay.href = href;
+                        phonePlay.hidden = false;
+                    };
                     const sync = (live) => {
+                        armFrame();
+                        const state = window.__embedvidio?.live?.[widgetId];
+                        if (state && state.permalink) {
+                            setPhoneLink(state.permalink);
+                        }
                         if (typeof live === 'boolean') {
                             section.hidden = !live;
                             return;
                         }
-                        const state = window.__embedvidio?.live?.[widgetId];
                         if (state && typeof state.live === 'boolean') {
                             section.hidden = !state.live;
                             return;
@@ -33,6 +67,9 @@
                     window.addEventListener('embedvidio:live', (event) => {
                         if (!event.detail || event.detail.widgetId !== widgetId) {
                             return;
+                        }
+                        if (event.detail.permalink) {
+                            setPhoneLink(event.detail.permalink);
                         }
                         sync(Boolean(event.detail.live));
                     });
@@ -45,6 +82,7 @@
             <p class="facebook-live-caption">
                 <a href="{{ facebookPageUrl ~ '/live/' }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
             </p>
+            <a class="facebook-live-phone-play" data-live-phone-play hidden href="{{ facebookPageUrl ~ '/live/' }}" rel="noopener noreferrer" target="_blank">Play live video</a>
         </div>
     </section>
 {% endif %}
@@ -56,8 +94,10 @@
                 {% if facebookManualUsesFile %}
                     <video
                         controls
+                        autoplay
+                        muted
                         playsinline
-                        preload="metadata"
+                        preload="auto"
                         src="{{ path('facebook_manual_video') }}"
                         title="Power 91 selected video"
                     ></video>

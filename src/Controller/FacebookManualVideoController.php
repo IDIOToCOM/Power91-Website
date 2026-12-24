@@ -36,7 +36,8 @@ final class FacebookManualVideoController extends AbstractController
         $remote = $this->httpClient->request('GET', $source, [
             'buffer' => false,
             'headers' => $headers,
-            'timeout' => 30,
+            'timeout' => 15,
+            'max_duration' => 0,
         ]);
 
         $status = $remote->getStatusCode();

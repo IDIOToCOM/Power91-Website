@@ -202,8 +202,14 @@ body.page-home #main {
     background: #000;
 }
 
+.home-stage__live .facebook-live-native[hidden],
+.home-stage__live .embedvidio-player[hidden] {
+    display: none;
+}
+
 .home-stage__live .embedvidio-player,
 .home-stage__live .facebook-manual-frame,
+.home-stage__live .facebook-live-native,
 .home-stage__live iframe,
 .home-stage__live video,
 .home-stage__live .embedvidio-player iframe,
@@ -225,6 +231,11 @@ body.page-home #main {
 
 .home-stage__live .facebook-live-caption,
 .home-stage__live .home-live__label {
+    display: none;
+}
+
+.home-stage__live .facebook-live-phone-play,
+#facebook-live.is-native-live .facebook-live-phone-play {
     display: none;
 }
 
@@ -264,6 +275,14 @@ body.page-home #main {
         height: 84%;
     }
 
+    .home-stage__live iframe,
+    .home-stage__live .embedvidio-player iframe {
+        width: 100% !important;
+        height: 100% !important;
+        pointer-events: auto;
+        touch-action: manipulation;
+    }
+
     .home-stage__media:has(.home-stage__live #facebook-live:not([hidden])):has(.home-stage__live #facebook-manual),
     .home-stage__live:has(#facebook-live:not([hidden])):has(#facebook-manual) {
         aspect-ratio: auto;
@@ -272,5 +291,39 @@ body.page-home #main {
 
     .home-stage__live:has(#facebook-live:not([hidden])):has(#facebook-manual) .home-live {
         height: min(84vw, 387px);
+    }
+}
+
+@media (max-width: 640px) {
+    .home-stage__live:has(#facebook-live:not([hidden])) {
+        aspect-ratio: auto;
+        height: auto;
+        min-height: 0;
+        padding-bottom: 12px;
+    }
+
+    .home-stage__live:has(#facebook-live:not([hidden])) .home-live {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: calc(100% - 16px);
+        height: min(72vw, 280px);
+        margin: 36px 8px 0;
+    }
+
+    .home-stage__live .facebook-live-phone-play:not([hidden]) {
+        display: block;
+        margin: 10px 12px 0;
+        padding: 0.7rem 1rem;
+        border-radius: 999px;
+        background: #fff;
+        color: #170a49;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    #facebook-live.is-native-live .facebook-live-phone-play {
+        display: none;
     }
 }

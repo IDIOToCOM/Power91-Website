@@ -3,9 +3,6 @@ class RibbonWave extends HTMLElement {
         this.disconnectedCallback();
 
         const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-        const grad = (id, stops) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2=".25">${
-            stops.map((c, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-
         // y = centre line and w = thickness, as fractions of height, at evenly spaced x
         const ribbons = [
             { id: 'navy', side: '#000a22', edge: '#D9B86C', period: 13, phase: 1.1, amp: .012,
@@ -35,35 +32,31 @@ class RibbonWave extends HTMLElement {
           overflow: hidden;
           background: radial-gradient(120% 90% at 40% 20%, #fff, #F8F9FA 55%, #E9ECF3);
         }
-        svg.ribbons {
+        #mic {
+          position: absolute;
+          pointer-events: none;
+        }
+        canvas {
+          position: absolute;
+          inset: 0;
           display: block;
           width: 100%;
           height: 100%;
         }
       </style>
-      <svg class="ribbons" aria-hidden="true">
-        <defs>
-          ${ribbons.map((r) => grad(r.id, r.stops)).join('')}
-          <filter id="shadow" x="-10%" y="-50%" width="120%" height="200%">
-            <feDropShadow dx="0" dy="-14" stdDeviation="14" flood-color="#14213D" flood-opacity=".36"/>
-          </filter>
-        </defs>
-        <svg id="mic" x="20%" y="12%" width="100%" height="94%" viewBox="0 0 1200 1799" preserveAspectRatio="xMidYMax meet">
-          <path fill="#373435" opacity=".5" fill-rule="evenodd" d="${micPath}"/>
-        </svg>
-        ${ribbons.map((r) => `<g filter="url(#shadow)">
-          <path fill="${r.side}"/>
-          <path fill="url(#${r.id})"/>
-          <path fill="#fff" opacity=".22" style="filter:blur(3px)"/>
-          <path fill="none" stroke="${r.edge}" stroke-width="2.5" stroke-linejoin="round"/>
-        </g>`).join('')}
-      </svg>`;
+      <svg id="mic" viewBox="0 0 1200 1799" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <path fill="#373435" opacity=".5" fill-rule="evenodd" d="${micPath}"/>
+      </svg>
+      <canvas aria-hidden="true"></canvas>`;
 
-        const svg = root.querySelector('svg.ribbons');
-        const groups = root.querySelectorAll('g');
+        const canvas = root.querySelector('canvas');
+        const mic = root.getElementById('mic');
+        const ctx = canvas.getContext('2d', { alpha: true });
         const still = matchMedia('(prefers-reduced-motion: reduce)');
         let W = 0;
         let H = 0;
+        let steps = 90;
+        let frameGap = 15;
 
         const sample = (v, x) => {
             const n = v.length - 1;
@@ -76,6 +69,18 @@ class RibbonWave extends HTMLElement {
             return .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
         };
 
+        const traceArea = (one, two) => {
+            ctx.beginPath();
+            ctx.moveTo(one[0][0], one[0][1]);
+            for (let i = 1; i < one.length; i++) {
+                ctx.lineTo(one[i][0], one[i][1]);
+            }
+            for (let i = two.length - 1; i >= 0; i--) {
+                ctx.lineTo(two[i][0], two[i][1]);
+            }
+            ctx.closePath();
+        };
+
         const draw = (ms) => {
             if (!W || !H) {
                 return;
@@ -83,6 +88,9 @@ class RibbonWave extends HTMLElement {
 
             const time = still.matches ? 0 : ms / 1000;
             const fit = Math.min(1, Math.max(.6, W / H));
+            ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+            ctx.clearRect(0, 0, W, H);
+
             ribbons.forEach((r, k) => {
                 const d = k % 2 ? -1 : 1;
                 const top = [];
@@ -91,41 +99,68 @@ class RibbonWave extends HTMLElement {
                 const shineA = [];
                 const shineB = [];
                 const a = 2 * Math.PI * time / r.period + r.phase;
-                for (let i = 0; i <= 90; i++) {
-                    const x = i / 90;
+                for (let i = 0; i <= steps; i++) {
+                    const x = i / steps;
                     const y = sample(r.y, x)
                         + r.amp * 2.1 * Math.sin(a - d * fit * x * 11);
                     const w = Math.max(.003, sample(r.w, x)) * 2.4 * (1 + .12 * Math.sin(a - d * fit * x * 5));
                     const yy = 1 - (1 - y) * fit;
                     const ww = w * fit;
-                    const px = (x * (W + 40) - 20).toFixed(1);
-                    top.push(`${px},${((yy - ww / 2) * H).toFixed(1)}`);
-                    bottom.push(`${px},${((yy + ww / 2) * H).toFixed(1)}`);
+                    const px = x * (W + 40) - 20;
+                    top.push([px, (yy - ww / 2) * H]);
+                    bottom.push([px, (yy + ww / 2) * H]);
                     const depth = 5 + 7 * Math.abs(Math.sin(a - d * fit * x * 6));
-                    side.push(`${px},${((yy + ww / 2) * H + depth).toFixed(1)}`);
+                    side.push([px, (yy + ww / 2) * H + depth]);
                     const gloss = .5 + .5 * Math.sin(a - d * fit * x * 9);
-                    shineA.push(`${px},${((yy - ww * .32) * H).toFixed(1)}`);
-                    shineB.push(`${px},${((yy - ww * .32 + ww * .3 * gloss) * H).toFixed(1)}`);
+                    shineA.push([px, (yy - ww * .32) * H]);
+                    shineB.push([px, (yy - ww * .32 + ww * .3 * gloss) * H]);
                 }
-                const area = (one, two) => `M${one.join('L')}L${[...two].reverse().join('L')}Z`;
-                const [edge, fill, shine, rim] = groups[k].children;
-                edge.setAttribute('d', area(bottom, side));
-                fill.setAttribute('d', area(top, bottom));
-                shine.setAttribute('d', area(shineA, shineB));
-                rim.setAttribute('d', `M${top.join('L')}`);
+
+                const fill = ctx.createLinearGradient(0, 0, W, H * .25);
+                r.stops.forEach((color, i) => fill.addColorStop(i / (r.stops.length - 1), color));
+
+                traceArea(bottom, side);
+                ctx.fillStyle = r.side;
+                ctx.fill();
+
+                traceArea(top, bottom);
+                ctx.fillStyle = fill;
+                ctx.fill();
+
+                traceArea(shineA, shineB);
+                ctx.fillStyle = 'rgba(255, 255, 255, .22)';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(top[0][0], top[0][1]);
+                for (let i = 1; i < top.length; i++) {
+                    ctx.lineTo(top[i][0], top[i][1]);
+                }
+                ctx.strokeStyle = r.edge;
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
             });
         };
 
         this.resize = new ResizeObserver(() => {
             W = this.clientWidth;
             H = this.clientHeight;
-            svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-            const box = W < H
-                ? { x: '12%', y: '16%', width: '84%', height: '72%' }
-                : { x: '20%', y: '12%', width: '100%', height: '94%' };
-            const mic = root.getElementById('mic');
-            for (const key in box) {
-                mic.setAttribute(key, box[key]);
+            const phone = W < 768;
+            steps = phone ? 48 : 90;
+            frameGap = phone ? 32 : 15;
+            const ratio = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2);
+            canvas.width = Math.max(1, Math.round(W * ratio));
+            canvas.height = Math.max(1, Math.round(H * ratio));
+            if (W < H) {
+                mic.style.left = '12%';
+                mic.style.top = '16%';
+                mic.style.width = '84%';
+                mic.style.height = '72%';
+            } else {
+                mic.style.left = '20%';
+                mic.style.top = '12%';
+                mic.style.width = '100%';
+                mic.style.height = '94%';
             }
             draw(performance.now());
         });
@@ -137,7 +172,7 @@ class RibbonWave extends HTMLElement {
                 this.frame = 0;
                 return;
             }
-            if (!still.matches && ms - lastDraw >= 15) {
+            if (!still.matches && ms - lastDraw >= frameGap) {
                 draw(ms);
                 lastDraw = ms;
             }
