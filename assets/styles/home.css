@@ -9,6 +9,7 @@ body.page-home .home-ribbons {
     display: block;
     width: 100%;
     height: 100%;
+    height: 100dvh;
     pointer-events: none;
 }
 
