@@ -25,6 +25,8 @@ final class FacebookManualVideoController extends AbstractController
             throw $this->createNotFoundException('No manual video is available.');
         }
 
+        set_time_limit(0);
+
         $headers = ['User-Agent' => 'Mozilla/5.0'];
         $range = $request->headers->get('Range');
         if (\is_string($range) && '' !== $range) {

@@ -62,13 +62,10 @@
                         title="Power 91 selected video"
                     ></video>
                 {% else %}
-                    <iframe
-                        title="Power 91 selected video"
-                        src="{{ facebookLiveManualEmbedUrl }}"
-                        scrolling="no"
-                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                        allowfullscreen
-                    ></iframe>
+                    <p class="facebook-manual-unavailable">
+                        This video cannot play here.
+                        <a href="{{ facebookLiveManualPermalink }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
+                    </p>
                 {% endif %}
             </div>
             <p class="facebook-live-caption">

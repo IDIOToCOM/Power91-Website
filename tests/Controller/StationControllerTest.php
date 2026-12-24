@@ -36,7 +36,7 @@ final class StationControllerTest extends WebTestCase
         self::assertMatchesRegularExpression('/^\d{1,2} (AM|PM) – \d{1,2} (AM|PM) · .+$/u', $playerSlot);
         self::assertSelectorExists('.site-header .site-nav');
         self::assertSelectorExists('#facebook-live');
-        self::assertSelectorExists('#embedvidio-01a25f3a-ba2d-7933-9440-1196fa7299fd');
+        self::assertSelectorExists('#embedvidio-01a2a6ec-a12c-7e6e-9a7d-c917e3fa5bb0');
         self::assertSelectorExists('script[src="https://www.embedvid.io/embedjs/embedvidio.js"]');
         self::assertStringContainsString('embedvidio:live', $client->getResponse()->getContent());
         self::assertSelectorExists('#facebook-live[hidden]');
