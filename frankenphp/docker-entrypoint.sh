@@ -10,7 +10,14 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 	# Or about an error in project initialization
 	php bin/console -V
 
-	if grep -q ^DATABASE_URL= .env; then
+	database_configured=0
+	if [ -n "${DATABASE_URL:-}" ]; then
+		database_configured=1
+	elif [ -f .env ] && grep -q '^DATABASE_URL=' .env; then
+		database_configured=1
+	fi
+
+	if [ "$database_configured" -eq 1 ]; then
 		echo 'Waiting for database to be ready...'
 		ATTEMPTS_LEFT_TO_REACH_DATABASE=60
 		until [ $ATTEMPTS_LEFT_TO_REACH_DATABASE -eq 0 ] || DATABASE_ERROR=$(php bin/console dbal:run-sql -q "SELECT 1" 2>&1); do

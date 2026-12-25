@@ -38,7 +38,7 @@ ENV PHP_INI_SCAN_DIR=":$PHP_INI_DIR/app.conf.d"
 
 ###> recipes ###
 ###> doctrine/doctrine-bundle ###
-RUN install-php-extensions pdo_pgsql
+RUN install-php-extensions pdo_mysql
 ###< doctrine/doctrine-bundle ###
 ###< recipes ###
 
@@ -86,6 +86,14 @@ RUN composer install --no-cache --prefer-dist --no-dev --no-autoloader --no-scri
 # copy sources
 COPY --link --exclude=frankenphp/ . ./
 
+# GitHub does not contain .env. Railway injects the real values at runtime.
+RUN if [ ! -f .env ]; then \
+		printf '%s\n' \
+			'APP_ENV=prod' \
+			'APP_SECRET=build-time-placeholder' \
+			> .env; \
+	fi
+
 RUN <<-EOF
 	mkdir -p var/cache var/log var/share
 	composer dump-autoload --classmap-authoritative --no-dev
@@ -122,6 +130,10 @@ SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
 ENV APP_ENV=prod
 ENV PHP_INI_SCAN_DIR=":/usr/local/etc/php/app.conf.d"
+ENV MERCURE_PUBLISHER_JWT_KEY=unused-mercure-publisher-key
+ENV MERCURE_SUBSCRIBER_JWT_KEY=unused-mercure-subscriber-key
+ENV MERCURE_PUBLISHER_JWT_ALG=HS256
+ENV MERCURE_SUBSCRIBER_JWT_ALG=HS256
 
 COPY --from=frankenphp_prod_builder /usr/local/bin/frankenphp /usr/local/bin/frankenphp
 COPY --from=frankenphp_prod_builder /usr/local/bin/php /usr/local/bin/php
