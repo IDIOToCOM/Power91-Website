@@ -86,11 +86,25 @@ RUN composer install --no-cache --prefer-dist --no-dev --no-autoloader --no-scri
 # copy sources
 COPY --link --exclude=frankenphp/ . ./
 
-# GitHub does not contain .env. Railway injects the real values at runtime.
+# GitHub does not contain .env. These values only let the image compile.
+# Railway runtime variables override them when the container starts.
 RUN if [ ! -f .env ]; then \
 		printf '%s\n' \
 			'APP_ENV=prod' \
+			'APP_DEBUG=0' \
 			'APP_SECRET=build-time-placeholder' \
+			'APP_SHARE_DIR=var/share' \
+			'DEFAULT_URI=http://localhost' \
+			'DATABASE_URL=mysql://app:app@127.0.0.1:3306/app?serverVersion=8.0&charset=utf8mb4' \
+			'MESSENGER_TRANSPORT_DSN=doctrine://default?auto_setup=0' \
+			'MAILER_DSN=null://null' \
+			'RADIO_STREAM_URL=https://cast5.asurahosting.com/proxy/power91/stream' \
+			'CONTACT_ADS_INBOX=noreply@localhost' \
+			'FACEBOOK_LIVE_SOURCE=page' \
+			'FACEBOOK_LIVE_HOME=native' \
+			'FACEBOOK_DEMO_LIVE=0' \
+			'ADMIN_USERNAME=build' \
+			'ADMIN_PASSWORD=build-time-placeholder' \
 			> .env; \
 	fi
 
