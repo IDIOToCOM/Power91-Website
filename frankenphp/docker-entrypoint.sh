@@ -10,6 +10,12 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 	# Or about an error in project initialization
 	php bin/console -V
 
+	# A Railway volume mounted at public/media hides the files baked into the image.
+	mkdir -p public/media/news public/media/hosts public/media/lost-found public/media/brand
+	if [ -d /app/media-seed/brand ]; then
+		cp -a /app/media-seed/brand/. public/media/brand/
+	fi
+
 	database_configured=0
 	if [ -n "${DATABASE_URL:-}" ]; then
 		database_configured=1
