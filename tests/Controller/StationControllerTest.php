@@ -141,6 +141,22 @@ final class StationControllerTest extends WebTestCase
         }
     }
 
+    public function testPublicPagesSendSecurityHeaders(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/contact');
+
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('X-Frame-Options', 'SAMEORIGIN');
+        self::assertResponseHeaderSame('X-Content-Type-Options', 'nosniff');
+        self::assertResponseHeaderSame('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $csp = (string) $client->getResponse()->headers->get('Content-Security-Policy');
+        self::assertStringContainsString("frame-ancestors 'self'", $csp);
+        self::assertStringContainsString('wss://ws.embedvid.io', $csp);
+        self::assertStringContainsString('https://connect.facebook.net', $csp);
+        self::assertFalse($client->getResponse()->headers->has('X-Powered-By'));
+    }
+
     public function testContactFormRejectsEmptySubmission(): void
     {
         $client = static::createClient();

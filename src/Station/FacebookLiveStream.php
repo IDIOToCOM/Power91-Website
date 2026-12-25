@@ -73,8 +73,7 @@ final class FacebookLiveStream
             return null;
         }
 
-        $host = strtolower((string) parse_url($url, \PHP_URL_HOST));
-        if (!str_ends_with($host, 'fbcdn.net') && !str_ends_with($host, 'facebook.com')) {
+        if (!FacebookHost::isMediaHost(parse_url($url, \PHP_URL_HOST))) {
             return null;
         }
 

@@ -117,6 +117,7 @@ final class StationController extends AbstractController
             'facebookLiveManualEmbedUrl' => $this->facebookLive->manualPluginEmbedUrl(),
             'facebookLiveManualPermalink' => $this->facebookLive->manualPermalink(),
             'facebookManualUsesFile' => null !== $this->manualVideo->sourceUrl(),
+            'facebookManualDashVideoId' => $this->manualVideo->dashVideoId(),
             'facebookLiveHomepageHidden' => $this->facebookLive->homepageEmbedSuppressed(),
             'stationName' => StationCatalog::NAME,
             'stationTagline' => StationCatalog::TAGLINE,

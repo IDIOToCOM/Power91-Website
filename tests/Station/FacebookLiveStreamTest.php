@@ -61,5 +61,7 @@ final class FacebookLiveStreamTest extends TestCase
             $stream->allowedSegment('https://video.xx.fbcdn.net/live/clip.m4v'),
         );
         self::assertNull($stream->allowedSegment('https://example.com/clip.m4v'));
+        self::assertNull($stream->allowedSegment('https://evilfacebook.com/clip.m4v'));
+        self::assertNull($stream->allowedSegment('https://fbcdn.net.example/clip.m4v'));
     }
 }

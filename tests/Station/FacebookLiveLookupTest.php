@@ -252,6 +252,7 @@ final class FacebookLiveLookupTest extends TestCase
             'https://www.facebook.com/110526740313462/videos/1693166712467140/',
             FacebookLiveBroadcast::permalinkFrom('https://www.facebook.com/110526740313462/videos/1693166712467140/'),
         );
+        self::assertNull(FacebookLiveBroadcast::permalinkFrom('https://evil.example/?v=1693166712467140'));
     }
 
     public function testHomepagePluginEmbedUrlUsesPageLivePlugin(): void

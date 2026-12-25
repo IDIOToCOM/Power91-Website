@@ -166,7 +166,7 @@ class FacebookWatchSettings
             return $direct;
         }
 
-        if (!str_contains($url, '/share/')) {
+        if (!str_contains($url, '/share/') || !FacebookHost::isHttpsFacebookUrl($url)) {
             return null;
         }
 

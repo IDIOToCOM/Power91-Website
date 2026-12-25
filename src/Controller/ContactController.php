@@ -55,12 +55,18 @@ final class ContactController extends AbstractController
             if ($this->spamGuard->isHoneypotFilled($form->get('website')->getData())) {
                 $this->spamGuard->noteBotAttempt($request->getClientIp());
                 $this->spamGuard->clearFormOpened();
+                $this->logger->warning('Contact inquiry blocked by the bot trap.', [
+                    'ip' => $request->getClientIp(),
+                ]);
                 $this->addFlash('success', 'Got it. We will follow up about your advertising inquiry.');
 
                 return $this->redirectToRoute('contact');
             }
 
             if ($this->spamGuard->isTooFast()) {
+                $this->logger->warning('Contact inquiry blocked because it was sent too quickly.', [
+                    'ip' => $request->getClientIp(),
+                ]);
                 $this->addFlash('error', 'Please take a moment to review your inquiry, then send it again.');
 
                 return $this->renderContact($form);
@@ -73,12 +79,18 @@ final class ContactController extends AbstractController
             $inquiry = (string) $message->message;
 
             if ($this->inquiries->hasRecentDuplicate($submitterEmail, $inquiry, new \DateTimeImmutable('-1 hour'))) {
+                $this->logger->warning('Contact inquiry blocked as a duplicate.', [
+                    'ip' => $request->getClientIp(),
+                ]);
                 $this->addFlash('error', 'We already received this inquiry. We will follow up soon.');
 
                 return $this->redirectToRoute('contact');
             }
 
             if (!$this->spamGuard->acceptSubmission($request->getClientIp(), $submitterEmail)) {
+                $this->logger->warning('Contact inquiry blocked by the rate limit.', [
+                    'ip' => $request->getClientIp(),
+                ]);
                 $this->addFlash('error', 'Please wait a while before sending another inquiry.');
 
                 return $this->redirectToRoute('contact');

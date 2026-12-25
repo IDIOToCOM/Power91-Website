@@ -35,7 +35,7 @@ final class AdminLiveTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('#embedvidio-01a2a6ec-a12c-7e6e-9a7d-c917e3fa5bb0');
         self::assertSelectorExists('#facebook-manual');
-        self::assertSelectorExists('#facebook-manual video[src*="facebook-manual-video"], #facebook-manual .facebook-manual-unavailable');
+        self::assertSelectorExists('#facebook-manual video[src*="facebook-manual-video"], #facebook-manual video[data-dash-video-id], #facebook-manual .facebook-manual-unavailable');
         self::assertSelectorNotExists('#facebook-manual iframe');
         self::assertSelectorNotExists('a.facebook-watch-link');
 
@@ -59,6 +59,7 @@ final class AdminLiveTest extends WebTestCase
             'command' => 'doctrine:migrations:migrate',
             '--no-interaction' => true,
         ]), new NullOutput());
+        self::getContainer()->get('cache.rate_limiter')->clear();
 
         $users = self::getContainer()->get(UserRepository::class);
         if ($users->findOneByUsername('studio@power91.local') instanceof User) {

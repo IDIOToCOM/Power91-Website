@@ -101,6 +101,17 @@
                         src="{{ path('facebook_manual_video') }}"
                         title="Power 91 selected video"
                     ></video>
+                {% elseif facebookManualDashVideoId %}
+                    <video
+                        class="facebook-manual-dash"
+                        controls
+                        autoplay
+                        muted
+                        playsinline
+                        preload="auto"
+                        data-dash-video-id="{{ facebookManualDashVideoId }}"
+                        title="Power 91 selected video"
+                    ></video>
                 {% else %}
                     <p class="facebook-manual-unavailable">
                         This video cannot play here.

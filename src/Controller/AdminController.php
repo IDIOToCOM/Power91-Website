@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
+use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
@@ -35,6 +36,8 @@ final class AdminController extends AbstractController
             $errorMessage = $authError->getMessage();
         } elseif ($authError instanceof InvalidCsrfTokenException) {
             $errorMessage = 'The sign-in page expired. Refresh this page and try again.';
+        } elseif ($authError instanceof TooManyLoginAttemptsAuthenticationException) {
+            $errorMessage = 'Too many sign-in attempts. Wait a few minutes and try again.';
         } else {
             $errorMessage = 'Username or password is not correct.';
         }

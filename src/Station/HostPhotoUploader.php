@@ -20,6 +20,9 @@ final class HostPhotoUploader
         if (!\in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
             throw new FileException('Host photo must be JPG, PNG, WebP, or GIF.');
         }
+        if (!$this->isImageMime($file)) {
+            throw new FileException('Host photo must be JPG, PNG, WebP, or GIF.');
+        }
 
         $directory = $this->projectDir.'/public/media/hosts';
         if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
@@ -30,6 +33,17 @@ final class HostPhotoUploader
         $file->move($directory, $filename);
 
         return 'media/hosts/'.$filename;
+    }
+
+    private function isImageMime(UploadedFile $file): bool
+    {
+        try {
+            $mime = (string) $file->getMimeType();
+        } catch (\LogicException) {
+            return true;
+        }
+
+        return \in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true);
     }
 
     public function remove(?string $relativePath): void

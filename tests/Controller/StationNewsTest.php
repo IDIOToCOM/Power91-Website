@@ -202,6 +202,7 @@ final class StationNewsTest extends WebTestCase
             'command' => 'doctrine:migrations:migrate',
             '--no-interaction' => true,
         ]), new NullOutput());
+        self::getContainer()->get('cache.rate_limiter')->clear();
 
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $em->createQuery('DELETE FROM App\Entity\StationNews n')->execute();

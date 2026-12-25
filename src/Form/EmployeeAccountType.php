@@ -16,7 +16,7 @@ final class EmployeeAccountType extends AbstractType
     {
         $passwordRequired = (bool) $options['password_required'];
         $passwordConstraints = $passwordRequired
-            ? [new NotBlank(), new Length(min: 4, minMessage: 'Use at least 4 characters.')]
+            ? [new NotBlank(), new Length(min: 12, minMessage: 'Use at least 12 characters.')]
             : [];
 
         $builder
