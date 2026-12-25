@@ -8,6 +8,9 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
+use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\RawMessage;
 
 final class ContactSpamTest extends WebTestCase
 {
@@ -74,6 +77,33 @@ final class ContactSpamTest extends WebTestCase
 
         $em = self::getContainer()->get(EntityManagerInterface::class);
         self::assertCount(3, $em->getRepository(ContactInquiry::class)->findBy(['email' => 'repeat@example.com']));
+    }
+
+    public function testABrokenMailerStillKeepsTheInquiry(): void
+    {
+        $client = static::createClient();
+        $this->prepareDatabase();
+
+        self::getContainer()->set(MailerInterface::class, new class implements MailerInterface {
+            public function send(RawMessage $message, ?Envelope $envelope = null): void
+            {
+                throw new \RuntimeException('The mailer DSN is invalid.');
+            }
+        });
+
+        $crawler = $client->request('GET', '/contact');
+        $client->submit($crawler->selectButton('Send advertising inquiry')->form([
+            'contact[name]' => 'Harbor Cafe',
+            'contact[email]' => 'mailer-fail@example.com',
+            'contact[message]' => 'We want a weekday spot for our Dumaguete cafe opening.',
+        ]));
+
+        self::assertResponseRedirects('/contact');
+        $client->followRedirect();
+        self::assertSelectorTextContains('.flash', 'Got it');
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        self::assertNotNull($em->getRepository(ContactInquiry::class)->findOneBy(['email' => 'mailer-fail@example.com']));
     }
 
     public function testTheSameInquiryIsNotSavedTwice(): void

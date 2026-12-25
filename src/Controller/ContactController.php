@@ -17,7 +17,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
@@ -106,18 +105,17 @@ final class ContactController extends AbstractController
             $this->entityManager->flush();
             $this->spamGuard->clearFormOpened();
 
-            $email = (new Email())
-                ->from(new Address('studio@power91.local', StationCatalog::NAME))
-                ->replyTo(new Address($submitterEmail, $name))
-                ->to($this->inbox)
-                ->subject(sprintf('New Advertising Inquiry – %s', $name))
-                ->text($this->renderView('emails/advertising_inquiry.txt.twig', $emailContext))
-                ->html($this->renderView('emails/advertising_inquiry.html.twig', $emailContext))
-            ;
-
             try {
+                $email = (new Email())
+                    ->from(new Address('studio@power91.local', StationCatalog::NAME))
+                    ->replyTo(new Address($submitterEmail, $name))
+                    ->to($this->inbox)
+                    ->subject(sprintf('New Advertising Inquiry – %s', $name))
+                    ->text($this->renderView('emails/advertising_inquiry.txt.twig', $emailContext))
+                    ->html($this->renderView('emails/advertising_inquiry.html.twig', $emailContext))
+                ;
                 $this->mailer->send($email);
-            } catch (TransportExceptionInterface $exception) {
+            } catch (\Throwable $exception) {
                 $this->logger->error('Advertising inquiry was saved, but the email could not be sent.', [
                     'exception' => $exception,
                 ]);

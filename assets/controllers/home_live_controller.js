@@ -31,6 +31,9 @@ export default class extends Controller {
             this.radio.addEventListener('volumechange', this.onRadio);
         }
 
+        this.onVideoVolume = (event) => this.pauseRadioIfVideoUnmuted(event.currentTarget);
+        this.bindHomepageVideos();
+
         this.sync();
         this.loadPromo();
     }
@@ -44,6 +47,7 @@ export default class extends Controller {
             this.radio.removeEventListener('pause', this.onRadio);
             this.radio.removeEventListener('volumechange', this.onRadio);
         }
+        this.unbindHomepageVideos();
         this.pauseVideo();
     }
 
@@ -127,11 +131,44 @@ export default class extends Controller {
     }
 
     silenceRadio() {
-        if (!this.radioIsAudible()) {
+        const player = document.querySelector('#live-player');
+        if (!player) {
             return;
         }
 
-        document.querySelector('#live-player .player-mute')?.click();
+        const playerOn = player.classList.contains('is-playing')
+            || player.classList.contains('is-loading')
+            || Boolean(this.radio && !this.radio.paused);
+        if (!playerOn) {
+            return;
+        }
+
+        player.querySelector('.player-play')?.click();
+    }
+
+    bindHomepageVideos() {
+        this.unbindHomepageVideos();
+        this.homepageVideos = [
+            ...document.querySelectorAll('.home-stage__video, #facebook-manual video, .facebook-live-native'),
+        ];
+        this.homepageVideos.forEach((video) => {
+            video.addEventListener('volumechange', this.onVideoVolume);
+        });
+    }
+
+    unbindHomepageVideos() {
+        (this.homepageVideos || []).forEach((video) => {
+            video.removeEventListener('volumechange', this.onVideoVolume);
+        });
+        this.homepageVideos = [];
+    }
+
+    pauseRadioIfVideoUnmuted(video) {
+        if (!(video instanceof HTMLVideoElement) || video.hidden || video.muted || video.volume === 0) {
+            return;
+        }
+
+        this.silenceRadio();
     }
 
     syncSoundButton() {
