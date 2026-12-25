@@ -27,6 +27,16 @@ final class ContactType extends AbstractType
                 'label' => 'Tell us about your ad',
                 'attr' => ['rows' => 6],
             ])
+            ->add('website', TextType::class, [
+                'mapped' => false,
+                'required' => false,
+                'label' => 'Website',
+                'attr' => [
+                    'tabindex' => '-1',
+                    'autocomplete' => 'off',
+                    'aria-hidden' => 'true',
+                ],
+            ])
         ;
     }
 

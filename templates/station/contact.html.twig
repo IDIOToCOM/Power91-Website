@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/contact.css') }}?v=1.1">
+    <link rel="stylesheet" href="{{ asset('styles/contact.css') }}?v=1.2">
 {% endblock %}
 
 {% block title %}Advertise — Power 91{% endblock %}
@@ -24,6 +24,9 @@
                 {{ form_row(form.name) }}
                 {{ form_row(form.email) }}
                 {{ form_row(form.message) }}
+                <div class="contact-trap" aria-hidden="true">
+                    {{ form_row(form.website) }}
+                </div>
                 <button class="play-btn" type="submit">Send advertising inquiry</button>
             {{ form_end(form) }}
         </div>

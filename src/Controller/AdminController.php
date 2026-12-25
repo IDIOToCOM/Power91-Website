@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Repository\ContactInquiryRepository;
 use App\Station\StationBoard;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,6 +18,7 @@ final class AdminController extends AbstractController
     public function __construct(
         private readonly AdminView $adminView,
         private readonly StationBoard $board,
+        private readonly ContactInquiryRepository $inquiries,
     ) {
     }
 
@@ -50,7 +52,9 @@ final class AdminController extends AbstractController
     #[IsGranted('ROLE_STAFF')]
     public function dashboard(): Response
     {
-        return $this->board('admin/dashboard.html.twig', 'overview');
+        return $this->board('admin/dashboard.html.twig', 'overview', [
+            'recentInquiries' => $this->inquiries->findLatest(5),
+        ]);
     }
 
     #[Route('/admin-panel/schedule', name: 'admin_schedule', methods: ['GET'])]

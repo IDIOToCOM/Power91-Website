@@ -6,7 +6,10 @@ use App\Entity\BoardSetting;
 use App\Repository\BoardSettingRepository;
 use App\Station\FacebookWatchSettings;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\NullOutput;
 
 final class StationControllerTest extends WebTestCase
 {
@@ -108,6 +111,16 @@ final class StationControllerTest extends WebTestCase
         self::assertStringContainsString(rawurlencode('/live/'), $payload['facebookLive']['embedUrl']);
     }
 
+    private function migrateDatabase(): void
+    {
+        $application = new Application(self::getContainer()->get('kernel'));
+        $application->setAutoExit(false);
+        $application->run(new ArrayInput([
+            'command' => 'doctrine:migrations:migrate',
+            '--no-interaction' => true,
+        ]), new NullOutput());
+    }
+
     private function allowFacebookLiveOnHomepage(): void
     {
         try {
@@ -145,6 +158,8 @@ final class StationControllerTest extends WebTestCase
     public function testContactFormSendsAValidRequest(): void
     {
         $client = static::createClient();
+        $this->migrateDatabase();
+        self::getContainer()->get('cache.rate_limiter')->clear();
         $crawler = $client->request('GET', '/contact');
         self::assertSelectorNotExists('select[name="contact[subject]"]');
         $form = $crawler->selectButton('Send advertising inquiry')->form([

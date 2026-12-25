@@ -14,8 +14,8 @@
             <link rel="stylesheet" href="{{ asset('styles/app.css') }}?v=1.0">
             <link rel="stylesheet" href="{{ asset('styles/components.css') }}?v=1.0">
             <link rel="stylesheet" href="{{ asset('styles/contact.css') }}?v=1.0">
-            <link rel="stylesheet" href="{{ asset('styles/admin_sidebar.css') }}?v=1.2">
-            <link rel="stylesheet" href="{{ asset('styles/adminpanel.css') }}?v=1.8">
+            <link rel="stylesheet" href="{{ asset('styles/admin_sidebar.css') }}?v=1.3">
+            <link rel="stylesheet" href="{{ asset('styles/adminpanel.css') }}?v=1.9">
             <link rel="stylesheet" href="{{ asset('styles/responsive.css') }}?v=1.4">
             <link rel="stylesheet" href="{{ asset('styles/motion.css') }}?v=1.0">
         {% endblock %}
@@ -44,6 +44,7 @@
                         <a href="{{ path('admin_team') }}" class="{{ section == 'team' ? 'is-active' }}" data-action="nav#close">On-air team</a>
                         <a href="{{ path('admin_news') }}" class="{{ section == 'news' ? 'is-active' }}" data-action="nav#close">Station news</a>
                         <a href="{{ path('admin_lost_found') }}" class="{{ section == 'lost_found' ? 'is-active' }}" data-action="nav#close">Lost and found</a>
+                        <a href="{{ path('admin_inquiries') }}" class="{{ section == 'inquiries' ? 'is-active' }}" data-action="nav#close">Inquiries</a>
                         {% if isAdmin %}
                             <a href="{{ path('admin_accounts') }}" class="{{ section == 'accounts' ? 'is-active' }}" data-action="nav#close">Manage Users</a>
                         {% endif %}

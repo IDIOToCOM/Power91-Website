@@ -12,7 +12,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
         {% block stylesheets %}
             <link rel="stylesheet" href="{{ asset('styles/app.css') }}?v=1.3">
-            <link rel="stylesheet" href="{{ asset('styles/layout.css') }}?v=1.24">
+            <link rel="stylesheet" href="{{ asset('styles/layout.css') }}?v=1.25">
             <link rel="stylesheet" href="{{ asset('styles/components.css') }}?v=1.1">
             <link rel="stylesheet" href="{{ asset('styles/responsive.css') }}?v=1.87">
             <link rel="stylesheet" href="{{ asset('styles/motion.css') }}?v=1.3">
@@ -74,6 +74,9 @@
         <main id="main">
             {% for message in app.flashes('success') %}
                 <div class="flash shell">{{ message }}</div>
+            {% endfor %}
+            {% for message in app.flashes('error') %}
+                <div class="flash flash--error shell">{{ message }}</div>
             {% endfor %}
             {% block body %}{% endblock %}
         </main>
