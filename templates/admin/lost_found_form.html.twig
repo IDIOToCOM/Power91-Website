@@ -6,7 +6,7 @@
     <header class="admin-top">
         <div>
             <h1>{{ heading }}</h1>
-            <p>Type title, description, and area in English or Bisaya. Use status LOST or TURNED IN AT THE STATION to show the listing on the public page.</p>
+            <p>Type title, description, and area in English or Bisaya. Set status to LOST or TURNED IN AT THE STATION to show the listing on the public page.</p>
         </div>
     </header>
     {% form_theme form 'form/admin_layout.html.twig' %}
@@ -23,7 +23,7 @@
         {{ form_start(form, {attr: {class: 'admin-form'}}) }}
             <fieldset class="admin-form-section">
                 <legend>Listing</legend>
-                {{ form_row(form.kind) }}
+                {{ form_row(form.status) }}
                 {{ form_row(form.category) }}
                 {{ form_row(form.title) }}
                 {{ form_row(form.description) }}
@@ -33,10 +33,6 @@
                 <legend>Photo &amp; date</legend>
                 {{ form_row(form.imageFile) }}
                 {{ form_row(form.reportedAt) }}
-            </fieldset>
-            <fieldset class="admin-form-section">
-                <legend>Visibility</legend>
-                {{ form_row(form.status) }}
             </fieldset>
             <div class="admin-row-actions admin-row-actions--form">
                 <button class="admin-btn admin-btn--primary" type="submit">Save</button>

@@ -24,7 +24,7 @@
     <div class="shell">
         <form class="lf-filters" method="get" action="{{ path('lost_found') }}" role="search">
             <label>
-                <span>Kind <small>Klase</small></span>
+                <span>Status <small>Kahimtang</small></span>
                 <select name="kind">
                     <option value="" {{ selectedKind == '' ? 'selected' }}>All / Tanan</option>
                     {% for value, labels in kinds %}
@@ -61,7 +61,6 @@
                     data-status-local="{{ status.local|e('html_attr') }}"
                     data-status-kind="{{ item.showsPickupStatus ? 'found' : 'lost' }}"
                     data-reference="{{ item.reference|e('html_attr') }}"
-                    data-kind="{{ (item.kindLabels.en ~ ' / ' ~ item.kindLabels.local)|e('html_attr') }}"
                     data-category="{{ (item.categoryLabels.en ~ ' / ' ~ item.categoryLabels.local)|e('html_attr') }}"
                     data-title="{{ item.title|e('html_attr') }}"
                     data-date="{{ item.reportedAt|date('F j, Y')|e('html_attr') }}"
@@ -94,7 +93,6 @@
                         </p>
                         <div class="lf-card__meta">
                             <span class="lf-chip lf-chip--ref">{{ item.reference }}</span>
-                            <span class="lf-chip {{ item.kind == 'found' ? 'lf-chip--found' : 'lf-chip--lost' }}">{{ item.kindLabels.en }} / {{ item.kindLabels.local }}</span>
                             <span class="lf-chip">{{ item.categoryLabels.en }} / {{ item.categoryLabels.local }}</span>
                         </div>
                         <h2 class="lf-card__title">{{ item.title }}</h2>
@@ -152,7 +150,6 @@
                 </p>
                 <div class="lf-card__meta lf-dialog__meta">
                     <span class="lf-chip lf-chip--ref"><span class="visually-hidden">Reference / Numero </span><span data-lost-found-target="reference"></span></span>
-                    <span class="lf-chip"><span class="visually-hidden">Kind / Klase </span><span data-lost-found-target="kind"></span></span>
                     <span class="lf-chip"><span class="visually-hidden">Category / Kategoriya </span><span data-lost-found-target="category"></span></span>
                 </div>
                 <h2 class="lf-dialog__title" id="lf-dialog-title" data-lost-found-target="title"></h2>

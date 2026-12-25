@@ -39,8 +39,16 @@ class LostFoundRepository extends ServiceEntityRepository
             ->orderBy('item.reportedAt', 'DESC')
             ->addOrderBy('item.id', 'DESC');
 
-        if (null !== $kind) {
-            $qb->andWhere('item.kind = :kind')->setParameter('kind', $kind);
+        if ('found' === $kind) {
+            $qb
+                ->andWhere('item.status = :pickup OR item.kind = :found')
+                ->setParameter('pickup', LostFoundItem::STATUS_PICKUP)
+                ->setParameter('found', 'found');
+        } elseif ('lost' === $kind) {
+            $qb
+                ->andWhere('item.status != :pickup AND item.kind != :found')
+                ->setParameter('pickup', LostFoundItem::STATUS_PICKUP)
+                ->setParameter('found', 'found');
         }
 
         if (null !== $category) {

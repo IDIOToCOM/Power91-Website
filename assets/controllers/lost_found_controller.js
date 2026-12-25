@@ -8,7 +8,6 @@ export default class extends Controller {
         'status',
         'statusLocal',
         'reference',
-        'kind',
         'category',
         'title',
         'date',
@@ -162,9 +161,6 @@ export default class extends Controller {
         }
         if (this.hasReferenceTarget) {
             this.referenceTarget.textContent = card.dataset.reference || '';
-        }
-        if (this.hasKindTarget) {
-            this.kindTarget.textContent = card.dataset.kind || '';
         }
         if (this.hasCategoryTarget) {
             this.categoryTarget.textContent = card.dataset.category || '';
