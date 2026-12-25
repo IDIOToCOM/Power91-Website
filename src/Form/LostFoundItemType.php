@@ -36,7 +36,12 @@ final class LostFoundItemType extends AbstractType
             ])
             ->add('title', TextType::class, [
                 'label' => 'Title',
-                'help' => 'English or Bisaya. Do not put the caller’s phone or full name here.',
+                'help' => 'English or Bisaya. Do not put the caller’s phone here.',
+            ])
+            ->add('name', TextType::class, [
+                'label' => 'Name',
+                'required' => false,
+                'help' => 'Optional. Leave blank if no name was given.',
             ])
             ->add('description', TextareaType::class, [
                 'label' => 'Description',

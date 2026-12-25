@@ -37,7 +37,7 @@
         <table class="admin-table">
             <thead>
                 <tr>
-                    <th>Ref</th>
+                    <th>Name</th>
                     <th>Listing</th>
                     <th>Type</th>
                     <th>Status</th>
@@ -47,8 +47,8 @@
             </thead>
             <tbody>
                 {% for item in items %}
-                    <tr data-admin-table-target="row" data-search="{{ item.reference }} {{ item.adminTitle }} {{ item.categoryLabels.en }} {{ item.area }} {{ item.description }}" data-kind="{{ item.kind }}" data-status="{{ item.status }}">
-                        <td>{{ item.reference }}</td>
+                    <tr data-admin-table-target="row" data-search="{{ item.name }} {{ item.adminTitle }} {{ item.categoryLabels.en }} {{ item.area }} {{ item.description }}" data-kind="{{ item.kind }}" data-status="{{ item.status }}">
+                        <td>{{ item.name }}</td>
                         <td>
                             <strong>{{ item.adminTitle }}</strong>
                             <span class="admin-kicker">{{ item.categoryLabels.en }}</span>

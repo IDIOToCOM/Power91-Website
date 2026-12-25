@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/lost_found.css') }}?v=1.6">
+    <link rel="stylesheet" href="{{ asset('styles/lost_found.css') }}?v=1.9">
 {% endblock %}
 
 {% block title %}Lost &amp; Found — Nawala ug Nakit-an — Power 91{% endblock %}
@@ -55,12 +55,12 @@
                 <article
                     class="lf-card"
                     tabindex="0"
-                    aria-label="View listing {{ item.reference }}: {{ item.title }}"
+                    aria-label="View listing: {{ item.title }}"
                     data-action="click->lost-found#openDetail keydown->lost-found#openDetail"
                     data-status-en="{{ status.en|e('html_attr') }}"
                     data-status-local="{{ status.local|e('html_attr') }}"
                     data-status-kind="{{ item.showsPickupStatus ? 'found' : 'lost' }}"
-                    data-reference="{{ item.reference|e('html_attr') }}"
+                    data-name="{{ item.name|default('')|e('html_attr') }}"
                     data-category="{{ (item.categoryLabels.en ~ ' / ' ~ item.categoryLabels.local)|e('html_attr') }}"
                     data-title="{{ item.title|e('html_attr') }}"
                     data-date="{{ item.reportedAt|date('F j, Y')|e('html_attr') }}"
@@ -82,7 +82,7 @@
                             </button>
                         {% else %}
                             <div class="lf-card__placeholder" aria-hidden="true">
-                                <span>{{ item.reference }}</span>
+                                <span>{{ item.categoryLabels.en }}</span>
                             </div>
                         {% endif %}
                     </div>
@@ -91,8 +91,10 @@
                             <strong>{{ status.en }}</strong>
                             <span>{{ status.local }}</span>
                         </p>
+                        {% if item.name %}
+                            <p class="lf-owner"><strong>Owner:</strong> {{ item.name }}</p>
+                        {% endif %}
                         <div class="lf-card__meta">
-                            <span class="lf-chip lf-chip--ref">{{ item.reference }}</span>
                             <span class="lf-chip">{{ item.categoryLabels.en }} / {{ item.categoryLabels.local }}</span>
                         </div>
                         <h2 class="lf-card__title">{{ item.title }}</h2>
@@ -113,8 +115,8 @@
 
         <aside class="lf-howto">
             <h2>How to inquire <span class="lf-local">Unsaon pag-inquire</span></h2>
-            <p>Visit the studio during {{ studioHours }}. Bring identification if you are claiming an item, and describe it accurately. Quote the listing number if you see one.</p>
-            <p>Adtu sa Power 91 Radio Station ({{ studioHours }}). Pagdalag ID kung mo-claim, ug ihulagway ang butang. Imention ang numero sa lista kung naa.</p>
+            <p>Visit the studio during {{ studioHours }}. Bring identification if you are claiming an item, and describe it accurately.</p>
+            <p>Adtu sa Power 91 Radio Station ({{ studioHours }}). Pagdalag ID kung mo-claim, ug ihulagway ang butang.</p>
             <p>{{ studioAddress }}</p>
             <p><a href="{{ path('contact') }}">Contact the station / Kontaka ang estasyon</a></p>
         </aside>
@@ -140,7 +142,7 @@
                     <img class="lf-dialog__photo" data-lost-found-target="photo" alt="">
                 </button>
                 <div class="lf-dialog__placeholder" data-lost-found-target="placeholder" aria-hidden="true" hidden>
-                    <span data-lf-placeholder-ref></span>
+                    <span data-lf-placeholder-label></span>
                 </div>
             </div>
             <div class="lf-dialog__body">
@@ -148,10 +150,7 @@
                     <strong data-lost-found-target="status"></strong>
                     <span data-lost-found-target="statusLocal"></span>
                 </p>
-                <div class="lf-card__meta lf-dialog__meta">
-                    <span class="lf-chip lf-chip--ref"><span class="visually-hidden">Reference / Numero </span><span data-lost-found-target="reference"></span></span>
-                    <span class="lf-chip"><span class="visually-hidden">Category / Kategoriya </span><span data-lost-found-target="category"></span></span>
-                </div>
+                <p class="lf-owner" data-lost-found-target="owner" hidden><strong>Owner:</strong> <span data-lost-found-target="name"></span></p>
                 <h2 class="lf-dialog__title" id="lf-dialog-title" data-lost-found-target="title"></h2>
                 <p class="lf-dialog__label">Date reported / Petsa</p>
                 <time class="lf-dialog__date" data-lost-found-target="date"></time>
