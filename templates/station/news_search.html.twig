@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=2.5">
+    <link rel="stylesheet" href="{{ asset('styles/news.css') }}?v=2.6">
 {% endblock %}
 
 {% block title %}Search “{{ query }}” — Power 91{% endblock %}
@@ -20,7 +20,7 @@
                                 <img class="news-pin-icon news-pin-icon--card" src="{{ asset('images/news-pin.svg') }}" alt="Pinned" width="32" height="32">
                             {% endif %}
                             <div class="news-other__copy">
-                                <h2>{{ story.title }}</h2>
+                                <h3>{{ story.title }}</h3>
                                 <time datetime="{{ story.publishedAt|date('c') }}">{{ story.publishedAt|date('F j, Y', 'Asia/Manila') }}</time>
                             </div>
                         </div>

@@ -621,7 +621,9 @@
 }
 
 .news-lead h1,
-.news-other h3 {
+.news-other h3,
+.news-other__copy h2,
+.news-other__copy h3 {
     margin: 0;
     color: #fff;
     font-family: var(--font);
@@ -695,7 +697,9 @@
     border-radius: 17px;
 }
 
-.news-other h3 {
+.news-other h3,
+.news-other__copy h2,
+.news-other__copy h3 {
     display: -webkit-box;
     overflow: hidden;
     font-size: 1.05rem;
@@ -705,6 +709,11 @@
 
 .news-page--search {
     padding: 2rem 1rem 2.5rem;
+}
+
+.news-page--search .news-page__heading {
+    margin-bottom: 1.15rem;
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
 }
 
 .news-other__list--search {
