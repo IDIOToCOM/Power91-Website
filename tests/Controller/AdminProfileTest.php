@@ -40,6 +40,7 @@ final class AdminProfileTest extends WebTestCase
             'command' => 'doctrine:migrations:migrate',
             '--no-interaction' => true,
         ]), new NullOutput());
+        self::getContainer()->get('cache.rate_limiter')->clear();
 
         $users = self::getContainer()->get(UserRepository::class);
         $existing = $users->findOneByUsername('studio.editor');

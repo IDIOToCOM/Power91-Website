@@ -20,6 +20,9 @@ final class LostFoundPhotoUploader
         if (!\in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
             throw new FileException('Photo must be JPG, PNG, WebP, or GIF.');
         }
+        if (!$this->isImageMime($file)) {
+            throw new FileException('Photo must be JPG, PNG, WebP, or GIF.');
+        }
 
         $year = date('Y');
         $month = date('m');
@@ -33,6 +36,17 @@ final class LostFoundPhotoUploader
         $file->move($directory, $filename);
 
         return sprintf('media/lost-found/%s/%s/%s', $year, $month, $filename);
+    }
+
+    private function isImageMime(UploadedFile $file): bool
+    {
+        try {
+            $mime = (string) $file->getMimeType();
+        } catch (\LogicException) {
+            return true;
+        }
+
+        return \in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true);
     }
 
     public function remove(?string $relativePath): void

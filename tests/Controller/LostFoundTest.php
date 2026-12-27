@@ -26,26 +26,30 @@ final class LostFoundTest extends WebTestCase
 
         $crawler = $client->request('GET', '/admin-panel/lost-and-found/new');
         self::assertResponseIsSuccessful();
+        self::assertSelectorExists('select[name="lost_found_item[status]"]');
+        self::assertSelectorExists('input[name="lost_found_item[name]"]');
+        self::assertSelectorNotExists('select[name="lost_found_item[kind]"]');
+        self::assertSelectorCount(1, 'select[name="lost_found_item[status]"]');
         $client->submit($crawler->selectButton('Save')->form([
-            'lost_found_item[kind]' => 'lost',
+            'lost_found_item[status]' => 'active',
             'lost_found_item[category]' => 'phone',
             'lost_found_item[title]' => 'Red iPhone near the boulevard',
+            'lost_found_item[name]' => '',
             'lost_found_item[description]' => 'Listener reported a red phone last seen by the seawall.',
             'lost_found_item[area]' => 'Rizal Boulevard',
             'lost_found_item[reportedAt]' => (new \DateTimeImmutable('-1 hour'))->format('Y-m-d\TH:i'),
-            'lost_found_item[status]' => 'active',
         ]));
         self::assertResponseRedirects('/admin-panel/lost-and-found');
 
         $crawler = $client->request('GET', '/admin-panel/lost-and-found/new');
         $client->submit($crawler->selectButton('Save')->form([
-            'lost_found_item[kind]' => 'found',
+            'lost_found_item[status]' => 'pickup',
             'lost_found_item[category]' => 'keys',
             'lost_found_item[title]' => 'Yawi nga naa sa estasyon',
+            'lost_found_item[name]' => 'Ana Reyes',
             'lost_found_item[description]' => 'Nakit-an sa lobby.',
             'lost_found_item[area]' => 'Lobby sa estasyon',
             'lost_found_item[reportedAt]' => (new \DateTimeImmutable('-30 minutes'))->format('Y-m-d\TH:i'),
-            'lost_found_item[status]' => 'active',
         ]));
         self::assertResponseRedirects('/admin-panel/lost-and-found');
 
@@ -55,9 +59,21 @@ final class LostFoundTest extends WebTestCase
         self::assertSelectorTextContains('.lf-local-line', 'Nawala ug Nakit-an');
         self::assertSelectorTextContains('#lost-found', 'Red iPhone near the boulevard');
         self::assertSelectorTextContains('#lost-found', 'Yawi nga naa sa estasyon');
+        self::assertSelectorTextContains('#lost-found .lf-card .lf-owner', 'Owner:');
+        self::assertSelectorTextContains('#lost-found .lf-card .lf-owner', 'Ana Reyes');
+        self::assertSelectorCount(1, '#lost-found .lf-card .lf-owner');
+        self::assertSelectorNotExists('#lost-found .lf-chip--name');
+        self::assertSelectorTextNotContains('#lost-found .lf-list', 'LF-');
+        self::assertSelectorNotExists('#lost-found .lf-chip--ref');
+        self::assertSelectorTextNotContains('#lost-found', 'Quote the listing number');
         self::assertSelectorTextContains('#lost-found .lf-card__status--found', 'AT THE STATION');
         self::assertSelectorTextContains('#lost-found .lf-card__status--found', 'NAA SA ESTASYON');
         self::assertSelectorTextContains('#lost-found .lf-card__status--lost', 'Still missing');
+        self::assertSelectorNotExists('#lost-found .lf-card .lf-chip--lost');
+        self::assertSelectorNotExists('#lost-found .lf-card .lf-chip--found');
+        self::assertSelectorTextNotContains('#lost-found .lf-list', 'LOST / Nawala pa');
+        self::assertSelectorTextContains('#lost-found .lf-filters', 'Still missing / Nawala pa');
+        self::assertSelectorTextNotContains('#lost-found .lf-filters', 'LOST / Nawala pa');
         $client->request('GET', '/lost-and-found?kind=lost');
         self::assertSelectorTextContains('#lost-found', 'Red iPhone near the boulevard');
         self::assertSelectorTextNotContains('#lost-found .lf-list', 'Yawi nga naa sa estasyon');
@@ -73,13 +89,16 @@ final class LostFoundTest extends WebTestCase
         $client->request('GET', '/lost-and-found?keyword=lobby');
         self::assertSelectorTextContains('#lost-found', 'Yawi nga naa sa estasyon');
 
+        $client->request('GET', '/lost-and-found?keyword=Ana');
+        self::assertSelectorTextContains('#lost-found', 'Yawi nga naa sa estasyon');
+        self::assertSelectorTextNotContains('#lost-found .lf-list', 'Red iPhone');
+
         $crawler = $client->request('GET', '/admin-panel/lost-and-found/new');
         $client->submit($crawler->selectButton('Save')->form([
-            'lost_found_item[kind]' => 'lost',
+            'lost_found_item[status]' => 'active',
             'lost_found_item[category]' => 'other',
             'lost_found_item[title]' => '',
             'lost_found_item[reportedAt]' => (new \DateTimeImmutable())->format('Y-m-d\TH:i'),
-            'lost_found_item[status]' => 'active',
         ]));
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('body', 'Enter a title. English or Bisaya is fine.');
@@ -93,6 +112,7 @@ final class LostFoundTest extends WebTestCase
             'command' => 'doctrine:migrations:migrate',
             '--no-interaction' => true,
         ]), new NullOutput());
+        self::getContainer()->get('cache.rate_limiter')->clear();
 
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $em->createQuery('DELETE FROM App\Entity\LostFoundItem i')->execute();

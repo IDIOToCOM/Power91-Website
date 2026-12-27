@@ -92,6 +92,7 @@ final class AdminAccountTest extends WebTestCase
             'command' => 'doctrine:migrations:migrate',
             '--no-interaction' => true,
         ]), new NullOutput());
+        self::getContainer()->get('cache.rate_limiter')->clear();
 
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $users = self::getContainer()->get(UserRepository::class);

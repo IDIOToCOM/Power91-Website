@@ -663,6 +663,12 @@ body {
     color: var(--navy);
 }
 
+.flash--error {
+    border-color: rgba(161, 38, 38, 0.45);
+    background: rgba(161, 38, 38, 0.1);
+    color: #7a1c1c;
+}
+
 .site-footer {
     background: var(--navy);
     color: #c5c0b3;

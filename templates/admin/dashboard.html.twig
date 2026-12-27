@@ -47,29 +47,30 @@
         <article class="admin-panel">
             <div class="admin-chart-head">
                 <div>
-                    <h2>Today’s board</h2>
-                    <p class="admin-kicker">Airtime blocks for the last daypart set</p>
+                    <h2>Recent inquiries</h2>
+                    <p class="admin-kicker">Latest messages from the contact page</p>
                 </div>
+                <a class="admin-btn admin-btn--ghost" href="{{ path('admin_inquiries') }}">View all</a>
             </div>
-            <div class="admin-split">
-                <div>
-                    <span>On the clock</span>
-                    <strong>{{ onAir.title }}</strong>
-                </div>
-                <div>
-                    <span>Today’s blocks</span>
-                    <strong>{{ todaySlots|length }}</strong>
-                </div>
-            </div>
-            <div class="admin-bars" aria-hidden="true">
-                {% for slot in todaySlots %}
-                    {% set hours = slot.endHour > slot.startHour ? slot.endHour - slot.startHour : (24 - slot.startHour) + slot.endHour %}
-                    <div class="admin-bar {{ slot.title == onAir.title ? 'is-now' }}">
-                        <i style="height: {{ (hours / maxHours * 100)|round }}%"></i>
-                        <em>{{ slot.title }}</em>
-                    </div>
+            <ul class="admin-feed">
+                {% for inquiry in recentInquiries %}
+                    <li>
+                        <span class="admin-avatar">{{ inquiry.name|slice(0, 1)|upper }}</span>
+                        <span>
+                            <strong>{{ inquiry.name }}</strong>
+                            <span>{{ inquiry.message|length > 90 ? inquiry.message|slice(0, 90) ~ '…' : inquiry.message }}</span>
+                        </span>
+                        <b>{{ inquiry.createdAt|date('M j') }}</b>
+                    </li>
+                {% else %}
+                    <li>
+                        <span>
+                            <strong>No inquiries yet</strong>
+                            <span>Messages from the contact page will show up here.</span>
+                        </span>
+                    </li>
                 {% endfor %}
-            </div>
+            </ul>
         </article>
         <article class="admin-panel">
             <h2>Coming up</h2>

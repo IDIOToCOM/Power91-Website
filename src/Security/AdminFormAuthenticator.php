@@ -4,6 +4,7 @@ namespace App\Security;
 
 use App\Entity\User;
 use App\Repository\UserRepository;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,6 +26,7 @@ final class AdminFormAuthenticator extends AbstractLoginFormAuthenticator
         private UserRepository $users,
         private UrlGeneratorInterface $urls,
         private HideAdminPanel $hideAdminPanel,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -62,6 +64,12 @@ final class AdminFormAuthenticator extends AbstractLoginFormAuthenticator
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
+        $this->logger->warning('Studio sign-in failed.', [
+            'ip' => $request->getClientIp(),
+            'username' => trim((string) $request->request->get('username', '')),
+            'reason' => $exception::class,
+        ]);
+
         if ($request->hasSession()) {
             $request->getSession()->set(SecurityRequestAttributes::AUTHENTICATION_ERROR, $exception);
             $request->getSession()->set(SecurityRequestAttributes::LAST_USERNAME, trim((string) $request->request->get('username', '')));

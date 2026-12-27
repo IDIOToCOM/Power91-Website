@@ -49,7 +49,7 @@ final class LostFoundController extends AbstractController
             'studioHours' => StationCatalog::STUDIO_HOURS,
             'stationTimezone' => StationCatalog::TIMEZONE,
             'timezoneLabel' => StationCatalog::TIMEZONE_LABEL,
-            'kinds' => LostFoundCatalog::KINDS,
+            'kinds' => LostFoundCatalog::PUBLIC_STATUSES,
             'categories' => LostFoundCatalog::CATEGORIES,
             'selectedKind' => $kind ?? '',
             'selectedCategory' => $category ?? '',

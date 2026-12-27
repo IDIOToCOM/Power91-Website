@@ -26,6 +26,9 @@ security:
                 path: admin_logout
                 target: home
                 enable_csrf: true
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
 
     access_control:
         - { path: ^/admin-panel$, roles: PUBLIC_ACCESS }

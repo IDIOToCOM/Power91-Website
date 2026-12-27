@@ -20,6 +20,9 @@ final class StationNewsUploader
         if (!\in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
             throw new FileException('Cover photo must be JPG, PNG, WebP, or GIF.');
         }
+        if (!$this->isImageMime($file)) {
+            throw new FileException('Cover photo must be JPG, PNG, WebP, or GIF.');
+        }
 
         $year = date('Y');
         $month = date('m');
@@ -37,7 +40,18 @@ final class StationNewsUploader
     return sprintf('media/news/%s/%s/%s', $year, $month, $filename);
   }
 
-  public function remove(?string $relativePath): void
+    private function isImageMime(UploadedFile $file): bool
+    {
+        try {
+            $mime = (string) $file->getMimeType();
+        } catch (\LogicException) {
+            return true;
+        }
+
+        return \in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true);
+    }
+
+    public function remove(?string $relativePath): void
   {
     if (null === $relativePath || '' === trim($relativePath)) {
       return;

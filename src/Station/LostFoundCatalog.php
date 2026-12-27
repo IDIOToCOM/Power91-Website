@@ -13,6 +13,16 @@ final class LostFoundCatalog
     ];
 
     /**
+     * Public board filter labels. These match the status banner on each card.
+     *
+     * @var array<string, array{en: string, local: string}>
+     */
+    public const PUBLIC_STATUSES = [
+        'lost' => ['en' => 'Still missing', 'local' => 'Nawala pa'],
+        'found' => ['en' => 'AT THE STATION', 'local' => 'NAA SA ESTASYON'],
+    ];
+
+    /**
      * @var array<string, array{en: string, local: string}>
      */
     public const CATEGORIES = [

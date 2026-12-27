@@ -6,7 +6,10 @@ use App\Entity\BoardSetting;
 use App\Repository\BoardSettingRepository;
 use App\Station\FacebookWatchSettings;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\NullOutput;
 
 final class StationControllerTest extends WebTestCase
 {
@@ -17,19 +20,46 @@ final class StationControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('#station-news');
+        self::assertSelectorExists('.home-stage');
+        self::assertSelectorExists('ribbon-wave.home-ribbons');
+        self::assertSelectorExists('video.home-stage__video[autoplay][muted][loop][preload="metadata"]');
+        self::assertSelectorExists('video.home-stage__video source[type="video/mp4"]');
+        self::assertStringContainsString('full power 91 video', (string) $crawler->filter('video.home-stage__video source')->attr('src'));
+        self::assertSelectorExists('button.home-stage__sound[aria-label="Unmute video"]');
+        self::assertSelectorExists('button.home-stage__sound svg');
+        self::assertSelectorExists('.nav-more__button');
+        self::assertSelectorExists('.site-nav > a[href="/schedule"]');
+        self::assertSelectorNotExists('.nav-more__menu a[href="/schedule"]');
+        self::assertSelectorExists('a[href="/news"]');
         self::assertSelectorExists('form.news-search');
         self::assertSelectorExists('#live-player');
         self::assertSelectorExists('#live-player [data-controller="clock"]');
+        self::assertSelectorExists('#live-player .player-slot:not(.visually-hidden)');
+        $playerSlot = trim($crawler->filter('#live-player .player-slot')->text());
+        self::assertMatchesRegularExpression('/^\d{1,2} (AM|PM) – \d{1,2} (AM|PM) · .+$/u', $playerSlot);
         self::assertSelectorExists('.site-header .site-nav');
         self::assertSelectorExists('#facebook-live');
-        self::assertSelectorExists('#embedvidio-01a25f3a-ba2d-7933-9440-1196fa7299fd');
+        self::assertSelectorExists('#embedvidio-01a2a6ec-a12c-7e6e-9a7d-c917e3fa5bb0');
         self::assertSelectorExists('script[src="https://www.embedvid.io/embedjs/embedvidio.js"]');
         self::assertStringContainsString('embedvidio:live', $client->getResponse()->getContent());
+        self::assertStringContainsString('allowfullscreen', $client->getResponse()->getContent());
+        self::assertSelectorExists('a.facebook-live-phone-play');
         self::assertSelectorExists('#facebook-live[hidden]');
         self::assertGreaterThan(0, $crawler->filter('[data-controller="clock"]')->count());
-        self::assertSelectorTextContains('.site-footer', 'Our Station Address');
+        self::assertSelectorNotExists('img.home-mic');
+        self::assertStringNotContainsString('home-mic.png', (string) $client->getResponse()->getContent());
+        self::assertSelectorTextContains('.home-stage__kicker', 'On the air now');
         self::assertGreaterThan(0, $crawler->filter('a[href="/schedule"]')->count());
+    }
+
+    public function testRibbonExperimentRendersTheAnimatedCanvas(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/ribbon');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('ribbon-wave');
+        self::assertSelectorExists('script[src*="ribbon_wave"]');
     }
 
     public function testOnAirTeamListsCurrentHosts(): void
@@ -47,7 +77,7 @@ final class StationControllerTest extends WebTestCase
     {
         $client = static::createClient();
 
-        foreach (['/schedule', '/team', '/about', '/contact'] as $path) {
+        foreach (['/schedule', '/team', '/about', '/contact', '/news'] as $path) {
             $client->request('GET', $path);
             self::assertResponseIsSuccessful($path);
         }
@@ -55,7 +85,7 @@ final class StationControllerTest extends WebTestCase
         $client->request('GET', '/about');
         self::assertSelectorTextContains('h1', 'Dumaguete’s station for music and public service');
         self::assertSelectorTextContains('body', '91.7');
-        self::assertSelectorTextContains('body', 'Two friends, one station');
+        self::assertSelectorTextContains('body', 'Gold Label Broadcasting System');
         self::assertSelectorTextContains('body', 'Danilo B. Dy');
         self::assertSelectorTextContains('body', 'Operation Tabang');
         self::assertStringNotContainsString('Power Musikainan', (string) $client->getResponse()->getContent());
@@ -81,6 +111,16 @@ final class StationControllerTest extends WebTestCase
         self::assertStringContainsString(rawurlencode('/live/'), $payload['facebookLive']['embedUrl']);
     }
 
+    private function migrateDatabase(): void
+    {
+        $application = new Application(self::getContainer()->get('kernel'));
+        $application->setAutoExit(false);
+        $application->run(new ArrayInput([
+            'command' => 'doctrine:migrations:migrate',
+            '--no-interaction' => true,
+        ]), new NullOutput());
+    }
+
     private function allowFacebookLiveOnHomepage(): void
     {
         try {
@@ -101,6 +141,22 @@ final class StationControllerTest extends WebTestCase
         }
     }
 
+    public function testPublicPagesSendSecurityHeaders(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/contact');
+
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('X-Frame-Options', 'SAMEORIGIN');
+        self::assertResponseHeaderSame('X-Content-Type-Options', 'nosniff');
+        self::assertResponseHeaderSame('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $csp = (string) $client->getResponse()->headers->get('Content-Security-Policy');
+        self::assertStringContainsString("frame-ancestors 'self'", $csp);
+        self::assertStringContainsString('wss://ws.embedvid.io', $csp);
+        self::assertStringContainsString('https://connect.facebook.net', $csp);
+        self::assertFalse($client->getResponse()->headers->has('X-Powered-By'));
+    }
+
     public function testContactFormRejectsEmptySubmission(): void
     {
         $client = static::createClient();
@@ -118,6 +174,8 @@ final class StationControllerTest extends WebTestCase
     public function testContactFormSendsAValidRequest(): void
     {
         $client = static::createClient();
+        $this->migrateDatabase();
+        self::getContainer()->get('cache.rate_limiter')->clear();
         $crawler = $client->request('GET', '/contact');
         self::assertSelectorNotExists('select[name="contact[subject]"]');
         $form = $crawler->selectButton('Send advertising inquiry')->form([

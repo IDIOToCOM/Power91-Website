@@ -11,6 +11,8 @@ use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\File;
 
@@ -19,13 +21,14 @@ final class LostFoundItemType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('kind', ChoiceType::class, [
-                'label' => 'Listing type',
+            ->add('status', ChoiceType::class, [
+                'label' => 'Status',
                 'choices' => [
-                    'LOST' => 'lost',
-                    'TURNED IN AT THE STATION' => 'found',
+                    'LOST' => LostFoundItem::STATUS_ACTIVE,
+                    'TURNED IN AT THE STATION' => LostFoundItem::STATUS_PICKUP,
+                    'Archived' => LostFoundItem::STATUS_ARCHIVED,
                 ],
-                'help' => 'LOST means the station does not have the item. TURNED IN AT THE STATION means it is in your custody.',
+                'help' => 'LOST means the station does not have the item. TURNED IN AT THE STATION means it is in your custody. Archived removes the listing from the site.',
             ])
             ->add('category', ChoiceType::class, [
                 'label' => 'Category',
@@ -33,7 +36,12 @@ final class LostFoundItemType extends AbstractType
             ])
             ->add('title', TextType::class, [
                 'label' => 'Title',
-                'help' => 'English or Bisaya. Do not put the caller’s phone or full name here.',
+                'help' => 'English or Bisaya. Do not put the caller’s phone here.',
+            ])
+            ->add('name', TextType::class, [
+                'label' => 'Name',
+                'required' => false,
+                'help' => 'Optional. Leave blank if no name was given.',
             ])
             ->add('description', TextareaType::class, [
                 'label' => 'Description',
@@ -58,16 +66,25 @@ final class LostFoundItemType extends AbstractType
                 'label' => 'Date reported to the station',
                 'widget' => 'single_text',
             ])
-            ->add('status', ChoiceType::class, [
-                'label' => 'Status',
-                'choices' => [
-                    'LOST' => LostFoundItem::STATUS_ACTIVE,
-                    'TURNED IN AT THE STATION' => LostFoundItem::STATUS_PICKUP,
-                    'Archived' => LostFoundItem::STATUS_ARCHIVED,
-                ],
-                'help' => 'LOST and TURNED IN AT THE STATION appear on the public page. Archived removes the listing from the site.',
-            ])
         ;
+
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event): void {
+            $item = $event->getData();
+            if (!$item instanceof LostFoundItem || LostFoundItem::STATUS_ARCHIVED === $item->getStatus()) {
+                return;
+            }
+
+            $item->setStatus($item->showsPickupStatus() ? LostFoundItem::STATUS_PICKUP : LostFoundItem::STATUS_ACTIVE);
+        });
+
+        $builder->addEventListener(FormEvents::POST_SUBMIT, static function (FormEvent $event): void {
+            $item = $event->getData();
+            if (!$item instanceof LostFoundItem || LostFoundItem::STATUS_ARCHIVED === $item->getStatus()) {
+                return;
+            }
+
+            $item->setKind(LostFoundItem::STATUS_PICKUP === $item->getStatus() ? 'found' : 'lost');
+        });
     }
 
     public function configureOptions(OptionsResolver $resolver): void

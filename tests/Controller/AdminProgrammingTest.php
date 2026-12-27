@@ -32,6 +32,31 @@ final class AdminProgrammingTest extends WebTestCase
         self::assertSame('studio@power91.local', $client->getCrawler()->filter('input[name="username"]')->attr('value'));
     }
 
+    public function testRepeatedWrongPasswordsAreThrottled(): void
+    {
+        $client = static::createClient();
+        $this->prepareDatabase();
+        self::getContainer()->get('cache.rate_limiter')->clear();
+
+        for ($i = 0; $i < 5; ++$i) {
+            $crawler = $client->request('GET', '/admin-panel');
+            $client->submit($crawler->selectButton('Sign in')->form([
+                'username' => 'studio@power91.local',
+                'password' => 'wrong-password',
+            ]));
+            self::assertResponseRedirects('/admin-panel');
+        }
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'studio@power91.local',
+            'password' => 'ChangeMeAdmin91',
+        ]));
+        self::assertResponseRedirects('/admin-panel');
+        $client->followRedirect();
+        self::assertSelectorTextContains('.login-error', 'Too many sign-in attempts');
+    }
+
     public function testAdminCanChangeTheTeamAndSchedule(): void
     {
         $client = static::createClient();
@@ -125,6 +150,7 @@ final class AdminProgrammingTest extends WebTestCase
             'command' => 'doctrine:migrations:migrate',
             '--no-interaction' => true,
         ]), new NullOutput());
+        self::getContainer()->get('cache.rate_limiter')->clear();
 
         $users = self::getContainer()->get(UserRepository::class);
         if ($users->findOneByUsername('studio@power91.local') instanceof User) {

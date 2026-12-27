@@ -10,6 +10,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -97,8 +98,16 @@ final class AdminNewsController extends AbstractController
             /** @var UploadedFile|null $upload */
             $upload = $form->get('imageFile')->getData();
             if ($upload instanceof UploadedFile) {
+                try {
+                    $stored = $this->uploader->store($upload);
+                } catch (FileException $exception) {
+                    $form->get('imageFile')->addError(new FormError($exception->getMessage()));
+
+                    return $this->formResponse($form, $heading, $item, Response::HTTP_UNPROCESSABLE_ENTITY);
+                }
+
                 $this->uploader->remove($item->getImagePath());
-                $item->setImagePath($this->uploader->store($upload));
+                $item->setImagePath($stored);
             } elseif ($imageRequired && null === $item->getImagePath()) {
                 $form->get('imageFile')->addError(new \Symfony\Component\Form\FormError('Upload a cover photo for this story.'));
 

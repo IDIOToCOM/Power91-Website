@@ -129,8 +129,8 @@ final class AdminAccountController extends AbstractController
 
         $password = (string) $form->get('password')->getData();
         $confirm = (string) $form->get('confirmPassword')->getData();
-        if ('' !== $password && strlen($password) < 4) {
-            $form->get('password')->addError(new FormError('Use at least 4 characters.'));
+        if ('' !== $password && mb_strlen($password) < 12) {
+            $form->get('password')->addError(new FormError('Use at least 12 characters.'));
 
             return false;
         }

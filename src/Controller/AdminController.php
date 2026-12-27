@@ -3,12 +3,14 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Repository\ContactInquiryRepository;
 use App\Station\StationBoard;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
+use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
@@ -17,6 +19,7 @@ final class AdminController extends AbstractController
     public function __construct(
         private readonly AdminView $adminView,
         private readonly StationBoard $board,
+        private readonly ContactInquiryRepository $inquiries,
     ) {
     }
 
@@ -33,6 +36,8 @@ final class AdminController extends AbstractController
             $errorMessage = $authError->getMessage();
         } elseif ($authError instanceof InvalidCsrfTokenException) {
             $errorMessage = 'The sign-in page expired. Refresh this page and try again.';
+        } elseif ($authError instanceof TooManyLoginAttemptsAuthenticationException) {
+            $errorMessage = 'Too many sign-in attempts. Wait a few minutes and try again.';
         } else {
             $errorMessage = 'Username or password is not correct.';
         }
@@ -50,7 +55,9 @@ final class AdminController extends AbstractController
     #[IsGranted('ROLE_STAFF')]
     public function dashboard(): Response
     {
-        return $this->board('admin/dashboard.html.twig', 'overview');
+        return $this->board('admin/dashboard.html.twig', 'overview', [
+            'recentInquiries' => $this->inquiries->findLatest(5),
+        ]);
     }
 
     #[Route('/admin-panel/schedule', name: 'admin_schedule', methods: ['GET'])]

@@ -25,6 +25,8 @@ final class FacebookManualVideoController extends AbstractController
             throw $this->createNotFoundException('No manual video is available.');
         }
 
+        set_time_limit(0);
+
         $headers = ['User-Agent' => 'Mozilla/5.0'];
         $range = $request->headers->get('Range');
         if (\is_string($range) && '' !== $range) {
@@ -34,7 +36,8 @@ final class FacebookManualVideoController extends AbstractController
         $remote = $this->httpClient->request('GET', $source, [
             'buffer' => false,
             'headers' => $headers,
-            'timeout' => 30,
+            'timeout' => 15,
+            'max_duration' => 0,
         ]);
 
         $status = $remote->getStatusCode();

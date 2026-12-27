@@ -7,9 +7,8 @@ export default class extends Controller {
         'lightboxImage',
         'status',
         'statusLocal',
-        'reference',
-        'kind',
-        'category',
+        'name',
+        'owner',
         'title',
         'date',
         'description',
@@ -160,14 +159,12 @@ export default class extends Controller {
         if (this.hasStatusLocalTarget) {
             this.statusLocalTarget.textContent = statusLocal;
         }
-        if (this.hasReferenceTarget) {
-            this.referenceTarget.textContent = card.dataset.reference || '';
+        const name = card.dataset.name || '';
+        if (this.hasNameTarget) {
+            this.nameTarget.textContent = name;
         }
-        if (this.hasKindTarget) {
-            this.kindTarget.textContent = card.dataset.kind || '';
-        }
-        if (this.hasCategoryTarget) {
-            this.categoryTarget.textContent = card.dataset.category || '';
+        if (this.hasOwnerTarget) {
+            this.ownerTarget.hidden = name === '';
         }
         if (this.hasTitleTarget) {
             this.titleTarget.textContent = card.dataset.title || '';
@@ -195,9 +192,9 @@ export default class extends Controller {
 
         if (this.hasPlaceholderTarget) {
             this.placeholderTarget.hidden = hasPhoto;
-            const label = this.placeholderTarget.querySelector('[data-lf-placeholder-ref]');
+            const label = this.placeholderTarget.querySelector('[data-lf-placeholder-label]');
             if (label) {
-                label.textContent = card.dataset.reference || '';
+                label.textContent = card.dataset.category || '';
             }
         }
         if (this.hasPhotoTarget) {

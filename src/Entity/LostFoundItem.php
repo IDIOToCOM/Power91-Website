@@ -35,6 +35,10 @@ class LostFoundItem
     #[Assert\Length(max: 180)]
     private string $title = '';
 
+    #[ORM\Column(length: 180, nullable: true)]
+    #[Assert\Length(max: 180)]
+    private ?string $name = null;
+
     #[ORM\Column(type: Types::TEXT)]
     private string $description = '';
 
@@ -60,11 +64,6 @@ class LostFoundItem
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function reference(): string
-    {
-        return sprintf('LF-%04d', $this->id ?? 0);
     }
 
     public function getKind(): string
@@ -95,6 +94,17 @@ class LostFoundItem
     public function setTitle(?string $title): void
     {
         $this->title = trim($title ?? '');
+    }
+
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+    public function setName(?string $name): void
+    {
+        $name = trim($name ?? '');
+        $this->name = '' === $name ? null : $name;
     }
 
     public function getDescription(): string

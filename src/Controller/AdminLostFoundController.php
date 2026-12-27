@@ -8,6 +8,8 @@ use App\Repository\LostFoundRepository;
 use App\Station\LostFoundPhotoUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -69,8 +71,24 @@ final class AdminLostFoundController extends AbstractController
             /** @var UploadedFile|null $upload */
             $upload = $form->get('imageFile')->getData();
             if ($upload instanceof UploadedFile) {
+                try {
+                    $stored = $this->uploader->store($upload);
+                } catch (FileException $exception) {
+                    $form->get('imageFile')->addError(new FormError($exception->getMessage()));
+
+                    $response = $this->adminView->render('admin/lost_found_form.html.twig', 'lost_found', [
+                        'heading' => $heading,
+                        'form' => $form->createView(),
+                        'item' => $item,
+                        'cancelPath' => $this->generateUrl('admin_lost_found'),
+                    ]);
+                    $response->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY);
+
+                    return $response;
+                }
+
                 $this->uploader->remove($item->getImagePath());
-                $item->setImagePath($this->uploader->store($upload));
+                $item->setImagePath($stored);
             }
 
             $this->entityManager->persist($item);

@@ -181,11 +181,11 @@ body.admin-shell p {
     text-decoration: none;
     display: flex;
     align-items: center;
-    min-height: 2.75rem;
-    padding: 0.55rem 0.8rem;
+    min-height: 3rem;
+    padding: 0.65rem 0.85rem;
     border-radius: var(--admin-radius-sm);
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 1.15rem;
     line-height: 1.2;
     border: 1px solid transparent;
     transition: background var(--admin-ease), color var(--admin-ease), border-color var(--admin-ease);

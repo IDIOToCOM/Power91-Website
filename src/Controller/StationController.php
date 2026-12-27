@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Repository\StationNewsRepository;
 use App\Station\FacebookLiveLookup;
 use App\Station\FacebookManualVideo;
 use App\Station\StationBoard;
@@ -18,7 +17,6 @@ final class StationController extends AbstractController
     public function __construct(
         private readonly StationCatalog $catalog,
         private readonly StationBoard $board,
-        private readonly StationNewsRepository $news,
         private readonly FacebookLiveLookup $facebookLive,
         private readonly FacebookManualVideo $manualVideo,
         #[Autowire('%env(RADIO_STREAM_URL)%')]
@@ -32,18 +30,16 @@ final class StationController extends AbstractController
     ) {
     }
 
+    #[Route('/ribbon', name: 'ribbon_experiment', methods: ['GET'])]
+    public function ribbon(): Response
+    {
+        return $this->render('station/ribbon.html.twig');
+    }
+
     #[Route('/', name: 'home', methods: ['GET'])]
     public function home(): Response
     {
-        $now = $this->catalog->now();
-        $stories = $this->news->findForHomepage($now);
-
         return $this->render('station/home.html.twig', $this->playerContext() + [
-            'shows' => $this->catalog->featuredShows(),
-            'todaySlots' => $this->board->slotsForWeekday((int) $now->format('N')),
-            'coastSpots' => $this->catalog->coastSpots(),
-            'listenWays' => $this->catalog->listenWays(),
-            'stationNews' => $stories,
             'useSociablekitLive' => 'sociablekit' === strtolower(trim($this->facebookLiveHome)),
             'sociablekitEmbedId' => trim($this->sociablekitEmbedId),
             'embedvidWidgetId' => trim($this->embedvidWidgetId),
@@ -121,6 +117,7 @@ final class StationController extends AbstractController
             'facebookLiveManualEmbedUrl' => $this->facebookLive->manualPluginEmbedUrl(),
             'facebookLiveManualPermalink' => $this->facebookLive->manualPermalink(),
             'facebookManualUsesFile' => null !== $this->manualVideo->sourceUrl(),
+            'facebookManualDashVideoId' => $this->manualVideo->dashVideoId(),
             'facebookLiveHomepageHidden' => $this->facebookLive->homepageEmbedSuppressed(),
             'stationName' => StationCatalog::NAME,
             'stationTagline' => StationCatalog::TAGLINE,

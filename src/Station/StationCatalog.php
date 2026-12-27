@@ -16,7 +16,7 @@ final class StationCatalog
     public const LOGO_ASSET = 'images/power91-logo.png';
     public const FREQUENCY = '91';
     public const CITY = 'Dumaguete City, Philippines';
-    public const TAGLINE = 'Sibya anang balanse og kadangpanan sa tanan';
+    public const TAGLINE = 'SIBYA-ANANG BALANSE OG KADANGPAN SA TANAN';
     public const STUDIO_LINE = '09958703196';
     public const TEXT_LINE = '09662345392';
     public const STUDIO_ADDRESS = '3rd Floor, Dy Chiao Kiao Bldg., Gov. M. Perdices Street corner San Juan Street, Dumaguete City.';

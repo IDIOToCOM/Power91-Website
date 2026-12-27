@@ -39,8 +39,16 @@ class LostFoundRepository extends ServiceEntityRepository
             ->orderBy('item.reportedAt', 'DESC')
             ->addOrderBy('item.id', 'DESC');
 
-        if (null !== $kind) {
-            $qb->andWhere('item.kind = :kind')->setParameter('kind', $kind);
+        if ('found' === $kind) {
+            $qb
+                ->andWhere('item.status = :pickup OR item.kind = :found')
+                ->setParameter('pickup', LostFoundItem::STATUS_PICKUP)
+                ->setParameter('found', 'found');
+        } elseif ('lost' === $kind) {
+            $qb
+                ->andWhere('item.status != :pickup AND item.kind != :found')
+                ->setParameter('pickup', LostFoundItem::STATUS_PICKUP)
+                ->setParameter('found', 'found');
         }
 
         if (null !== $category) {
@@ -50,7 +58,7 @@ class LostFoundRepository extends ServiceEntityRepository
         $needle = mb_strtolower(trim($query));
         if ('' !== $needle) {
             $qb
-                ->andWhere('LOWER(item.title) LIKE :q OR LOWER(item.description) LIKE :q OR LOWER(item.area) LIKE :q OR LOWER(item.category) LIKE :q')
+                ->andWhere('LOWER(item.title) LIKE :q OR LOWER(item.name) LIKE :q OR LOWER(item.description) LIKE :q OR LOWER(item.area) LIKE :q OR LOWER(item.category) LIKE :q')
                 ->setParameter('q', '%'.$needle.'%');
         }
 

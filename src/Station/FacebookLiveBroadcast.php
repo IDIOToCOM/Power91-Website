@@ -32,6 +32,11 @@ final readonly class FacebookLiveBroadcast
     public static function permalinkFrom(string $url): ?string
     {
         $url = trim(html_entity_decode($url, \ENT_QUOTES));
+        $host = parse_url($url, \PHP_URL_HOST);
+        if (!FacebookHost::isPageHost(\is_string($host) ? $host : null)) {
+            return null;
+        }
+
         if (1 === preg_match('~facebook\.com/([^/?#]+)/videos/(\d+)~', $url, $match)) {
             return 'https://www.facebook.com/'.$match[1].'/videos/'.$match[2].'/';
         }
