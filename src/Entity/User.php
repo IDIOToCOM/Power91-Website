@@ -45,7 +45,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setUsername(string $username): void
     {
-        $this->username = strtolower(trim($username));
+        $this->username = trim($username);
     }
 
     public function getRole(): string

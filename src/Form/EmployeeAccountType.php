@@ -26,7 +26,7 @@ final class EmployeeAccountType extends AbstractType
         $builder
             ->add('username', TextType::class, [
                 'label' => 'Username',
-                'help' => 'This is the name they will type to sign in. It is saved in lowercase. Example: news.desk',
+                'help' => 'This is the name they will type to sign in. Capital letters must match. Example: News.Desk',
                 'constraints' => [new NotBlank(), new Length(max: 180)],
                 'attr' => ['autocomplete' => 'username'],
             ])

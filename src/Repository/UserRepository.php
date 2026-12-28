@@ -18,7 +18,7 @@ class UserRepository extends ServiceEntityRepository
 
     public function findOneByUsername(string $username): ?User
     {
-        return $this->findOneBy(['username' => strtolower(trim($username))]);
+        return $this->findOneBy(['username' => trim($username)]);
     }
 
     /**

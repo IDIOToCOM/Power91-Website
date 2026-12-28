@@ -126,7 +126,7 @@ final class AdminAccountController extends AbstractController
 
     private function applyAccount(FormInterface $form, User $account, bool $creating): bool
     {
-        $username = strtolower(trim((string) $form->get('username')->getData()));
+        $username = trim((string) $form->get('username')->getData());
         $existing = $this->users->findOneByUsername($username);
         if ($existing instanceof User && $existing->getId() !== $account->getId()) {
             $form->get('username')->addError(new FormError('That username is already in use.'));

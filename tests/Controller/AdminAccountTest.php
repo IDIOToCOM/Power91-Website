@@ -26,8 +26,8 @@ final class AdminAccountTest extends WebTestCase
 
         $crawler = $client->request('GET', '/admin-panel/accounts/new');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.admin-account-help', 'at least 12 characters');
-        self::assertSelectorTextContains('.admin-account-help', 'Confirm password');
+        self::assertSelectorTextContains('#employee_account_username_help', 'Capital letters must match');
+        self::assertSelectorTextContains('#employee_account_password_help', 'at least 12 characters');
         $client->submit($crawler->selectButton('Save account')->form([
             'employee_account[username]' => 'board.helper',
             'employee_account[password]' => 'HelperPass91',
@@ -91,6 +91,72 @@ final class AdminAccountTest extends WebTestCase
         self::assertSelectorTextNotContains('table', 'short.pass');
     }
 
+    public function testUsernameKeepsCapitalLettersAndMustMatchAtSignIn(): void
+    {
+        $client = static::createClient();
+        $this->prepareDatabase();
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'studio@power91.local',
+            'password' => 'ChangeMeAdmin91',
+        ]));
+
+        $crawler = $client->request('GET', '/admin-panel/accounts/new');
+        $client->submit($crawler->selectButton('Save account')->form([
+            'employee_account[username]' => 'News.Desk',
+            'employee_account[password]' => 'NewsDeskPass91',
+            'employee_account[confirmPassword]' => 'NewsDeskPass91',
+        ]));
+        self::assertResponseRedirects('/admin-panel/accounts');
+        $client->followRedirect();
+        self::assertSelectorTextContains('table', 'News.Desk');
+        self::assertSelectorTextNotContains('table', 'news.desk');
+
+        $client->submit($client->getCrawler()->selectButton('Log out')->form());
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'news.desk',
+            'password' => 'NewsDeskPass91',
+        ]));
+        self::assertResponseRedirects('/admin-panel');
+        $client->followRedirect();
+        self::assertSelectorTextContains('.login-error', 'Username or password is not correct.');
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'News.Desk',
+            'password' => 'NewsDeskPass91',
+        ]));
+        self::assertResponseRedirects('/admin-panel/dashboard');
+        $client->followRedirect();
+        $client->submit($client->getCrawler()->selectButton('Log out')->form());
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'studio@power91.local',
+            'password' => 'ChangeMeAdmin91',
+        ]));
+        $crawler = $client->request('GET', '/admin-panel/accounts/new');
+        $client->submit($crawler->selectButton('Save account')->form([
+            'employee_account[username]' => 'news.desk',
+            'employee_account[password]' => 'NewsDeskPass91',
+            'employee_account[confirmPassword]' => 'NewsDeskPass91',
+        ]));
+        self::assertResponseRedirects('/admin-panel/accounts');
+        $client->followRedirect();
+        self::assertSelectorTextContains('table', 'News.Desk');
+        self::assertSelectorTextContains('table', 'news.desk');
+
+        $crawler = $client->request('GET', '/admin-panel/accounts');
+        $client->submit($crawler->filter('tr')->reduce(static fn ($row): bool => str_contains($row->text(), 'News.Desk'))->selectButton('Delete')->form());
+        self::assertResponseRedirects('/admin-panel/accounts');
+        $crawler = $client->request('GET', '/admin-panel/accounts');
+        $client->submit($crawler->filter('tr')->reduce(static fn ($row): bool => str_contains($row->text(), 'news.desk'))->selectButton('Delete')->form());
+        self::assertResponseRedirects('/admin-panel/accounts');
+    }
+
     public function testEmployeeCannotSeeOrOpenManageUsers(): void
     {
         $client = static::createClient();
@@ -124,11 +190,13 @@ final class AdminAccountTest extends WebTestCase
 
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $users = self::getContainer()->get(UserRepository::class);
-        $helper = $users->findOneByUsername('board.helper');
-        if ($helper instanceof User) {
-            $em->remove($helper);
-            $em->flush();
+        foreach (['board.helper', 'News.Desk', 'news.desk'] as $username) {
+            $helper = $users->findOneByUsername($username);
+            if ($helper instanceof User) {
+                $em->remove($helper);
+            }
         }
+        $em->flush();
 
         if ($users->findOneByUsername('studio@power91.local') instanceof User) {
             return;

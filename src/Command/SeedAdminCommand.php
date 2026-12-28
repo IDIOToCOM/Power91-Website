@@ -31,7 +31,7 @@ final class SeedAdminCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $username = strtolower(trim($this->username));
+        $username = trim($this->username);
 
         if ('' === $username || '' === $this->plainPassword) {
             $io->error('ADMIN_USERNAME and ADMIN_PASSWORD must be set.');
