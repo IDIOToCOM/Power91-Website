@@ -6,7 +6,7 @@
     <header class="admin-top">
         <div>
             <h1>{{ heading }}</h1>
-            <p>{% if passwordRequired %}Create a studio login for someone who will add news, Lost &amp; Found, or other station updates.{% else %}Change this account’s username, or set a new password.{% endif %}</p>
+            <p>{% if passwordRequired %}Create a studio login for someone who will add news, Lost &amp; Found, or other station updates.{% elseif requireCurrentPassword %}Change your username, or set a new password. Enter your current password to set a new one.{% else %}Change this account’s username, or set a new password.{% endif %}</p>
         </div>
     </header>
     <article class="admin-panel admin-form-panel">
@@ -18,6 +18,9 @@
             <fieldset class="admin-form-section">
                 <legend>Account</legend>
                 {{ form_row(accountForm.username) }}
+                {% if accountForm.currentPassword is defined %}
+                    {{ form_row(accountForm.currentPassword) }}
+                {% endif %}
                 {{ form_row(accountForm.password) }}
                 {{ form_row(accountForm.confirmPassword) }}
             </fieldset>

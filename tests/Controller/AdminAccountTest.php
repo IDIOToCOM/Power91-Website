@@ -157,6 +157,91 @@ final class AdminAccountTest extends WebTestCase
         self::assertResponseRedirects('/admin-panel/accounts');
     }
 
+    public function testAdminMustEnterTheCurrentPasswordToChangeTheirOwnPassword(): void
+    {
+        $client = static::createClient();
+        $this->prepareDatabase();
+        $this->ensureEmployee();
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'studio@power91.local',
+            'password' => 'ChangeMeAdmin91',
+        ]));
+
+        $admin = self::getContainer()->get(UserRepository::class)->findOneByUsername('studio@power91.local');
+        self::assertInstanceOf(User::class, $admin);
+        $crawler = $client->request('GET', '/admin-panel/accounts/'.$admin->getId().'/edit');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('#employee_account_currentPassword');
+        self::assertSelectorTextContains('#employee_account_currentPassword_help', 'required when you change your own password');
+
+        $client->submit($crawler->selectButton('Save account')->form([
+            'employee_account[username]' => 'studio@power91.local',
+            'employee_account[currentPassword]' => 'WrongPassword91',
+            'employee_account[password]' => 'NewAdminPass91',
+            'employee_account[confirmPassword]' => 'NewAdminPass91',
+        ]));
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.admin-field__errors', 'Current password is not correct.');
+
+        $client->submit($client->getCrawler()->selectButton('Save account')->form([
+            'employee_account[username]' => 'studio@power91.local',
+            'employee_account[currentPassword]' => '',
+            'employee_account[password]' => 'NewAdminPass91',
+            'employee_account[confirmPassword]' => 'NewAdminPass91',
+        ]));
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.admin-field__errors', 'Enter your current password.');
+
+        $helper = self::getContainer()->get(UserRepository::class)->findOneByUsername('board.helper');
+        self::assertInstanceOf(User::class, $helper);
+        $crawler = $client->request('GET', '/admin-panel/accounts/'.$helper->getId().'/edit');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('#employee_account_currentPassword');
+        $client->submit($crawler->selectButton('Save account')->form([
+            'employee_account[username]' => 'board.helper',
+            'employee_account[password]' => 'HelperReset91',
+            'employee_account[confirmPassword]' => 'HelperReset91',
+        ]));
+        self::assertResponseRedirects('/admin-panel/accounts');
+
+        $crawler = $client->request('GET', '/admin-panel/accounts/'.$admin->getId().'/edit');
+        $client->submit($crawler->selectButton('Save account')->form([
+            'employee_account[username]' => 'studio@power91.local',
+            'employee_account[currentPassword]' => 'ChangeMeAdmin91',
+            'employee_account[password]' => 'NewAdminPass91',
+            'employee_account[confirmPassword]' => 'NewAdminPass91',
+        ]));
+        self::assertResponseRedirects('/admin-panel/accounts');
+        $client->followRedirect();
+
+        $client->submit($client->getCrawler()->selectButton('Log out')->form());
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'studio@power91.local',
+            'password' => 'ChangeMeAdmin91',
+        ]));
+        self::assertResponseRedirects('/admin-panel');
+        $client->followRedirect();
+        self::assertSelectorTextContains('.login-error', 'Username or password is not correct.');
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'studio@power91.local',
+            'password' => 'NewAdminPass91',
+        ]));
+        self::assertResponseRedirects('/admin-panel/dashboard');
+
+        $this->restoreAdminPassword();
+        $helper = self::getContainer()->get(UserRepository::class)->findOneByUsername('board.helper');
+        if ($helper instanceof User) {
+            $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
+            $helper->setPassword($hasher->hashPassword($helper, 'HelperPass91'));
+            self::getContainer()->get(EntityManagerInterface::class)->flush();
+        }
+    }
+
     public function testEmployeeCannotSeeOrOpenManageUsers(): void
     {
         $client = static::createClient();
@@ -198,13 +283,17 @@ final class AdminAccountTest extends WebTestCase
         }
         $em->flush();
 
-        if ($users->findOneByUsername('studio@power91.local') instanceof User) {
-            return;
-        }
+        $this->restoreAdminPassword();
+    }
 
-        $user = new User();
+    private function restoreAdminPassword(): void
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $users = self::getContainer()->get(UserRepository::class);
+        $user = $users->findOneByUsername('studio@power91.local') ?? new User();
         $user->setUsername('studio@power91.local');
         $user->setRole(User::ROLE_ADMIN);
+        $user->setSuspended(false);
         $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
         $user->setPassword($hasher->hashPassword($user, 'ChangeMeAdmin91'));
         $em->persist($user);

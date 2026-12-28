@@ -15,6 +15,7 @@ final class EmployeeAccountType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $passwordRequired = (bool) $options['password_required'];
+        $requireCurrentPassword = (bool) $options['require_current_password'];
         $passwordConstraints = $passwordRequired
             ? [new NotBlank(), new Length(min: 12, minMessage: 'Use at least 12 characters.')]
             : [];
@@ -29,7 +30,19 @@ final class EmployeeAccountType extends AbstractType
                 'help' => 'This is the name they will type to sign in. Capital letters must match. Example: News.Desk',
                 'constraints' => [new NotBlank(), new Length(max: 180)],
                 'attr' => ['autocomplete' => 'username'],
-            ])
+            ]);
+
+        if ($requireCurrentPassword) {
+            $builder->add('currentPassword', PasswordType::class, [
+                'label' => 'Current password',
+                'mapped' => false,
+                'required' => false,
+                'help' => 'Enter the password you use now. This is required when you change your own password.',
+                'attr' => ['autocomplete' => 'current-password'],
+            ]);
+        }
+
+        $builder
             ->add('password', PasswordType::class, [
                 'label' => $passwordRequired ? 'Password' : 'New password',
                 'mapped' => false,
@@ -53,7 +66,9 @@ final class EmployeeAccountType extends AbstractType
     {
         $resolver->setDefaults([
             'password_required' => true,
+            'require_current_password' => false,
         ]);
         $resolver->setAllowedTypes('password_required', 'bool');
+        $resolver->setAllowedTypes('require_current_password', 'bool');
     }
 }

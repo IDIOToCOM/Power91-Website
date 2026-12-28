@@ -42,7 +42,7 @@ final class AdminAccountController extends AbstractController
         $form = $this->createForm(EmployeeAccountType::class);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid() && $this->applyAccount($form, $account, true)) {
+        if ($form->isSubmitted() && $form->isValid() && $this->applyAccount($form, $account, true, false)) {
             $this->entityManager->persist($account);
             $this->entityManager->flush();
             $this->addFlash('success', 'Employee account created.');
@@ -50,7 +50,7 @@ final class AdminAccountController extends AbstractController
             return $this->redirectToRoute('admin_accounts');
         }
 
-        return $this->accountFormResponse($form, 'New employee', true);
+        return $this->accountFormResponse($form, 'New employee', true, false);
     }
 
     #[Route('/admin-panel/accounts/{id}/edit', name: 'admin_account_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
@@ -60,19 +60,21 @@ final class AdminAccountController extends AbstractController
             throw $this->createNotFoundException();
         }
 
+        $requireCurrentPassword = $this->isCurrentUser($account);
         $form = $this->createForm(EmployeeAccountType::class, ['username' => $account->getUsername()], [
             'password_required' => false,
+            'require_current_password' => $requireCurrentPassword,
         ]);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid() && $this->applyAccount($form, $account, false)) {
+        if ($form->isSubmitted() && $form->isValid() && $this->applyAccount($form, $account, false, $requireCurrentPassword)) {
             $this->entityManager->flush();
             $this->addFlash('success', 'Account updated.');
 
             return $this->redirectToRoute('admin_accounts');
         }
 
-        return $this->accountFormResponse($form, 'Edit account', false);
+        return $this->accountFormResponse($form, 'Edit account', false, $requireCurrentPassword);
     }
 
     #[Route('/admin-panel/accounts/{id}/suspend', name: 'admin_account_suspend', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -109,13 +111,14 @@ final class AdminAccountController extends AbstractController
         return $this->redirectToRoute('admin_accounts');
     }
 
-    private function accountFormResponse(FormInterface $form, string $heading, bool $passwordRequired): Response
+    private function accountFormResponse(FormInterface $form, string $heading, bool $passwordRequired, bool $requireCurrentPassword): Response
     {
         $response = $this->adminView->render('admin/account_form.html.twig', 'accounts', [
             'heading' => $heading,
             'accountForm' => $form->createView(),
             'cancelPath' => $this->generateUrl('admin_accounts'),
             'passwordRequired' => $passwordRequired,
+            'requireCurrentPassword' => $requireCurrentPassword,
         ]);
         if ($form->isSubmitted()) {
             $response->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY);
@@ -124,7 +127,7 @@ final class AdminAccountController extends AbstractController
         return $response;
     }
 
-    private function applyAccount(FormInterface $form, User $account, bool $creating): bool
+    private function applyAccount(FormInterface $form, User $account, bool $creating, bool $requireCurrentPassword): bool
     {
         $username = trim((string) $form->get('username')->getData());
         $existing = $this->users->findOneByUsername($username);
@@ -136,6 +139,19 @@ final class AdminAccountController extends AbstractController
 
         $password = (string) $form->get('password')->getData();
         $confirm = (string) $form->get('confirmPassword')->getData();
+        if ($requireCurrentPassword && '' !== $password) {
+            $currentPassword = (string) $form->get('currentPassword')->getData();
+            if ('' === $currentPassword) {
+                $form->get('currentPassword')->addError(new FormError('Enter your current password.'));
+
+                return false;
+            }
+            if (!$this->passwordHasher->isPasswordValid($account, $currentPassword)) {
+                $form->get('currentPassword')->addError(new FormError('Current password is not correct.'));
+
+                return false;
+            }
+        }
         if ('' !== $password && mb_strlen($password) < 12) {
             $form->get('password')->addError(new FormError('Use at least 12 characters.'));
 
