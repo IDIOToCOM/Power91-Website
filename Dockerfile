@@ -102,6 +102,7 @@ RUN if [ ! -f .env ]; then \
 			'CONTACT_ADS_INBOX=noreply@localhost' \
 			'FACEBOOK_LIVE_SOURCE=page' \
 			'FACEBOOK_LIVE_HOME=native' \
+			'EMBEDVID_WIDGET_ID=01a2a6ec-a12c-7e6e-9a7d-c917e3fa5bb0' \
 			'FACEBOOK_DEMO_LIVE=0' \
 			'ADMIN_USERNAME=build' \
 			'ADMIN_PASSWORD=build-time-placeholder' \

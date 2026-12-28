@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/team.css') }}?v=2.8">
+    <link rel="stylesheet" href="{{ asset('styles/team.css') }}?v=2.9">
 {% endblock %}
 
 {% block title %}{{ host.name }} — On-air Team — Power 91{% endblock %}
@@ -21,7 +21,13 @@
                             <img src="{{ asset(host.photoPath) }}" alt="{{ host.name }}">
                         </div>
                     {% else %}
-                        <span class="avatar avatar--lg" style="--accent: {{ host.accent }}">{{ host.initials }}</span>
+                        {% set callSign = host.initials|trim %}
+                        {% set callSignParts = callSign|split(' ')|filter(part => part != '') %}
+                        <span class="avatar avatar--lg{{ callSign|length > 3 or callSignParts|length > 1 ? ' avatar--callsign' : '' }}" style="--accent: {{ host.accent }}">
+                            {% for part in callSignParts %}
+                                <span class="avatar__line">{{ part }}</span>
+                            {% endfor %}
+                        </span>
                     {% endif %}
                     <p class="eyebrow">{{ host.role }}</p>
                     <h1 class="host-detail__name">{{ host.name }}</h1>

@@ -142,6 +142,55 @@ final class AdminProgrammingTest extends WebTestCase
         self::assertSelectorTextNotContains('.host-grid', 'Board Tester');
     }
 
+    public function testCallSignFitsInsideTheHostAvatar(): void
+    {
+        $client = static::createClient();
+        $this->prepareDatabase();
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'studio@power91.local',
+            'password' => 'ChangeMeAdmin91',
+        ]));
+
+        $crawler = $client->request('GET', '/admin-panel/team/new');
+        $form = $crawler->selectButton('Save')->form([
+            'air_host[name]' => 'Call Sign Tester',
+            'air_host[role]' => 'Afternoon co-host',
+            'air_host[showName]' => 'The Drive Home',
+            'air_host[initials]' => 'POWER 8',
+            'air_host[cardNumber]' => '8',
+            'air_host[accent]' => '#7ec8f0',
+            'air_host[bio]' => 'Call sign avatar check.',
+        ]);
+        $client->submit($form);
+        self::assertResponseRedirects('/admin-panel/team');
+
+        $crawler = $client->request('GET', '/team');
+        self::assertResponseIsSuccessful();
+        $card = $crawler->filter('.host-card')->reduce(
+            static fn ($node): bool => str_contains($node->text(), 'Call Sign Tester'),
+        );
+        self::assertCount(1, $card);
+        self::assertSelectorExists('.avatar--callsign .avatar__line');
+        self::assertSame(['POWER', '8'], $card->filter('.avatar__line')->each(
+            static fn ($node): string => trim($node->text()),
+        ));
+
+        $client->click($card->link());
+        self::assertResponseIsSuccessful();
+        self::assertSame(['POWER', '8'], $client->getCrawler()->filter('.host-card--detail .avatar__line')->each(
+            static fn ($node): string => trim($node->text()),
+        ));
+
+        $crawler = $client->request('GET', '/admin-panel/team');
+        $adminCard = $crawler->filter('.admin-panel')->reduce(
+            static fn ($node): bool => str_contains($node->text(), 'Call Sign Tester'),
+        );
+        $client->submit($adminCard->selectButton('Remove')->form());
+        self::assertResponseRedirects('/admin-panel/team');
+    }
+
     private function prepareDatabase(): void
     {
         $application = new Application(self::getContainer()->get('kernel'));

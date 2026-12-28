@@ -36,6 +36,9 @@ final class StationCatalogTest extends TestCase
         self::assertNotSame([], $catalog->coastSpots());
         self::assertNotSame([], $catalog->listenWays());
         self::assertSame('Dumaguete City, Philippines', StationCatalog::CITY);
+        self::assertSame(StationCatalog::EMBEDVID_WIDGET_ID, StationCatalog::resolveEmbedvidWidgetId(''));
+        self::assertSame(StationCatalog::EMBEDVID_WIDGET_ID, StationCatalog::resolveEmbedvidWidgetId(StationCatalog::LAPSED_EMBEDVID_WIDGET_ID));
+        self::assertSame('custom-widget', StationCatalog::resolveEmbedvidWidgetId(' custom-widget '));
         self::assertStringContainsString('Dumaguete', StationCatalog::STUDIO_ADDRESS);
         self::assertSame(
             ['John Navarro', 'Dions Manaban', 'Ms. Jo', 'Anthony', 'Charlie'],

@@ -27,6 +27,9 @@ final class StationCatalog
      */
     public const FACEBOOK_PAGE_ID = '100063770387140';
     public const FACEBOOK_PAGE_URL = 'https://www.facebook.com/'.self::FACEBOOK_PAGE_ID;
+    /** Current Embedvid player. The previous widget is paused (lapsed) and never shows a live. */
+    public const EMBEDVID_WIDGET_ID = '01a2a6ec-a12c-7e6e-9a7d-c917e3fa5bb0';
+    public const LAPSED_EMBEDVID_WIDGET_ID = '01a25f3a-ba2d-7933-9440-1196fa7299fd';
     /**
      * Canonical video permalink (not a /share/v/ link). Facebook's player
      * can embed this; share URLs and /live often fail in an iframe.
@@ -270,5 +273,15 @@ final class StationCatalog
         }
 
         return $grid;
+    }
+
+    public static function resolveEmbedvidWidgetId(string $configured): string
+    {
+        $widgetId = trim($configured);
+        if ('' === $widgetId || self::LAPSED_EMBEDVID_WIDGET_ID === $widgetId) {
+            return self::EMBEDVID_WIDGET_ID;
+        }
+
+        return $widgetId;
     }
 }

@@ -79,6 +79,30 @@ a.host-card:hover {
     height: 6.5rem;
     font-size: 1.65rem;
     margin-bottom: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.04rem;
+    padding: 0.55rem 0.45rem;
+    overflow: hidden;
+    line-height: 1;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.host-card__main .avatar--callsign {
+    font-family: var(--display);
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.host-card__main .avatar__line {
+    display: block;
+    max-width: 100%;
+    line-height: 1;
 }
 
 .host-photo {

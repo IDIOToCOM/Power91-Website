@@ -42,7 +42,7 @@ final class StationController extends AbstractController
         return $this->render('station/home.html.twig', $this->playerContext() + [
             'useSociablekitLive' => 'sociablekit' === strtolower(trim($this->facebookLiveHome)),
             'sociablekitEmbedId' => trim($this->sociablekitEmbedId),
-            'embedvidWidgetId' => trim($this->embedvidWidgetId),
+            'embedvidWidgetId' => $this->embedvidWidgetId(),
         ]);
     }
 
@@ -129,5 +129,10 @@ final class StationController extends AbstractController
             'stationTimezone' => StationCatalog::TIMEZONE,
             'timezoneLabel' => StationCatalog::TIMEZONE_LABEL,
         ];
+    }
+
+    private function embedvidWidgetId(): string
+    {
+        return StationCatalog::resolveEmbedvidWidgetId($this->embedvidWidgetId);
     }
 }
