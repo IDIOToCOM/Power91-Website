@@ -175,23 +175,6 @@ body.page-home #main {
     display: none;
 }
 
-.home-stage__live:has(#facebook-live:not([hidden])):has(#facebook-manual) {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    height: auto;
-    padding: 40px 14px 14px;
-}
-
-.home-stage__live:has(#facebook-live:not([hidden])):has(#facebook-manual) .home-live {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 100%;
-    max-width: none;
-    height: 387px;
-}
-
 .home-stage__live .facebook-live-stage {
     width: 100%;
     height: 100%;
@@ -281,16 +264,6 @@ body.page-home #main {
         height: 100% !important;
         pointer-events: auto;
         touch-action: manipulation;
-    }
-
-    .home-stage__media:has(.home-stage__live #facebook-live:not([hidden])):has(.home-stage__live #facebook-manual),
-    .home-stage__live:has(#facebook-live:not([hidden])):has(#facebook-manual) {
-        aspect-ratio: auto;
-        height: auto;
-    }
-
-    .home-stage__live:has(#facebook-live:not([hidden])):has(#facebook-manual) .home-live {
-        height: min(84vw, 387px);
     }
 }
 

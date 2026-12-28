@@ -26,6 +26,7 @@ final class AdminLiveTest extends WebTestCase
 
         $crawler = $client->request('GET', '/admin-panel/live');
         self::assertStringNotContainsString('How the player updates', $client->getResponse()->getContent());
+        self::assertSelectorTextContains('.admin-top p', 'replaces the automatic live player');
         $client->submit($crawler->selectButton('Save')->form([
             'facebook_watch_settings[url]' => 'https://www.facebook.com/100063770387140/videos/1665201065092770/',
         ]));
@@ -33,7 +34,8 @@ final class AdminLiveTest extends WebTestCase
 
         $crawler = $client->request('GET', '/');
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('#embedvidio-01a2a6ec-a12c-7e6e-9a7d-c917e3fa5bb0');
+        self::assertSelectorNotExists('#facebook-live');
+        self::assertSelectorNotExists('#embedvidio-01a2a6ec-a12c-7e6e-9a7d-c917e3fa5bb0');
         self::assertSelectorExists('#facebook-manual');
         self::assertSelectorExists('#facebook-manual video[src*="facebook-manual-video"], #facebook-manual video[data-dash-video-id], #facebook-manual .facebook-manual-unavailable');
         self::assertSelectorNotExists('#facebook-manual iframe');

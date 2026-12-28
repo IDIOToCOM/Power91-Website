@@ -1,4 +1,42 @@
-{% if useSociablekitLive and sociablekitEmbedId %}
+{% if facebookLiveManualPermalink %}
+    <section id="facebook-manual" class="home-live">
+        <div class="facebook-live-stage">
+            <p class="home-live__label">Selected video</p>
+            <div class="facebook-live-frame facebook-manual-frame">
+                {% if facebookManualUsesFile %}
+                    <video
+                        controls
+                        autoplay
+                        muted
+                        playsinline
+                        preload="auto"
+                        src="{{ path('facebook_manual_video') }}"
+                        title="Power 91 selected video"
+                    ></video>
+                {% elseif facebookManualDashVideoId %}
+                    <video
+                        class="facebook-manual-dash"
+                        controls
+                        autoplay
+                        muted
+                        playsinline
+                        preload="auto"
+                        data-dash-video-id="{{ facebookManualDashVideoId }}"
+                        title="Power 91 selected video"
+                    ></video>
+                {% else %}
+                    <p class="facebook-manual-unavailable">
+                        This video cannot play here.
+                        <a href="{{ facebookLiveManualPermalink }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
+                    </p>
+                {% endif %}
+            </div>
+            <p class="facebook-live-caption">
+                <a href="{{ facebookLiveManualPermalink }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
+            </p>
+        </div>
+    </section>
+{% elseif useSociablekitLive and sociablekitEmbedId %}
     <section id="facebook-live" class="home-live">
         <div class="facebook-live-stage">
             <div class="sk-ww-facebook-live-video" data-embed-id="{{ sociablekitEmbedId }}"></div>
@@ -83,45 +121,6 @@
                 <a href="{{ facebookPageUrl ~ '/live/' }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
             </p>
             <a class="facebook-live-phone-play" data-live-phone-play hidden href="{{ facebookPageUrl ~ '/live/' }}" rel="noopener noreferrer" target="_blank">Play live video</a>
-        </div>
-    </section>
-{% endif %}
-{% if facebookLiveManualPermalink %}
-    <section id="facebook-manual" class="home-live">
-        <div class="facebook-live-stage">
-            <p class="home-live__label">Selected video</p>
-            <div class="facebook-live-frame facebook-manual-frame">
-                {% if facebookManualUsesFile %}
-                    <video
-                        controls
-                        autoplay
-                        muted
-                        playsinline
-                        preload="auto"
-                        src="{{ path('facebook_manual_video') }}"
-                        title="Power 91 selected video"
-                    ></video>
-                {% elseif facebookManualDashVideoId %}
-                    <video
-                        class="facebook-manual-dash"
-                        controls
-                        autoplay
-                        muted
-                        playsinline
-                        preload="auto"
-                        data-dash-video-id="{{ facebookManualDashVideoId }}"
-                        title="Power 91 selected video"
-                    ></video>
-                {% else %}
-                    <p class="facebook-manual-unavailable">
-                        This video cannot play here.
-                        <a href="{{ facebookLiveManualPermalink }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
-                    </p>
-                {% endif %}
-            </div>
-            <p class="facebook-live-caption">
-                <a href="{{ facebookLiveManualPermalink }}" rel="noopener noreferrer" target="_blank">Open on Facebook</a>
-            </p>
         </div>
     </section>
 {% endif %}
