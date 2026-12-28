@@ -18,23 +18,34 @@ final class EmployeeAccountType extends AbstractType
         $passwordConstraints = $passwordRequired
             ? [new NotBlank(), new Length(min: 12, minMessage: 'Use at least 12 characters.')]
             : [];
+        $passwordAttr = ['autocomplete' => 'new-password'];
+        if ($passwordRequired) {
+            $passwordAttr['minlength'] = 12;
+        }
 
         $builder
             ->add('username', TextType::class, [
                 'label' => 'Username',
+                'help' => 'This is the name they will type to sign in. It is saved in lowercase. Example: news.desk',
                 'constraints' => [new NotBlank(), new Length(max: 180)],
+                'attr' => ['autocomplete' => 'username'],
             ])
             ->add('password', PasswordType::class, [
                 'label' => $passwordRequired ? 'Password' : 'New password',
                 'mapped' => false,
                 'required' => $passwordRequired,
-                'help' => $passwordRequired ? null : 'Leave blank to keep the current password.',
+                'help' => $passwordRequired
+                    ? 'Use at least 12 characters. A short password of 4 to 11 characters will not be saved.'
+                    : 'Leave both password boxes blank to keep the current password. A new password needs at least 12 characters.',
                 'constraints' => $passwordConstraints,
+                'attr' => $passwordAttr,
             ])
             ->add('confirmPassword', PasswordType::class, [
                 'label' => 'Confirm password',
                 'mapped' => false,
                 'required' => $passwordRequired,
+                'help' => 'Type the same password again.',
+                'attr' => $passwordAttr,
             ]);
     }
 

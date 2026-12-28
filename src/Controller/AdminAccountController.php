@@ -50,11 +50,7 @@ final class AdminAccountController extends AbstractController
             return $this->redirectToRoute('admin_accounts');
         }
 
-        return $this->adminView->render('admin/account_form.html.twig', 'accounts', [
-            'heading' => 'New employee',
-            'accountForm' => $form->createView(),
-            'cancelPath' => $this->generateUrl('admin_accounts'),
-        ]);
+        return $this->accountFormResponse($form, 'New employee', true);
     }
 
     #[Route('/admin-panel/accounts/{id}/edit', name: 'admin_account_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
@@ -76,11 +72,7 @@ final class AdminAccountController extends AbstractController
             return $this->redirectToRoute('admin_accounts');
         }
 
-        return $this->adminView->render('admin/account_form.html.twig', 'accounts', [
-            'heading' => 'Edit account',
-            'accountForm' => $form->createView(),
-            'cancelPath' => $this->generateUrl('admin_accounts'),
-        ]);
+        return $this->accountFormResponse($form, 'Edit account', false);
     }
 
     #[Route('/admin-panel/accounts/{id}/suspend', name: 'admin_account_suspend', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -115,6 +107,21 @@ final class AdminAccountController extends AbstractController
         $this->addFlash('success', 'Account deleted.');
 
         return $this->redirectToRoute('admin_accounts');
+    }
+
+    private function accountFormResponse(FormInterface $form, string $heading, bool $passwordRequired): Response
+    {
+        $response = $this->adminView->render('admin/account_form.html.twig', 'accounts', [
+            'heading' => $heading,
+            'accountForm' => $form->createView(),
+            'cancelPath' => $this->generateUrl('admin_accounts'),
+            'passwordRequired' => $passwordRequired,
+        ]);
+        if ($form->isSubmitted()) {
+            $response->setStatusCode(Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        return $response;
     }
 
     private function applyAccount(FormInterface $form, User $account, bool $creating): bool

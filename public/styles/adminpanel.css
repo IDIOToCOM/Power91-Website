@@ -335,6 +335,46 @@
     margin-top: 0.75rem;
 }
 
+.admin-account-help {
+    margin: 0 0 1.1rem;
+    padding: 0.9rem 1rem 0.9rem 1.7rem;
+    border: 1px solid rgba(15, 24, 66, 0.1);
+    border-radius: var(--admin-radius-sm, 8px);
+    background: #f7f5ef;
+    color: var(--ink);
+}
+
+.admin-account-help li + li {
+    margin-top: 0.4rem;
+}
+
+.admin-form .password-field {
+    position: relative;
+    display: block;
+}
+
+.admin-form .password-field .admin-field__input {
+    padding-right: 4.5rem;
+}
+
+.admin-form .password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.35rem;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: var(--royal);
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.55rem;
+}
+
 .admin-inquiry-message {
     white-space: pre-wrap;
     max-width: 36rem;

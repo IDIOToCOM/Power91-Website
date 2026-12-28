@@ -26,6 +26,8 @@ final class AdminAccountTest extends WebTestCase
 
         $crawler = $client->request('GET', '/admin-panel/accounts/new');
         self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.admin-account-help', 'at least 12 characters');
+        self::assertSelectorTextContains('.admin-account-help', 'Confirm password');
         $client->submit($crawler->selectButton('Save account')->form([
             'employee_account[username]' => 'board.helper',
             'employee_account[password]' => 'HelperPass91',
@@ -61,6 +63,32 @@ final class AdminAccountTest extends WebTestCase
         self::assertResponseRedirects('/admin-panel/accounts');
         $client->followRedirect();
         self::assertSelectorTextNotContains('table', 'board.helper');
+    }
+
+    public function testShortPasswordDoesNotCreateAnAccount(): void
+    {
+        $client = static::createClient();
+        $this->prepareDatabase();
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'studio@power91.local',
+            'password' => 'ChangeMeAdmin91',
+        ]));
+
+        $crawler = $client->request('GET', '/admin-panel/accounts/new');
+        $client->submit($crawler->selectButton('Save account')->form([
+            'employee_account[username]' => 'short.pass',
+            'employee_account[password]' => 'shortpass',
+            'employee_account[confirmPassword]' => 'shortpass',
+        ]));
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[role="alert"]', 'The account was not saved');
+        self::assertSelectorTextContains('.admin-field__errors', 'Use at least 12 characters.');
+
+        $client->request('GET', '/admin-panel/accounts');
+        self::assertSelectorTextNotContains('table', 'short.pass');
     }
 
     public function testEmployeeCannotSeeOrOpenManageUsers(): void

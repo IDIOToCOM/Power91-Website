@@ -42,6 +42,15 @@
     {%- endif -%}
 {%- endblock form_widget_simple -%}
 
+{%- block password_widget -%}
+    {%- set type = type|default('password') -%}
+    <span class="password-field" data-controller="password">
+        {%- set attr = attr|merge({'data-password-target': 'input'}) -%}
+        {{- block('form_widget_simple') -}}
+        <button class="password-toggle" data-password-target="toggle" data-action="password#toggle" type="button" aria-pressed="false">Show</button>
+    </span>
+{%- endblock password_widget -%}
+
 {%- block textarea_widget -%}
     {%- set attr = attr|merge({class: (attr.class|default('') ~ ' admin-field__input admin-field__textarea')|trim}) -%}
     {{- parent() -}}
