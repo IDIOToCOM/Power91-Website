@@ -12,6 +12,6 @@
     <article class="admin-panel admin-form-panel admin-form-panel--summary">
         <p class="admin-form-preview__label">Signed in as</p>
         <strong>{{ adminUsername }}</strong>
-        <p class="admin-kicker">Studio admin</p>
+        <p class="admin-kicker">{{ isAdmin ? 'Admin' : 'Employee' }}</p>
     </article>
 {% endblock %}

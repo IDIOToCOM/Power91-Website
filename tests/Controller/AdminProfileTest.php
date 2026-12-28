@@ -28,8 +28,30 @@ final class AdminProfileTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Profile');
         self::assertSelectorTextContains('.admin-form-panel--summary strong', 'studio@power91.local');
+        self::assertSelectorTextContains('.admin-form-panel--summary .admin-kicker', 'Admin');
+        self::assertSelectorTextNotContains('.admin-form-panel--summary', 'Studio admin');
         self::assertSelectorNotExists('form.admin-form');
         self::assertSelectorNotExists('input[name="admin_profile[username]"]');
+    }
+
+    public function testEmployeeProfileShowsEmployeeRole(): void
+    {
+        $client = static::createClient();
+        $this->prepareDatabase();
+        $this->ensureEmployee();
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'studio.editor',
+            'password' => 'EditorPass91',
+        ]));
+
+        $client->request('GET', '/admin-panel/profile');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.admin-form-panel--summary strong', 'studio.editor');
+        self::assertSelectorTextContains('.admin-form-panel--summary .admin-kicker', 'Employee');
+        self::assertSelectorTextNotContains('.admin-form-panel--summary', 'Admin');
+        self::assertSelectorNotExists('a[href="/admin-panel/accounts"]');
     }
 
     private function prepareDatabase(): void
@@ -65,6 +87,20 @@ final class AdminProfileTest extends WebTestCase
         $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
         $user->setPassword($hasher->hashPassword($user, 'ChangeMeAdmin91'));
         $em->persist($user);
+        $em->flush();
+    }
+
+    private function ensureEmployee(): void
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $users = self::getContainer()->get(UserRepository::class);
+        $editor = $users->findOneByUsername('studio.editor') ?? new User();
+        $editor->setUsername('studio.editor');
+        $editor->setRole(User::ROLE_EMPLOYEE);
+        $editor->setSuspended(false);
+        $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
+        $editor->setPassword($hasher->hashPassword($editor, 'EditorPass91'));
+        $em->persist($editor);
         $em->flush();
     }
 }
