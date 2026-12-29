@@ -508,6 +508,7 @@
     color: var(--ink);
     border-color: var(--line);
     box-shadow: 0 0.5rem 1.25rem rgba(15, 24, 66, 0.08);
+    overflow: visible;
 }
 
 body.admin-shell .admin-form-panel h2 {
@@ -722,6 +723,166 @@ body.admin-shell .admin-form-panel strong {
     font-weight: 600;
     text-transform: none;
     letter-spacing: 0;
+    color: var(--ink);
+}
+
+.admin-multiselect {
+    position: relative;
+}
+
+.admin-multiselect__field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.7rem 0.4rem 0.55rem;
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--admin-radius-sm, 8px);
+    cursor: pointer;
+}
+
+.admin-multiselect__field:focus-visible,
+.admin-multiselect.is-open .admin-multiselect__field {
+    outline: none;
+    border-color: var(--royal);
+    box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.14);
+}
+
+.admin-multiselect__value {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.admin-multiselect__placeholder {
+    padding: 0.2rem 0.25rem;
+    color: #6b6778;
+}
+
+.admin-multiselect__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 100%;
+    padding: 0.2rem 0.3rem 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(26, 35, 126, 0.08);
+    color: var(--navy);
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.admin-multiselect__chip-remove {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--navy);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.admin-multiselect__chip-remove:hover,
+.admin-multiselect__chip-remove:focus-visible {
+    background: rgba(26, 35, 126, 0.12);
+    outline: none;
+}
+
+.admin-multiselect__caret {
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-left: auto;
+    border-right: 2px solid #5c5a68;
+    border-bottom: 2px solid #5c5a68;
+    transform: rotate(45deg) translateY(-1px);
+    flex: 0 0 auto;
+}
+
+.admin-multiselect.is-open .admin-multiselect__caret {
+    transform: rotate(225deg) translateY(-1px);
+}
+
+.admin-multiselect__panel {
+    position: absolute;
+    z-index: 8;
+    top: calc(100% + 0.35rem);
+    left: 0;
+    right: 0;
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.55rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--admin-radius-sm, 8px);
+    box-shadow: 0 0.7rem 1.4rem rgba(15, 24, 66, 0.12);
+}
+
+.admin-multiselect__panel[hidden] {
+    display: none;
+}
+
+.admin-multiselect__search {
+    min-height: 2.4rem;
+}
+
+.admin-multiselect__options {
+    display: grid;
+    gap: 0.15rem;
+    max-height: 16.5rem;
+    overflow: auto;
+}
+
+.admin-form .admin-days.admin-multiselect__options {
+    display: grid;
+    flex-wrap: nowrap;
+    gap: 0.15rem;
+}
+
+.admin-form .admin-days.admin-multiselect__options > .admin-multiselect__option {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    min-height: 2.4rem;
+    margin: 0;
+    padding: 0.4rem 0.55rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+}
+
+.admin-form .admin-days.admin-multiselect__options > .admin-multiselect__option:hover,
+.admin-form .admin-days.admin-multiselect__options > .admin-multiselect__option:focus-within {
+    background: rgba(26, 35, 126, 0.06);
+}
+
+.admin-form .admin-days.admin-multiselect__options > .admin-multiselect__option[hidden] {
+    display: none;
+}
+
+.admin-form .admin-days.admin-multiselect__options > .admin-multiselect__option input[type="checkbox"] {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0;
+    flex: 0 0 auto;
+    accent-color: var(--red);
+}
+
+.admin-form .admin-days.admin-multiselect__options > .admin-multiselect__option label {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
     color: var(--ink);
 }
 
@@ -1026,6 +1187,10 @@ body.admin-shell .admin-form-panel strong {
     .admin-panel {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
+    }
+
+    .admin-form-panel {
+        overflow: visible;
     }
 
     .admin-table {

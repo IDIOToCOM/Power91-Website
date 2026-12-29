@@ -33,7 +33,14 @@ final class ProgramSlotType extends AbstractType
                 'by_reference' => false,
                 'label' => 'DJs',
                 'help' => 'Pick every DJ on this show. Add the DJ on the on-air team first if they are not listed.',
-                'attr' => ['class' => 'admin-days'],
+                'attr' => [
+                    'class' => 'admin-days',
+                    'data-controller' => 'multi-select',
+                    'data-multi-select-placeholder-value' => 'Choose DJs',
+                    'data-multi-select-search-value' => 'true',
+                    'data-multi-select-search-placeholder-value' => 'Search DJs',
+                    'data-multi-select-visible-rows-value' => '3',
+                ],
             ])
             ->add('hostName', TextType::class, [
                 'label' => 'Other host name',
@@ -55,7 +62,12 @@ final class ProgramSlotType extends AbstractType
                 'choices' => ProgramSlot::WEEKDAYS,
                 'multiple' => true,
                 'expanded' => true,
-                'attr' => ['class' => 'admin-days'],
+                'attr' => [
+                    'class' => 'admin-days',
+                    'data-controller' => 'multi-select',
+                    'data-multi-select-placeholder-value' => 'Choose days',
+                    'data-multi-select-search-value' => 'false',
+                ],
             ])
         ;
     }

@@ -115,6 +115,8 @@ final class AdminProgrammingTest extends WebTestCase
 
         $crawler = $client->request('GET', '/admin-panel/schedule/new');
         self::assertSelectorExists('input[name="program_slot[hosts][]"]');
+        self::assertSelectorExists('#program_slot_hosts[data-controller="multi-select"]');
+        self::assertSelectorExists('#program_slot_weekdays[data-controller="multi-select"]');
         $this->tickHost($crawler, 'Board Tester');
         $form = $crawler->selectButton('Save')->form([
             'program_slot[title]' => 'Board Test Show',
