@@ -3,6 +3,7 @@
 namespace App\Tests\Controller;
 
 use App\Entity\AirHost;
+use App\Entity\BoardMarker;
 use App\Entity\ProgramSlot;
 use App\Entity\User;
 use App\Repository\UserRepository;
@@ -113,6 +114,7 @@ final class AdminProgrammingTest extends WebTestCase
         self::assertSelectorTextNotContains('.host-grid', 'Test Hour');
         self::assertStringNotContainsString('Board Test Show', $card->text());
 
+        $this->removeShow($client, 'Night Frequency');
         $crawler = $client->request('GET', '/admin-panel/schedule/new');
         self::assertSelectorExists('input[name="program_slot[hosts][]"]');
         self::assertSelectorExists('#program_slot_hosts[data-controller="multi-select"]');
@@ -121,8 +123,8 @@ final class AdminProgrammingTest extends WebTestCase
         $form = $crawler->selectButton('Save')->form([
             'program_slot[title]' => 'Board Test Show',
             'program_slot[genre]' => 'Test',
-            'program_slot[startHour]' => '1',
-            'program_slot[endHour]' => '2',
+            'program_slot[startHour]' => '19',
+            'program_slot[endHour]' => '20',
         ]);
         $days = $form['program_slot[weekdays]'];
         $days[array_key_first($days)]->tick();
@@ -200,14 +202,15 @@ final class AdminProgrammingTest extends WebTestCase
             self::assertResponseRedirects('/admin-panel/team');
         }
 
+        $this->removeShow($client, 'Night Frequency');
         $crawler = $client->request('GET', '/admin-panel/schedule/new');
         $this->tickHost($crawler, 'Pair Host A');
         $this->tickHost($crawler, 'Pair Host B');
         $form = $crawler->selectButton('Save')->form([
             'program_slot[title]' => 'Pair Test Show',
             'program_slot[genre]' => 'Test',
-            'program_slot[startHour]' => '3',
-            'program_slot[endHour]' => '4',
+            'program_slot[startHour]' => '20',
+            'program_slot[endHour]' => '21',
         ]);
         $days = $form['program_slot[weekdays]'];
         $days[array_key_first($days)]->tick();
@@ -290,6 +293,105 @@ final class AdminProgrammingTest extends WebTestCase
         self::assertResponseRedirects('/admin-panel/team');
     }
 
+    public function testAShowCannotOverlapAnotherShowOnTheSameDay(): void
+    {
+        $client = static::createClient();
+        $this->prepareDatabase();
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'studio@power91.local',
+            'password' => 'ChangeMeAdmin91',
+        ]));
+
+        $crawler = $client->request('GET', '/admin-panel/schedule/new');
+        $form = $crawler->selectButton('Save')->form([
+            'program_slot[title]' => 'Morning Clash',
+            'program_slot[hostName]' => 'Power 91 Automation',
+            'program_slot[genre]' => 'Test',
+            'program_slot[startHour]' => '8',
+            'program_slot[endHour]' => '12',
+        ]);
+        $days = $form['program_slot[weekdays]'];
+        $days[array_key_first($days)]->tick();
+        $client->submit($form);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.admin-field__errors', 'Morning Power already airs Monday at 6 AM – 10 AM');
+
+        $client->request('GET', '/schedule');
+        self::assertSelectorTextNotContains('.schedule-grid', 'Morning Clash');
+
+        $crawler = $client->request('GET', '/admin-panel/schedule');
+        $row = $crawler->filter('tr')->reduce(
+            static fn ($node): bool => str_contains($node->text(), 'Morning Power'),
+        );
+        $client->click($row->selectLink('Edit')->link());
+        $form = $client->getCrawler()->selectButton('Save')->form([
+            'program_slot[title]' => 'Morning Power',
+            'program_slot[genre]' => 'Hits & talk',
+            'program_slot[startHour]' => '6',
+            'program_slot[endHour]' => '10',
+        ]);
+        $client->submit($form);
+        self::assertResponseRedirects('/admin-panel/schedule');
+
+        $this->removeShow($client, 'Night Frequency');
+
+        $crawler = $client->request('GET', '/admin-panel/schedule/new');
+        $form = $crawler->selectButton('Save')->form([
+            'program_slot[title]' => 'Touch Base',
+            'program_slot[hostName]' => 'Power 91 Automation',
+            'program_slot[genre]' => 'Test',
+            'program_slot[startHour]' => '19',
+            'program_slot[endHour]' => '21',
+        ]);
+        $days = $form['program_slot[weekdays]'];
+        $days[array_key_first($days)]->tick();
+        $client->submit($form);
+        self::assertResponseRedirects('/admin-panel/schedule');
+
+        $crawler = $client->request('GET', '/admin-panel/schedule/new');
+        $form = $crawler->selectButton('Save')->form([
+            'program_slot[title]' => 'Touch Next',
+            'program_slot[hostName]' => 'Power 91 Automation',
+            'program_slot[genre]' => 'Test',
+            'program_slot[startHour]' => '21',
+            'program_slot[endHour]' => '23',
+        ]);
+        $days = $form['program_slot[weekdays]'];
+        $days[array_key_first($days)]->tick();
+        $client->submit($form);
+        self::assertResponseRedirects('/admin-panel/schedule');
+
+        $crawler = $client->request('GET', '/admin-panel/schedule/new');
+        $form = $crawler->selectButton('Save')->form([
+            'program_slot[title]' => 'Touch Clash',
+            'program_slot[hostName]' => 'Power 91 Automation',
+            'program_slot[genre]' => 'Test',
+            'program_slot[startHour]' => '20',
+            'program_slot[endHour]' => '22',
+        ]);
+        $days = $form['program_slot[weekdays]'];
+        $days[array_key_first($days)]->tick();
+        $client->submit($form);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.admin-field__errors', 'already airs Monday');
+
+        $crawler = $client->request('GET', '/admin-panel/schedule/new');
+        $form = $crawler->selectButton('Save')->form([
+            'program_slot[title]' => 'Overnight Clash',
+            'program_slot[hostName]' => 'Power 91 Automation',
+            'program_slot[genre]' => 'Test',
+            'program_slot[startHour]' => '22',
+            'program_slot[endHour]' => '2',
+        ]);
+        $days = $form['program_slot[weekdays]'];
+        $days[array_key_first($days)]->tick();
+        $client->submit($form);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.admin-field__errors', 'already airs Monday');
+    }
+
     private function tickHost(\Symfony\Component\DomCrawler\Crawler $crawler, string $name): void
     {
         $label = $crawler->filter('#program_slot_hosts label')->reduce(
@@ -313,6 +415,7 @@ final class AdminProgrammingTest extends WebTestCase
         ]), new NullOutput());
         self::getContainer()->get('cache.rate_limiter')->clear();
         $this->removeProgrammingFixtures();
+        $this->resetSchedule();
 
         $users = self::getContainer()->get(UserRepository::class);
         if ($users->findOneByUsername('studio@power91.local') instanceof User) {
@@ -333,7 +436,7 @@ final class AdminProgrammingTest extends WebTestCase
     private function removeProgrammingFixtures(): void
     {
         $em = self::getContainer()->get(EntityManagerInterface::class);
-        $slotTitles = ['Board Test Show', 'Pair Test Show'];
+        $slotTitles = ['Board Test Show', 'Pair Test Show', 'Morning Clash', 'Touch Base', 'Touch Next', 'Touch Clash', 'Overnight Clash'];
         $hostNames = ['Board Tester', 'Pair Host A', 'Pair Host B', 'Call Sign Tester'];
 
         foreach ($em->getRepository(ProgramSlot::class)->findAll() as $slot) {
@@ -353,5 +456,34 @@ final class AdminProgrammingTest extends WebTestCase
         }
 
         $em->flush();
+    }
+
+    private function resetSchedule(): void
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        foreach ($em->getRepository(ProgramSlot::class)->findAll() as $slot) {
+            foreach ($slot->getHosts()->toArray() as $host) {
+                $slot->removeHost($host);
+            }
+            $em->remove($slot);
+        }
+
+        $marker = $em->find(BoardMarker::class, 'schedule');
+        if ($marker instanceof BoardMarker) {
+            $em->remove($marker);
+        }
+
+        $em->flush();
+    }
+
+    private function removeShow(\Symfony\Bundle\FrameworkBundle\KernelBrowser $client, string $title): void
+    {
+        $crawler = $client->request('GET', '/admin-panel/schedule');
+        $row = $crawler->filter('tr')->reduce(
+            static fn ($node): bool => str_contains($node->text(), $title),
+        );
+        self::assertGreaterThan(0, $row->count());
+        $client->submit($row->selectButton('Remove')->form());
+        self::assertResponseRedirects('/admin-panel/schedule');
     }
 }

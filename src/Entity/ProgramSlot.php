@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\ProgramSlotRepository;
 use App\Station\ScheduleSlot;
+use App\Validator\NoScheduleOverlap;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -13,6 +14,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: ProgramSlotRepository::class)]
 #[ORM\Table(name: 'program_slot')]
+#[NoScheduleOverlap]
 class ProgramSlot
 {
     /**
@@ -211,20 +213,53 @@ class ProgramSlot
 
     public function weekdayLabel(): string
     {
+        return self::weekdayNames($this->weekdays);
+    }
+
+    public function windowLabel(): string
+    {
+        return sprintf('%s – %s', ScheduleSlot::formatHour($this->startHour), ScheduleSlot::formatHour($this->endHour));
+    }
+
+    public function overlaps(self $other): bool
+    {
+        if ([] === array_intersect($this->weekdays, $other->weekdays)) {
+            return false;
+        }
+
+        foreach ($this->hourRanges() as [$start, $end]) {
+            foreach ($other->hourRanges() as [$otherStart, $otherEnd]) {
+                if ($start < $otherEnd && $otherStart < $end) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function sharedWeekdays(self $other): array
+    {
+        return array_values(array_intersect($this->weekdays, $other->weekdays));
+    }
+
+    /**
+     * @param list<int> $weekdays
+     */
+    public static function weekdayNames(array $weekdays): string
+    {
         $names = array_flip(self::WEEKDAYS);
         $labels = [];
-        foreach ($this->weekdays as $day) {
+        foreach ($weekdays as $day) {
             if (isset($names[$day])) {
                 $labels[] = $names[$day];
             }
         }
 
         return implode(', ', $labels);
-    }
-
-    public function windowLabel(): string
-    {
-        return sprintf('%s – %s', ScheduleSlot::formatHour($this->startHour), ScheduleSlot::formatHour($this->endHour));
     }
 
     public function toScheduleSlot(): ScheduleSlot
@@ -260,5 +295,22 @@ class ProgramSlot
         if ($this->hosts->isEmpty() && '' === $this->hostName) {
             $context->buildViolation('Choose a DJ from the team, or type a host name for a show with no DJ.')->atPath('hosts')->addViolation();
         }
+    }
+
+    /**
+     * @return list<array{0: int, 1: int}>
+     */
+    private function hourRanges(): array
+    {
+        if ($this->endHour > $this->startHour) {
+            return [[$this->startHour, $this->endHour]];
+        }
+
+        $ranges = [[$this->startHour, 24]];
+        if ($this->endHour > 0) {
+            $ranges[] = [0, $this->endHour];
+        }
+
+        return $ranges;
     }
 }
