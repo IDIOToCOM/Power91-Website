@@ -119,6 +119,13 @@ final class AdminProgrammingTest extends WebTestCase
         self::assertSelectorExists('input[name="program_slot[hosts][]"]');
         self::assertSelectorExists('#program_slot_hosts[data-controller="multi-select"]');
         self::assertSelectorExists('#program_slot_weekdays[data-controller="multi-select"]');
+        self::assertSelectorExists('#program_slot_startHour optgroup[label="AM"]');
+        self::assertSelectorExists('#program_slot_startHour optgroup[label="PM"]');
+        self::assertSelectorExists('#program_slot_endHour optgroup[label="AM"]');
+        self::assertSelectorExists('#program_slot_endHour optgroup[label="PM"]');
+        self::assertSelectorTextContains('#program_slot_startHour optgroup[label="AM"]', '12 AM');
+        self::assertSelectorTextContains('#program_slot_startHour optgroup[label="PM"]', '12 PM');
+        self::assertSelectorTextContains('#program_slot_endHour', '12 AM (end of day)');
         $this->tickHost($crawler, 'Board Tester');
         $form = $crawler->selectButton('Save')->form([
             'program_slot[title]' => 'Board Test Show',

@@ -639,6 +639,16 @@ body.admin-shell .admin-form-panel strong {
     box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.14);
 }
 
+.admin-form select optgroup {
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.admin-form select option {
+    font-weight: 500;
+    color: var(--ink);
+}
+
 .admin-field__file {
     padding: 0.65rem 0.75rem;
     border: 1px dashed #c9c0ad;

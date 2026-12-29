@@ -80,19 +80,29 @@ final class ProgramSlotType extends AbstractType
     }
 
     /**
-     * @return array<string, int>
+     * @return array<string, array<string, int>|int>
      */
     private function hours(bool $includeEndOfDay): array
     {
-        $choices = [];
-        $last = $includeEndOfDay ? 24 : 23;
+        $am = [];
+        $pm = [];
 
-        for ($hour = 0; $hour <= $last; ++$hour) {
+        for ($hour = 0; $hour <= 23; ++$hour) {
             $label = ScheduleSlot::formatHour($hour);
-            if (24 === $hour) {
-                $label = '12 AM (end of day)';
+            if ($hour < 12) {
+                $am[$label] = $hour;
+            } else {
+                $pm[$label] = $hour;
             }
-            $choices[$label] = $hour;
+        }
+
+        $choices = [
+            'AM' => $am,
+            'PM' => $pm,
+        ];
+
+        if ($includeEndOfDay) {
+            $choices['12 AM (end of day)'] = 24;
         }
 
         return $choices;
