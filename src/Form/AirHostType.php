@@ -21,7 +21,6 @@ final class AirHostType extends AbstractType
         $builder
             ->add('name', TextType::class, ['label' => 'Name'])
             ->add('role', TextType::class, ['label' => 'Role'])
-            ->add('showName', TextType::class, ['label' => 'Show'])
             ->add('initials', TextType::class, [
                 'label' => 'Call signs',
             ])

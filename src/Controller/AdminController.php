@@ -75,6 +75,7 @@ final class AdminController extends AbstractController
     {
         return $this->board('admin/team.html.twig', 'team', [
             'hosts' => $this->board->hostRecords(),
+            'showLabels' => $this->board->showLabelsByHostId(),
         ]);
     }
 

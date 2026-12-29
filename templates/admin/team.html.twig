@@ -29,7 +29,9 @@
                     {% endif %}
                     <span class="admin-kicker">{{ host.role }}</span>
                     <h2>{{ host.name }}</h2>
-                    <p>{{ host.showName }}</p>
+                    {% if showLabels[host.id]|default('') %}
+                        <p>{{ showLabels[host.id] }}</p>
+                    {% endif %}
                     <p>{{ host.bio }}</p>
                     <div class="admin-row-actions admin-row-actions--card">
                         <a class="admin-btn admin-btn--edit" href="{{ path('admin_team_edit', {id: host.id}) }}">Edit</a>

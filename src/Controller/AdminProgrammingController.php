@@ -53,6 +53,9 @@ final class AdminProgrammingController extends AbstractController
     public function deleteSlot(Request $request, ProgramSlot $slot): Response
     {
         $this->denyUnlessCsrf($request, 'delete-slot-'.$slot->getId());
+        foreach ($slot->getHosts()->toArray() as $host) {
+            $slot->removeHost($host);
+        }
         $this->entityManager->remove($slot);
         $this->entityManager->flush();
         $this->addFlash('success', sprintf('Removed %s from the schedule.', $slot->getTitle()));
@@ -81,6 +84,12 @@ final class AdminProgrammingController extends AbstractController
     public function deleteHost(Request $request, AirHost $host): Response
     {
         $this->denyUnlessCsrf($request, 'delete-host-'.$host->getId());
+        if (!$host->getSlots()->isEmpty()) {
+            $this->addFlash('error', sprintf('%s is still on the schedule. Reassign or remove those shows first.', $host->getName()));
+
+            return $this->redirectToRoute('admin_team');
+        }
+
         $this->photos->remove($host->getImagePath());
         $this->entityManager->remove($host);
         $this->entityManager->flush();
@@ -95,6 +104,7 @@ final class AdminProgrammingController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $slot->syncHostNameFromTeam();
             $this->entityManager->persist($slot);
             $this->entityManager->flush();
             $this->addFlash('success', sprintf('Saved %s.', $slot->getTitle()));
@@ -143,6 +153,7 @@ final class AdminProgrammingController extends AbstractController
             }
 
             if ($form->isValid()) {
+                $this->board->refreshSlotLabelsFor($host);
                 $this->entityManager->persist($host);
                 $this->entityManager->flush();
                 $this->addFlash('success', sprintf('Saved %s.', $host->getName()));
@@ -156,6 +167,7 @@ final class AdminProgrammingController extends AbstractController
             'host' => $host,
             'form' => $form->createView(),
             'cancelPath' => $this->generateUrl('admin_team'),
+            'scheduledShows' => null !== $host->getId() ? $this->board->showLabelFor($host) : '',
         ]);
 
         if ($form->isSubmitted() && !$form->isValid()) {

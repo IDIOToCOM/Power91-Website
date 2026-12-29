@@ -2,6 +2,8 @@
 
 namespace App\Tests\Controller;
 
+use App\Entity\AirHost;
+use App\Entity\ProgramSlot;
 use App\Entity\User;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -73,10 +75,11 @@ final class AdminProgrammingTest extends WebTestCase
         self::assertSelectorExists('[data-controller="host-photo"]');
         self::assertSelectorExists('[data-host-photo-target="preview"][hidden]');
         self::assertSelectorExists('label[for="air_host_imageFile"]');
+        self::assertSelectorNotExists('#air_host_showName');
+        self::assertSelectorTextContains('.admin-host-sheet', 'No show yet');
         $form = $crawler->selectButton('Save')->form([
             'air_host[name]' => 'Board Tester',
             'air_host[role]' => 'Fill-in',
-            'air_host[showName]' => 'Test Hour',
             'air_host[initials]' => 'BT',
             'air_host[cardNumber]' => '7',
             'air_host[accent]' => '#d32027',
@@ -103,11 +106,18 @@ final class AdminProgrammingTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.host-detail__bio', 'On the board for this test only.');
 
+        $crawler = $client->request('GET', '/team');
+        $card = $crawler->filter('.host-card')->reduce(
+            static fn ($node): bool => str_contains($node->text(), 'Board Tester'),
+        );
+        self::assertSelectorTextNotContains('.host-grid', 'Test Hour');
+        self::assertStringNotContainsString('Board Test Show', $card->text());
+
         $crawler = $client->request('GET', '/admin-panel/schedule/new');
-        self::assertSelectorExists('select[name="program_slot[hostName]"] option[value="Board Tester"]');
+        self::assertSelectorExists('input[name="program_slot[hosts][]"]');
+        $this->tickHost($crawler, 'Board Tester');
         $form = $crawler->selectButton('Save')->form([
             'program_slot[title]' => 'Board Test Show',
-            'program_slot[hostName]' => 'Board Tester',
             'program_slot[genre]' => 'Test',
             'program_slot[startHour]' => '1',
             'program_slot[endHour]' => '2',
@@ -121,6 +131,21 @@ final class AdminProgrammingTest extends WebTestCase
         self::assertSelectorTextContains('.schedule-grid', 'Board Test Show');
         self::assertSelectorExists('.schedule-swatch[style*="#d32027"]');
 
+        $crawler = $client->request('GET', '/team');
+        $card = $crawler->filter('.host-card')->reduce(
+            static fn ($node): bool => str_contains($node->text(), 'Board Tester'),
+        );
+        self::assertStringContainsString('Board Test Show', $card->text());
+
+        $crawler = $client->request('GET', '/admin-panel/team');
+        $adminCard = $crawler->filter('.admin-panel')->reduce(
+            static fn ($node): bool => str_contains($node->text(), 'Board Tester'),
+        );
+        $client->submit($adminCard->selectButton('Remove')->form());
+        self::assertResponseRedirects('/admin-panel/team');
+        $client->followRedirect();
+        self::assertSelectorTextContains('.admin-dialog', 'still on the schedule');
+
         $crawler = $client->request('GET', '/admin-panel/schedule');
         $row = $crawler->filter('tr')->reduce(
             static fn ($node): bool => str_contains($node->text(), 'Board Test Show'),
@@ -131,6 +156,12 @@ final class AdminProgrammingTest extends WebTestCase
         $client->request('GET', '/schedule');
         self::assertSelectorTextNotContains('.schedule-grid', 'Board Test Show');
 
+        $crawler = $client->request('GET', '/team');
+        $card = $crawler->filter('.host-card')->reduce(
+            static fn ($node): bool => str_contains($node->text(), 'Board Tester'),
+        );
+        self::assertStringNotContainsString('Board Test Show', $card->text());
+
         $crawler = $client->request('GET', '/admin-panel/team');
         $card = $crawler->filter('.admin-panel')->reduce(
             static fn ($node): bool => str_contains($node->text(), 'Board Tester'),
@@ -140,6 +171,73 @@ final class AdminProgrammingTest extends WebTestCase
 
         $client->request('GET', '/team');
         self::assertSelectorTextNotContains('.host-grid', 'Board Tester');
+    }
+
+    public function testAShowCanHaveTwoHosts(): void
+    {
+        $client = static::createClient();
+        $this->prepareDatabase();
+
+        $crawler = $client->request('GET', '/admin-panel');
+        $client->submit($crawler->selectButton('Sign in')->form([
+            'username' => 'studio@power91.local',
+            'password' => 'ChangeMeAdmin91',
+        ]));
+
+        foreach (['Pair Host A', 'Pair Host B'] as $index => $name) {
+            $crawler = $client->request('GET', '/admin-panel/team/new');
+            $form = $crawler->selectButton('Save')->form([
+                'air_host[name]' => $name,
+                'air_host[role]' => 'Co-host',
+                'air_host[initials]' => 'P'.$index,
+                'air_host[cardNumber]' => (string) (20 + $index),
+                'air_host[accent]' => '#1a237e',
+                'air_host[bio]' => 'Pair host for this test only.',
+            ]);
+            $client->submit($form);
+            self::assertResponseRedirects('/admin-panel/team');
+        }
+
+        $crawler = $client->request('GET', '/admin-panel/schedule/new');
+        $this->tickHost($crawler, 'Pair Host A');
+        $this->tickHost($crawler, 'Pair Host B');
+        $form = $crawler->selectButton('Save')->form([
+            'program_slot[title]' => 'Pair Test Show',
+            'program_slot[genre]' => 'Test',
+            'program_slot[startHour]' => '3',
+            'program_slot[endHour]' => '4',
+        ]);
+        $days = $form['program_slot[weekdays]'];
+        $days[array_key_first($days)]->tick();
+        $client->submit($form);
+        self::assertResponseRedirects('/admin-panel/schedule');
+
+        $client->request('GET', '/schedule');
+        self::assertSelectorTextContains('.schedule-grid', 'Pair Test Show');
+        self::assertSelectorTextContains('.schedule-grid', 'Pair Host A & Pair Host B');
+
+        $crawler = $client->request('GET', '/team');
+        foreach (['Pair Host A', 'Pair Host B'] as $name) {
+            $card = $crawler->filter('.host-card')->reduce(
+                static fn ($node): bool => str_contains($node->text(), $name),
+            );
+            self::assertStringContainsString('Pair Test Show', $card->text());
+        }
+
+        $crawler = $client->request('GET', '/admin-panel/schedule');
+        $row = $crawler->filter('tr')->reduce(
+            static fn ($node): bool => str_contains($node->text(), 'Pair Test Show'),
+        );
+        $client->submit($row->selectButton('Remove')->form());
+
+        $crawler = $client->request('GET', '/admin-panel/team');
+        foreach (['Pair Host A', 'Pair Host B'] as $name) {
+            $card = $crawler->filter('.admin-panel')->reduce(
+                static fn ($node): bool => str_contains($node->text(), $name),
+            );
+            $client->submit($card->selectButton('Remove')->form());
+            $crawler = $client->request('GET', '/admin-panel/team');
+        }
     }
 
     public function testCallSignFitsInsideTheHostAvatar(): void
@@ -157,7 +255,6 @@ final class AdminProgrammingTest extends WebTestCase
         $form = $crawler->selectButton('Save')->form([
             'air_host[name]' => 'Call Sign Tester',
             'air_host[role]' => 'Afternoon co-host',
-            'air_host[showName]' => 'The Drive Home',
             'air_host[initials]' => 'POWER 8',
             'air_host[cardNumber]' => '8',
             'air_host[accent]' => '#7ec8f0',
@@ -191,6 +288,19 @@ final class AdminProgrammingTest extends WebTestCase
         self::assertResponseRedirects('/admin-panel/team');
     }
 
+    private function tickHost(\Symfony\Component\DomCrawler\Crawler $crawler, string $name): void
+    {
+        $label = $crawler->filter('#program_slot_hosts label')->reduce(
+            static fn ($node): bool => trim($node->text()) === $name,
+        );
+        self::assertCount(1, $label);
+        $id = $label->attr('for');
+        self::assertNotNull($id);
+        $node = $crawler->filter('#'.$id)->getNode(0);
+        self::assertInstanceOf(\DOMElement::class, $node);
+        $node->setAttribute('checked', 'checked');
+    }
+
     private function prepareDatabase(): void
     {
         $application = new Application(self::getContainer()->get('kernel'));
@@ -200,6 +310,7 @@ final class AdminProgrammingTest extends WebTestCase
             '--no-interaction' => true,
         ]), new NullOutput());
         self::getContainer()->get('cache.rate_limiter')->clear();
+        $this->removeProgrammingFixtures();
 
         $users = self::getContainer()->get(UserRepository::class);
         if ($users->findOneByUsername('studio@power91.local') instanceof User) {
@@ -214,6 +325,31 @@ final class AdminProgrammingTest extends WebTestCase
 
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $em->persist($user);
+        $em->flush();
+    }
+
+    private function removeProgrammingFixtures(): void
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $slotTitles = ['Board Test Show', 'Pair Test Show'];
+        $hostNames = ['Board Tester', 'Pair Host A', 'Pair Host B', 'Call Sign Tester'];
+
+        foreach ($em->getRepository(ProgramSlot::class)->findAll() as $slot) {
+            if (!\in_array($slot->getTitle(), $slotTitles, true)) {
+                continue;
+            }
+            foreach ($slot->getHosts()->toArray() as $host) {
+                $slot->removeHost($host);
+            }
+            $em->remove($slot);
+        }
+
+        foreach ($em->getRepository(AirHost::class)->findAll() as $host) {
+            if (\in_array($host->getName(), $hostNames, true)) {
+                $em->remove($host);
+            }
+        }
+
         $em->flush();
     }
 }

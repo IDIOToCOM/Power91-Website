@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Repository\AirHostRepository;
 use App\Station\Host;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -28,7 +30,6 @@ class AirHost
     private string $role = '';
 
     #[ORM\Column(length: 120)]
-    #[Assert\NotBlank]
     #[Assert\Length(max: 120)]
     private string $showName = '';
 
@@ -57,6 +58,17 @@ class AirHost
 
     #[ORM\Column]
     private int $position = 0;
+
+    /**
+     * @var Collection<int, ProgramSlot>
+     */
+    #[ORM\ManyToMany(targetEntity: ProgramSlot::class, mappedBy: 'hosts')]
+    private Collection $slots;
+
+    public function __construct()
+    {
+        $this->slots = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -153,9 +165,29 @@ class AirHost
         $this->position = $position;
     }
 
-    public function toHost(): Host
+    /**
+     * @return Collection<int, ProgramSlot>
+     */
+    public function getSlots(): Collection
     {
-        return new Host($this->name, $this->role, $this->showName, $this->bio, $this->initials, $this->accent, $this->cardNumber, $this->imagePath, $this->id);
+        return $this->slots;
+    }
+
+    public function addSlot(ProgramSlot $slot): void
+    {
+        if (!$this->slots->contains($slot)) {
+            $this->slots->add($slot);
+        }
+    }
+
+    public function removeSlot(ProgramSlot $slot): void
+    {
+        $this->slots->removeElement($slot);
+    }
+
+    public function toHost(?string $show = null): Host
+    {
+        return new Host($this->name, $this->role, $show ?? $this->showName, $this->bio, $this->initials, $this->accent, $this->cardNumber, $this->imagePath, $this->id);
     }
 
     public static function fromHost(Host $host, int $position): self

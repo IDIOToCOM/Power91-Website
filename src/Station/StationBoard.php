@@ -31,6 +31,7 @@ final class StationBoard
             $this->ready = $this->entityManager->getConnection()->createSchemaManager()->tablesExist([
                 'program_slot',
                 'air_host',
+                'program_slot_host',
                 'board_marker',
             ]);
         } catch (\Throwable) {
@@ -50,6 +51,8 @@ final class StationBoard
         }
 
         $this->seedSchedule();
+        $this->seedHosts();
+        $this->linkUnassignedSlots();
 
         return $this->withHostColors(array_map(
             static fn (ProgramSlot $slot): ScheduleSlot => $slot->toScheduleSlot(),
@@ -67,6 +70,8 @@ final class StationBoard
         }
 
         $this->seedSchedule();
+        $this->seedHosts();
+        $this->linkUnassignedSlots();
 
         return $this->slots->findOrdered();
     }
@@ -81,9 +86,11 @@ final class StationBoard
         }
 
         $this->seedHosts();
+        $this->seedSchedule();
+        $this->linkUnassignedSlots();
 
         return array_map(
-            static fn (AirHost $host): Host => $host->toHost(),
+            fn (AirHost $host): Host => $host->toHost($this->showLabelFor($host)),
             $this->hosts->findOrdered(),
         );
     }
@@ -98,6 +105,8 @@ final class StationBoard
         }
 
         $this->seedHosts();
+        $this->seedSchedule();
+        $this->linkUnassignedSlots();
 
         return $this->hosts->findOrdered();
     }
@@ -108,9 +117,48 @@ final class StationBoard
             return null;
         }
 
+        $this->seedHosts();
+        $this->seedSchedule();
+        $this->linkUnassignedSlots();
+
         $record = $this->hosts->find($id);
 
-        return $record instanceof AirHost ? $record->toHost() : null;
+        return $record instanceof AirHost ? $record->toHost($this->showLabelFor($record)) : null;
+    }
+
+    public function showLabelFor(AirHost $host): string
+    {
+        $titles = [];
+        foreach ($this->slots->findOrdered() as $slot) {
+            if ($slot->hasHost($host) && !\in_array($slot->getTitle(), $titles, true)) {
+                $titles[] = $slot->getTitle();
+            }
+        }
+
+        return implode(', ', $titles);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function showLabelsByHostId(): array
+    {
+        $labels = [];
+        foreach ($this->hostRecords() as $host) {
+            $id = $host->getId();
+            if (null !== $id) {
+                $labels[$id] = $this->showLabelFor($host);
+            }
+        }
+
+        return $labels;
+    }
+
+    public function refreshSlotLabelsFor(AirHost $host): void
+    {
+        foreach ($host->getSlots() as $slot) {
+            $slot->syncHostNameFromTeam();
+        }
     }
 
     public function onAir(?\DateTimeImmutable $at = null): ScheduleSlot
@@ -210,5 +258,62 @@ final class StationBoard
 
         $this->entityManager->persist(new BoardMarker('hosts'));
         $this->entityManager->flush();
+    }
+
+    private function linkUnassignedSlots(): void
+    {
+        $hosts = $this->hosts->findOrdered();
+        $changed = false;
+
+        foreach ($this->slots->findOrdered() as $slot) {
+            if (!$slot->getHosts()->isEmpty()) {
+                continue;
+            }
+
+            foreach ($this->matchingHosts($slot->getHostName(), $hosts) as $host) {
+                $slot->addHost($host);
+                $changed = true;
+            }
+        }
+
+        if ($changed) {
+            $this->entityManager->flush();
+        }
+    }
+
+    /**
+     * @param list<AirHost> $hosts
+     *
+     * @return list<AirHost>
+     */
+    private function matchingHosts(string $label, array $hosts): array
+    {
+        $normalizedLabel = $this->normalizeHost($label);
+        if ('' === $normalizedLabel) {
+            return [];
+        }
+
+        foreach ($hosts as $host) {
+            if ($this->normalizeHost($host->getName()) === $normalizedLabel) {
+                return [$host];
+            }
+        }
+
+        $parts = preg_split('/\s*(?:&|,| and )\s*/i', $label) ?: [];
+        $matched = [];
+        foreach ($parts as $part) {
+            $needle = $this->normalizeHost($part);
+            if ('' === $needle) {
+                continue;
+            }
+            foreach ($hosts as $host) {
+                if ($this->normalizeHost($host->getName()) === $needle) {
+                    $matched[] = $host;
+                    break;
+                }
+            }
+        }
+
+        return $matched;
     }
 }

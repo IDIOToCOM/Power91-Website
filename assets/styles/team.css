@@ -46,8 +46,14 @@ a.host-card:hover {
 }
 
 .host-card__main {
-    padding: 1.2rem calc(1.1rem + 1.75rem) 1.25rem 1.1rem;
+    padding: 1.2rem calc(1.1rem + 1.75rem) 4.6rem 1.1rem;
     min-width: 0;
+}
+
+.host-card .muted {
+    margin: 0;
+    max-width: 100%;
+    padding-right: 4.75rem;
 }
 
 .host-card__accent {

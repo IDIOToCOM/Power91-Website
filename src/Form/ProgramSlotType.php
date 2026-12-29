@@ -2,15 +2,15 @@
 
 namespace App\Form;
 
+use App\Entity\AirHost;
 use App\Entity\ProgramSlot;
 use App\Repository\AirHostRepository;
 use App\Station\ScheduleSlot;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\Form\FormEvent;
-use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class ProgramSlotType extends AbstractType
@@ -23,11 +23,23 @@ final class ProgramSlotType extends AbstractType
     {
         $builder
             ->add('title', TextType::class, ['label' => 'Show'])
-            ->add('hostName', ChoiceType::class, [
-                'label' => 'Host',
-                'choices' => [],
-                'placeholder' => 'Choose a host',
-                'help' => 'On-air team. Their color marks this show on the public schedule.',
+            ->add('hosts', EntityType::class, [
+                'class' => AirHost::class,
+                'choice_label' => 'name',
+                'choices' => $this->hosts->findOrdered(),
+                'multiple' => true,
+                'expanded' => true,
+                'required' => false,
+                'by_reference' => false,
+                'label' => 'DJs',
+                'help' => 'Pick every DJ on this show. Add the DJ on the on-air team first if they are not listed.',
+                'attr' => ['class' => 'admin-days'],
+            ])
+            ->add('hostName', TextType::class, [
+                'label' => 'Other host name',
+                'required' => false,
+                'empty_data' => '',
+                'help' => 'Use this when the show has no DJ on the team, such as Power 91 Automation.',
             ])
             ->add('genre', TextType::class, ['label' => 'Genre'])
             ->add('startHour', ChoiceType::class, [
@@ -45,26 +57,6 @@ final class ProgramSlotType extends AbstractType
                 'expanded' => true,
                 'attr' => ['class' => 'admin-days'],
             ])
-            ->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event): void {
-                $slot = $event->getData();
-                $choices = [];
-                foreach ($this->hosts->findOrdered() as $host) {
-                    $name = $host->getName();
-                    $choices[$name] = $name;
-                }
-
-                $current = $slot instanceof ProgramSlot ? $slot->getHostName() : '';
-                if ('' !== $current && !\in_array($current, $choices, true)) {
-                    $choices[$current] = $current;
-                }
-
-                $event->getForm()->add('hostName', ChoiceType::class, [
-                    'label' => 'Host',
-                    'choices' => $choices,
-                    'placeholder' => 'Choose a host',
-                    'help' => 'On-air team. Their color marks this show on the public schedule.',
-                ]);
-            })
         ;
     }
 

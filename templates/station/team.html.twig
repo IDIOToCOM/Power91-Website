@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/team.css') }}?v=2.9">
+    <link rel="stylesheet" href="{{ asset('styles/team.css') }}?v=3.0">
 {% endblock %}
 
 {% block title %}On-air Team — Power 91{% endblock %}
@@ -39,7 +39,9 @@
                     <p class="eyebrow">{{ host.role }}</p>
                     <h2>{{ host.name }}</h2>
                     <p class="host-card__initials">{{ host.initials }}</p>
-                    <p class="muted">{{ host.show }}</p>
+                    {% if host.show %}
+                        <p class="muted">{{ host.show }}</p>
+                    {% endif %}
                 </div>
                 <span class="host-card__accent" aria-hidden="true"></span>
                 </div>

@@ -48,7 +48,17 @@
                 {{ form_row(form.name, {row_attr: {class: 'admin-field admin-field--name'}}) }}
                 {{ form_row(form.initials) }}
                 {{ form_row(form.cardNumber) }}
-                {{ form_row(form.showName) }}
+                <div class="admin-field">
+                    <p class="admin-field__label">Shows</p>
+                    <div class="admin-field__body">
+                        {% if scheduledShows %}
+                            <p>{{ scheduledShows }}</p>
+                            <p class="admin-field__help">These shows come from the schedule. Change them there.</p>
+                        {% else %}
+                            <p class="admin-field__help">No show yet. After you save this DJ, add them on the schedule.</p>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
             <div class="admin-host-sheet__color">
                 {{ form_row(form.accent) }}
