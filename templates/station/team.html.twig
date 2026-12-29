@@ -2,7 +2,7 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('styles/team.css') }}?v=3.0">
+    <link rel="stylesheet" href="{{ asset('styles/team.css') }}?v=3.1">
 {% endblock %}
 
 {% block title %}On-air Team — Power 91{% endblock %}
@@ -23,6 +23,7 @@
             <{{ tag }} class="host-card" style="--host-accent: {{ host.accent }}"{% if host.id %} href="{{ path('team_show', {id: host.id}) }}"{% endif %}>
                 <div class="host-card__frame">
                 <div class="host-card__main">
+                    <div class="host-card__media">
                     {% if host.photoPath %}
                         <div class="host-photo">
                             <img src="{{ asset(host.photoPath) }}" alt="">
@@ -36,6 +37,7 @@
                             {% endfor %}
                         </span>
                     {% endif %}
+                    </div>
                     <p class="eyebrow">{{ host.role }}</p>
                     <h2>{{ host.name }}</h2>
                     <p class="host-card__initials">{{ host.initials }}</p>
