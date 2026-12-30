@@ -17,6 +17,15 @@ export default class extends Controller {
         this.savedVolume = Number(this.element.dataset.savedVolume || (this.hasVolumeTarget ? this.volumeTarget.value : 72)) || 72;
         this.playToken = 0;
         this.wantPlaying = false;
+        this.reconnecting = false;
+        this.reconnectAttempt = 0;
+        this.hasPlayed = false;
+        this.lastProgressAt = 0;
+        this.lastProgressTime = 0;
+        this.onNetworkOffline = () => this.handleOffline();
+        this.onNetworkOnline = () => this.handleOnline();
+        window.addEventListener('offline', this.onNetworkOffline);
+        window.addEventListener('online', this.onNetworkOnline);
 
         const audio = this.hasAudioTarget ? this.audioTarget : null;
         if (audio && this.streamUrlValue) {
@@ -41,6 +50,9 @@ export default class extends Controller {
         this.loading = Boolean(this.playing && audio.readyState < 3);
         this.muted = this.hasVolumeTarget && Number(this.volumeTarget.value) === 0;
         this.wantPlaying = this.playing || this.loading || (autoplay && !alreadyAudible);
+        if (alreadyAudible) {
+            this.markProgress(audio);
+        }
 
         this.syncUi();
         if (this.loading) {
@@ -56,9 +68,12 @@ export default class extends Controller {
             this.paintVolume(this.volumeTarget.value);
         }
         this.applyVolume();
+        this.startProgressWatch();
 
         if (autoplay && audio && !alreadyAudible) {
             this.play(true);
+        } else if (userStarted && !userPaused && audio && !alreadyAudible) {
+            this.scheduleReconnect();
         }
     }
 
@@ -73,6 +88,10 @@ export default class extends Controller {
     disconnect() {
         clearInterval(this.timer);
         clearTimeout(this.boundaryTimer);
+        this.stopReconnect();
+        this.stopProgressWatch();
+        window.removeEventListener('offline', this.onNetworkOffline);
+        window.removeEventListener('online', this.onNetworkOnline);
         if (this.statusTimer) {
             clearTimeout(this.statusTimer);
         }
@@ -95,6 +114,7 @@ export default class extends Controller {
             this.clearUserPaused();
         }
         this.wantPlaying = true;
+        this.stopReconnectTimer();
         const token = ++this.playToken;
 
         if (!this.hasAudioTarget) {
@@ -106,12 +126,12 @@ export default class extends Controller {
         }
 
         const audio = this.audioTarget;
-        this.ensureStreamSource(audio);
+        this.ensureStreamSource(audio, this.reconnecting);
         audio.muted = false;
         this.loading = true;
         this.playing = false;
         this.syncUi();
-        this.setStatus('Loading');
+        this.setStatus(this.reconnecting ? 'Reconnecting' : 'Loading');
         this.applyVolume();
 
         this.startPlayback(audio, token, automatic === true);
@@ -134,6 +154,9 @@ export default class extends Controller {
                 return;
             }
             if (error && error.name === 'AbortError') {
+                if (this.wantPlaying && this.element.dataset.userPaused !== '1') {
+                    this.scheduleReconnect();
+                }
                 return;
             }
             if (!audio.paused && !audio.muted && (audio.getAttribute('src') || audio.currentSrc)) {
@@ -147,16 +170,30 @@ export default class extends Controller {
                 this.setStatus(this.idleStatus || 'Tap play to listen');
                 return;
             }
-            this.failPlaybackStart();
+            if (this.shouldKeepTrying()) {
+                this.scheduleReconnect();
+                return;
+            }
+            this.giveUpPlayback();
         });
     }
 
     failPlaybackStart() {
+        this.giveUpPlayback('Could not start the stream');
+    }
+
+    giveUpPlayback(message = 'Stream unavailable') {
         this.loading = false;
         this.playing = false;
         this.wantPlaying = false;
+        this.reconnecting = false;
+        this.hasPlayed = false;
+        this.stopReconnect();
+        if (this.hasAudioTarget) {
+            this.hardStop(this.audioTarget);
+        }
         this.syncUi();
-        this.flashStatus('Could not start the stream');
+        this.flashStatus(message);
     }
 
     started() {
@@ -178,13 +215,21 @@ export default class extends Controller {
         }
         this.loading = false;
         this.playing = true;
+        this.reconnecting = false;
+        this.hasPlayed = true;
+        this.reconnectAttempt = 0;
+        this.stopReconnectTimer();
+        this.markProgress(audio);
         this.syncUi();
         this.setStatus('Streaming');
     }
 
     pause() {
         this.wantPlaying = false;
+        this.reconnecting = false;
+        this.hasPlayed = false;
         this.playToken += 1;
+        this.stopReconnect();
         this.markUserPaused();
 
         if (this.hasAudioTarget) {
@@ -222,21 +267,42 @@ export default class extends Controller {
         this.stopping = false;
     }
 
-    ensureStreamSource(audio) {
-        if (audio.getAttribute('src')) {
+    ensureStreamSource(audio, refresh = false) {
+        if (!refresh && audio.getAttribute('src')) {
             return;
         }
-        const url = this.streamUrlValue || this.element.dataset.streamUrl || '';
+        const url = this.liveStreamUrl(refresh);
         if (!url) {
             return;
         }
         audio.src = url;
+        if (refresh) {
+            this.stopping = true;
+            try {
+                audio.load();
+            } catch {
+                // Ignore load errors while swapping to a fresh live mount.
+            }
+            this.stopping = false;
+        }
+    }
+
+    liveStreamUrl(refresh = false) {
+        const url = this.streamUrlValue || this.element.dataset.streamUrl || '';
+        if (!url || !refresh) {
+            return url;
+        }
+
+        const clean = url.replace(/([?&])_=\d+(&)?/, (match, sep, amp) => (amp ? sep : ''));
+        const join = clean.includes('?') ? '&' : '?';
+
+        return `${clean}${join}_=${Date.now()}`;
     }
 
     rememberStreamUrl(audio) {
         const current = audio.getAttribute('src') || audio.currentSrc || '';
         if (current) {
-            this.element.dataset.streamUrl = current;
+            this.element.dataset.streamUrl = current.replace(/([?&])_=\d+(&)?/, (match, sep, amp) => (amp ? sep : ''));
         }
     }
 
@@ -269,22 +335,176 @@ export default class extends Controller {
     }
 
     ended() {
-        this.wantPlaying = false;
-        this.loading = false;
-        this.playing = false;
-        this.syncUi();
-        this.flashStatus('Stream ended');
+        if (this.shouldKeepTrying()) {
+            this.scheduleReconnect();
+            return;
+        }
+        this.giveUpPlayback('Stream ended');
     }
 
     error() {
-        if (!this.wantPlaying) {
+        if (this.stopping || !this.wantPlaying) {
             return;
         }
-        this.wantPlaying = false;
-        this.loading = false;
+        if (this.shouldKeepTrying()) {
+            this.scheduleReconnect();
+            return;
+        }
+        this.giveUpPlayback('Stream unavailable');
+    }
+
+    waiting() {
+        this.watchForStall();
+    }
+
+    stalled() {
+        this.watchForStall();
+    }
+
+    paused() {
+        if (this.stopping || this.loading || !this.shouldKeepTrying()) {
+            return;
+        }
+        this.scheduleReconnect();
+    }
+
+    shouldKeepTrying() {
+        const listening = this.element.dataset.userStarted === '1'
+            || this.playing
+            || this.reconnecting
+            || this.shouldAutoplayOnEnter();
+        if (!this.wantPlaying || this.element.dataset.userPaused === '1' || !listening) {
+            return false;
+        }
+        if (this.hasPlayed) {
+            return true;
+        }
+
+        return this.reconnectAttempt < 4;
+    }
+
+    handleOffline() {
+        if (!this.shouldKeepTrying()) {
+            return;
+        }
+        this.scheduleReconnect();
+    }
+
+    handleOnline() {
+        if (!this.shouldKeepTrying()) {
+            return;
+        }
+        if (this.playing && this.hasAudioTarget && !this.audioTarget.paused && !this.audioTarget.ended) {
+            return;
+        }
+        this.reconnectNow();
+    }
+
+    watchForStall() {
+        if (!this.shouldKeepTrying() || this.stallTimer) {
+            return;
+        }
+        this.stallTimer = setTimeout(() => {
+            this.stallTimer = null;
+            if (!this.shouldKeepTrying() || !this.hasAudioTarget) {
+                return;
+            }
+            const audio = this.audioTarget;
+            if (audio.paused || audio.ended || audio.readyState < 3) {
+                this.scheduleReconnect();
+            }
+        }, 8000);
+    }
+
+    startProgressWatch() {
+        this.stopProgressWatch();
+        this.progressTimer = setInterval(() => this.checkProgress(), 2000);
+    }
+
+    stopProgressWatch() {
+        if (this.progressTimer) {
+            clearInterval(this.progressTimer);
+            this.progressTimer = null;
+        }
+        if (this.stallTimer) {
+            clearTimeout(this.stallTimer);
+            this.stallTimer = null;
+        }
+    }
+
+    markProgress(audio) {
+        this.lastProgressAt = Date.now();
+        this.lastProgressTime = audio ? audio.currentTime : 0;
+    }
+
+    checkProgress() {
+        if (!this.shouldKeepTrying() || !this.playing || !this.hasAudioTarget) {
+            return;
+        }
+        const audio = this.audioTarget;
+        if (audio.paused || audio.ended) {
+            this.scheduleReconnect();
+            return;
+        }
+        if (audio.currentTime !== this.lastProgressTime) {
+            this.markProgress(audio);
+            return;
+        }
+        if (this.lastProgressAt && Date.now() - this.lastProgressAt >= 10000) {
+            this.scheduleReconnect();
+        }
+    }
+
+    scheduleReconnect() {
+        if (!this.shouldKeepTrying()) {
+            return;
+        }
+        this.wantPlaying = true;
+        this.reconnecting = true;
+        this.loading = true;
         this.playing = false;
         this.syncUi();
-        this.flashStatus('Stream unavailable');
+        this.setStatus('Reconnecting');
+        if (this.reconnectTimer) {
+            return;
+        }
+        const delay = Math.min(1000 * (2 ** this.reconnectAttempt), 8000);
+        this.reconnectAttempt += 1;
+        this.reconnectTimer = setTimeout(() => {
+            this.reconnectTimer = null;
+            this.reconnectNow();
+        }, delay);
+    }
+
+    reconnectNow() {
+        this.stopReconnectTimer();
+        if (!this.shouldKeepTrying()) {
+            if (this.wantPlaying && this.element.dataset.userPaused !== '1') {
+                this.giveUpPlayback();
+            }
+            return;
+        }
+        if (typeof navigator.onLine === 'boolean' && !navigator.onLine) {
+            this.scheduleReconnect();
+            return;
+        }
+        this.play(true);
+    }
+
+    stopReconnectTimer() {
+        if (this.reconnectTimer) {
+            clearTimeout(this.reconnectTimer);
+            this.reconnectTimer = null;
+        }
+    }
+
+    stopReconnect() {
+        this.stopReconnectTimer();
+        this.reconnectAttempt = 0;
+        if (this.stallTimer) {
+            clearTimeout(this.stallTimer);
+            this.stallTimer = null;
+        }
     }
 
     share() {
@@ -341,8 +561,9 @@ export default class extends Controller {
     syncUi() {
         this.element.classList.toggle('is-loading', this.loading);
         this.element.classList.toggle('is-playing', this.playing && !this.loading);
+        this.element.classList.toggle('is-reconnecting', this.reconnecting);
         if (this.hasBadgeTarget) {
-            this.badgeTarget.textContent = this.loading ? 'Loading' : 'Now playing';
+            this.badgeTarget.textContent = this.reconnecting ? 'Reconnecting' : (this.loading ? 'Loading' : 'Now playing');
         }
         if (this.hasButtonTarget) {
             this.buttonTarget.setAttribute('aria-busy', this.loading ? 'true' : 'false');

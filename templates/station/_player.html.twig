@@ -60,7 +60,7 @@
         <audio
             data-player-target="audio"
             {% if firefox_browser %}src="{{ streamUrl }}" autoplay preload="auto"{% else %}preload="none"{% endif %}
-            data-action="playing->player#started ended->player#ended error->player#error"
+            data-action="playing->player#started ended->player#ended error->player#error waiting->player#waiting stalled->player#stalled pause->player#paused"
         ></audio>
     {% endif %}
 </div>
